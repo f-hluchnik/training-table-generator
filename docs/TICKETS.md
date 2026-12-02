@@ -195,6 +195,9 @@ Checked: the owner's case peaks at 9 km with 2, 3 and 4 runs, with the same week
 ### T-31 A centred column — in review
 *Owner, S11, after #37 was merged:* The site still sat on the left, because the 72rem block was twice as wide as its text. Now the column itself is centred and only as wide as its content (`--page: 44rem`: the form, the example's first weeks), and a whole sheet, on the landing page or built on the generator page, breaks out of it, up to 80rem, centred on the column (`--wide`); the sheet's footer no longer widens the sheet (`contain: inline-size`). Measured at 1920, 1440 and 390 px: column, preview, whole sheet and built sheet symmetric, no sideways scroll of the page; a 32-week plan still prints on one A4 page.
 
+### T-34 Marathon pace is not called a goal pace — in review
+*Owner, S12:* the form said "Marathon pace is the place for a goal pace", calling marathon pace what is meant as a goal pace. *Coach and engineer:* the field really is marathon pace: the plan uses it only for marathon-pace work (MP repeats and MP km in long runs), which only a marathon's specific block has (TRAINING_MODEL §4); a 10 km or half plan never uses it, so a goal pace for those races entered there would change nothing on the sheet. Renaming it *goal pace* would invite exactly that. So the misleading sentence is gone, and the field says what it is for: "Only training for a marathon uses it. Your goal marathon pace goes here." (both languages); the README's field table says "goal marathon pace" as the landing pages already did. No change to the season file (`mp`) or the plan. Checked: the paces fold in both languages in headless Chrome; tests.
+
 ### Later (not scheduled)
 - **T-12** Elevation for mountain ultras (Q-5). *Evaluated in S7; parked by the owner (Q-7).* The race-type gap it found is covered by T-15 (`hilly`).
 
