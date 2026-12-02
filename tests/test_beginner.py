@@ -11,7 +11,7 @@ from itertools import pairwise
 
 import pytest
 
-from ttg import beginner
+from ttg import beginner, long_run
 from ttg.expand import expand
 from ttg.export import CONVERSATIONAL_TEXT, duration_text, export
 from ttg.model import (
@@ -29,6 +29,7 @@ from ttg.model import (
     WeekKind,
 )
 from ttg.paces import Pace
+from ttg.sessions import round_km
 from ttg.spec import parse_season
 from ttg.web import generate
 
@@ -39,6 +40,7 @@ TEN_K = Race("City 10k", date(2027, 3, 7), 10.0)  # week 15
 HALF = Race("Half", date(2027, 9, 5), 21.1)
 NO_RESULT = Paces(race_result=None)
 GENTLE = {SessionType.NONE, SessionType.STRIDES, SessionType.FARTLEK, SessionType.HILLS}
+EFFORTS = {SessionType.FARTLEK, SessionType.HILLS}
 
 
 def beginner_plan(*races: Race, paces: Paces = NO_RESULT, **load: int):
@@ -150,7 +152,8 @@ def test_the_quality_run_is_done_inside_the_longest_short_run():
 
 def test_the_owners_case_with_three_runs():
     plan = beginner_plan()
-    assert [week.long_run_km for week in plan.weeks[:14]] == [3, 3, 4, 4, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9]
+    # Weeks 4, 8 and 12 are deloads: 75 % of the long run before (coach S12).
+    assert [week.long_run_km for week in plan.weeks[:14]] == [3, 3, 4, 3, 4, 5, 5, 4, 6, 7, 7, 5, 8, 9]
     assert plan.weeks[1].easy == (2, 1)  # an easy run catches up first
 
 
@@ -162,6 +165,7 @@ def test_more_runs_do_not_hold_the_long_run_back(runs):
 
 @pytest.mark.parametrize("runs", [2, 3, 4])
 def test_one_step_at_most_and_each_distance_below_5_km_held_two_weeks(runs):
+    # A 10 km plan's long run stays under 10 km, so every step is 1 km (2 km steps: above).
     loading = loading_long_runs(beginner_plan(runs_per_week=runs))
     assert all(after - before <= beginner.STEP_KM for before, after in pairwise(loading))
     for km in set(loading) - {max(loading)}:
@@ -173,12 +177,43 @@ def test_the_long_run_peaks_near_the_race_distance():
     assert max(loading_long_runs(beginner_plan())) == 9  # 90 % of 10 km [source 35]
 
 
-def test_a_deload_holds_and_has_strides():
+def test_a_deload_has_a_shorter_long_run_shorter_easy_runs_and_strides():
+    """Coach S12: a deload that only held was no rest once the long run reached 12 km."""
+    plan = beginner_plan(HALF, easy_run_km=3, long_run_km=7)
+    deloads = [(previous, week) for previous, week in pairwise(plan.weeks) if week.kind is WeekKind.DELOAD]
+    assert deloads
+    for previous, week in deloads:
+        assert week.long_run_km == max(round_km(long_run.DELOAD_SHARE * previous.long_run_km), max(week.easy))
+        assert week.easy == beginner.reduced(previous.easy)
+        assert week.quality == Session(SessionType.STRIDES)
+        assert week.planned_km < previous.planned_km
+    assert [week.long_run_km for _, week in deloads[-2:]] == [9, 9]  # from 12 km
+
+
+def test_a_deload_hardly_changes_the_smallest_distances():
     plan = beginner_plan()
-    for previous, week in pairwise(plan.weeks):
-        if week.kind is WeekKind.DELOAD:
-            assert week.long_run_km == previous.long_run_km
-            assert week.quality == Session(SessionType.STRIDES)
+    assert [(week.long_run_km, week.easy) for week in plan.weeks if week.kind is WeekKind.DELOAD] == [
+        (3, (1,)),
+        (4, (2,)),
+        (5, (2,)),
+    ]
+
+
+def test_the_half_block_reaches_its_long_run_cap_in_2_km_steps():
+    """From 10 km the race-specific block steps 2 km, so a half reaches 16 km (coach S12)."""
+    plan = beginner_plan(HALF, easy_run_km=3, long_run_km=7)
+    specific = [week.long_run_km for week in plan.weeks if week.kind is WeekKind.SPECIFIC]
+    assert specific == [14, 16, 16]
+    assert max(loading_long_runs(plan)) == beginner.HALF_CAP_KM
+
+
+def test_fartlek_and_hills_only_in_a_run_of_2_km_or_more():
+    """1 km easy runs and 2 runs a week: the quality run is a 1 km run, too short for H 6 × 30″."""
+    load = Load(beginner=True, easy_run_km=1, long_run_km=1, runs_per_week=2)
+    plan = expand(season(paces=NO_RESULT, load=load, start=START), TODAY)
+    efforts = [w for w in plan.weeks if isinstance(w.quality, Session) and w.quality.type in EFFORTS]
+    assert all(week.quality_km >= beginner.MIN_EFFORT_RUN_KM for week in efforts)
+    assert {week.quality.type for week in plan.weeks} == {SessionType.NONE, SessionType.STRIDES}
 
 
 def test_two_runs_a_week_are_the_quality_run_and_the_long_run():

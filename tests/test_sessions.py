@@ -6,6 +6,8 @@ from ttg.sessions import (
     MAX_HILL_MINUTES,
     MAX_HILL_REP_MINUTES,
     MAX_THRESHOLD_MINUTES,
+    MIN_INTERVAL_REPS,
+    MIN_TAPER_THRESHOLD_REPS,
     bridge_session,
     easy_run_kms,
     hill_session,
@@ -98,8 +100,16 @@ def test_intervals_hold_at_the_last_step_within_daniels_limit():
     # Other km 45: the week is about 55 km, 8 % = 4.4 (4): 6 × 4′ (6 km) and 5 × 4′ (5 km) don't
     # fit, 6 × 3′ (4 km) does …
     assert progression(I, 3, other_week_km=45) == interval_session(1)
-    # … and a small week holds the first steps.
-    assert progression(I, 5, other_week_km=20) == interval_session(0)
+    # … and the first step is kept when it fits.
+    assert progression(I, 0, other_week_km=40) == interval_session(0)
+
+
+def test_a_week_too_small_for_the_first_interval_step_gets_fewer_reps():
+    # Other km 20: the week is about 29 km, 8 % = 2.3 (2). 5 × 3′ at 4:15 is 3.5 km (4) and 4 × 3′
+    # 2.8 km (3): too much; 3 × 3′ is 2.1 km (2) and fits (coach S12).
+    assert progression(I, 5, other_week_km=20) == Session(I, reps=3, minutes=3)
+    # Other km 5: not even 3 × 3′ fits; the session stays at the floor, and C7 says so.
+    assert progression(I, 0, other_week_km=5) == Session(I, reps=MIN_INTERVAL_REPS, minutes=3)
 
 
 def test_interval_limit_is_the_lesser_of_10_km_and_8_percent_in_whole_km():
@@ -113,8 +123,23 @@ def test_work_km_and_minutes_for_minute_and_km_repeats():
     assert work_minutes(Session(T, reps=3, minutes=8), PACES_2026.threshold) == 24
 
 
+def taper(other_week_km: int, peak_week_km: int | None) -> Session:
+    return taper_session(PACES_2026, EASY_RUN_KM_2026, other_week_km, peak_week_km)
+
+
 def test_taper_session_is_short_threshold_work():
-    assert taper_session() == Session(T, reps=6, km=1)
+    assert taper(other_week_km=40, peak_week_km=None) == Session(T, reps=6, km=1)
+    # 6 × 1 km is about 11 km: a week of 40 + 11 = 51 km is within 75 % of a 70 km peak (52.5).
+    assert taper(other_week_km=40, peak_week_km=70) == Session(T, reps=6, km=1)
+
+
+def test_taper_session_loses_reps_while_the_week_is_above_75_percent_of_the_peak():
+    # Peak 40: at most 30 km. 6 and 5 × 1 km (about 11 and 10 km) keep a week of 21 + them
+    # above it, 4 × 1 km (about 9 km) does not; with 22 km beside it, only 3 × 1 km fits (coach S12).
+    assert taper(other_week_km=21, peak_week_km=40) == Session(T, reps=4, km=1)
+    assert taper(other_week_km=22, peak_week_km=40) == Session(T, reps=MIN_TAPER_THRESHOLD_REPS, km=1)
+    # Never fewer than 3 reps, even when the week stays above the ceiling.
+    assert taper(other_week_km=30, peak_week_km=40) == Session(T, reps=MIN_TAPER_THRESHOLD_REPS, km=1)
 
 
 def test_round_km_rounds_halves_up():
@@ -164,7 +189,7 @@ def test_km_of_km_based_session_by_hand():
 
 
 def test_taper_threshold_in_km():
-    assert session_km(taper_session(), PACES_2026, EASY_RUN_KM_2026) == pytest.approx(6 + (20 + 5 * 2) / 5.5)
+    assert session_km(taper(0, None), PACES_2026, EASY_RUN_KM_2026) == pytest.approx(6 + (20 + 5 * 2) / 5.5)
 
 
 def test_strides_run_is_half_an_easy_run_and_no_session_is_zero():

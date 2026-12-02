@@ -7,7 +7,7 @@ session is decided by `expand` (T-06).
 """
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 
 from ttg.model import EasyRuns, Session, SessionType
@@ -43,12 +43,22 @@ LONG_RUN_MP_START_KM, LONG_RUN_MP_STEP_KM = 6, 2
 # whole km, the sheet's precision (D-025).
 MAX_INTERVAL_KM = 10
 MAX_INTERVAL_SHARE_OF_WEEK = 0.08
+# [default, coach S12] A week too small even for the first step (5 × 3′ is about 3 km at I) gets
+# fewer reps of it, down to 3 × 3′; 9′ at I is still a VO₂max session [source 31: 2–4′ reps]. Below
+# that the session stays at 3 × 3′ and C7 says it is past the limit.
+MIN_INTERVAL_REPS = 3
 # Daniels: one session holds at most the lesser of 90 min or 16 miles at M pace [source 20].
 # The 16 miles (25.7 km) only binds below 3:21/km, so the minutes are the cap here.
 MAX_MARATHON_PACE_MINUTES = 90
 # The quality run of the taper weeks before the race week: short threshold work,
 # T 6 × 1 km [2026; "intensity is kept short", source 8].
 TAPER_THRESHOLD_REPS, TAPER_THRESHOLD_REP_KM = 6, 1
+# The week just before the race week is about 70–75 % of the peak week [source 8: the first of a
+# marathon's two taper weeks]. When the session would keep that week above it (a small week, where
+# 6 × 1 km with its warm-up is the biggest run but the long run), it loses reps, down to 3 × 1 km
+# [default, coach S12]. An earlier week of a longer taper has no ceiling: its long run is already cut.
+TAPER_WEEK_SHARE_OF_PEAK = 0.75
+MIN_TAPER_THRESHOLD_REPS = 3
 
 # The bridge week after a recovery block brings intensity back at half the volume: the session
 # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
@@ -91,16 +101,26 @@ def interval_session(occurrence: int) -> Session:
 
 
 def capped_interval_session(occurrence: int, paces: TrainingPaces, easy_run_km: int, other_week_km: int) -> Session:
-    """`interval_session`, held at the last step within Daniels' limit for its week.
+    """`interval_session`, held at the last step within Daniels' limit for its week; below the first
+    step, fewer reps of it, down to `MIN_INTERVAL_REPS`.
 
     `other_week_km` are the week's km without this session (easy runs and long run).
     """
-    for step in range(occurrence, 0, -1):
-        session = interval_session(step)
+    candidates = list(_interval_candidates(occurrence))
+    for session in candidates:
         week_km = other_week_km + round_km(session_km(session, paces, easy_run_km))
         if round_km(work_km(session, paces.interval)) <= interval_limit_km(week_km):
             return session
-    return interval_session(0)
+    return candidates[-1]
+
+
+def _interval_candidates(occurrence: int) -> Iterator[Session]:
+    """The progression's steps from `occurrence` back to the first, then the first with fewer reps."""
+    for step in range(occurrence, -1, -1):
+        yield interval_session(step)
+    first = interval_session(0)
+    for reps in range(INTERVAL_START_REPS - 1, MIN_INTERVAL_REPS - 1, -1):
+        yield replace(first, reps=reps)
 
 
 def interval_limit_km(week_km: int) -> int:
@@ -157,8 +177,23 @@ def _max_marathon_pace_km(mp: Pace) -> int:
     return math.floor(MAX_MARATHON_PACE_MINUTES * _km_per_minute(mp))
 
 
-def taper_session() -> Session:
-    return Session(SessionType.THRESHOLD, reps=TAPER_THRESHOLD_REPS, km=TAPER_THRESHOLD_REP_KM)
+def taper_session(paces: TrainingPaces, easy_run_km: int, other_week_km: int, peak_week_km: int | None) -> Session:
+    """T 6 × 1 km, with fewer reps (down to `MIN_TAPER_THRESHOLD_REPS`) while the week would stay above
+    `TAPER_WEEK_SHARE_OF_PEAK` of `peak_week_km`; without a peak, as it is.
+
+    `other_week_km` are the week's km without this session (easy runs and long run).
+    """
+    sessions = [
+        Session(SessionType.THRESHOLD, reps=reps, km=TAPER_THRESHOLD_REP_KM)
+        for reps in range(TAPER_THRESHOLD_REPS, MIN_TAPER_THRESHOLD_REPS - 1, -1)
+    ]
+    if peak_week_km is None:
+        return sessions[0]
+    limit_km = TAPER_WEEK_SHARE_OF_PEAK * peak_week_km
+    for session in sessions:
+        if other_week_km + round_km(session_km(session, paces, easy_run_km)) <= limit_km:
+            return session
+    return sessions[-1]
 
 
 def bridge_session(session: Session) -> Session:

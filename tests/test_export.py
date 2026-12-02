@@ -19,6 +19,7 @@ from ttg.model import (
     Session,
     SessionType,
     WarningCode,
+    WeekOverride,
 )
 from ttg.spec import load_season
 
@@ -198,3 +199,33 @@ def test_the_2026_phases_are_numbered_in_order(document_2026):
 
 def test_the_footer_marks_a_hilly_race():
     assert race_entry(Race("Trail", date(2027, 10, 10), 30, hilly=True))["details"] == "A, hilly"
+
+
+def legend_codes(*races: Race, **fields) -> list[str]:
+    document = export(expand(season(*races, start=date(2027, 5, 3), **fields), TODAY))
+    return [entry["code"] for entry in document["paces"]]
+
+
+def test_the_legend_lists_marathon_pace_only_when_the_plan_uses_it():
+    """Owner, S12: an 18 km trail sheet printed `MP: 5:26`, a pace it never asks for."""
+    assert "MP" in legend_codes(MARATHON)
+    assert "MP" not in legend_codes(replace(MARATHON, distance_km=10))
+    assert "MP" not in legend_codes(replace(MARATHON, distance_km=18, hilly=True))
+    assert "MP" not in legend_codes(replace(MARATHON, hilly=True))  # a hilly marathon has no MP work
+
+
+def test_an_mp_override_puts_marathon_pace_in_the_legend():
+    override = WeekOverride(3, quality=Session(SessionType.MARATHON_PACE, reps=2, km=3))
+    assert "MP" in legend_codes(replace(MARATHON, distance_km=10), overrides=(override,))
+
+
+def test_mp_km_in_a_long_run_alone_keep_marathon_pace_in_the_legend():
+    plan = expand(season(MARATHON, start=date(2027, 5, 3)), TODAY)
+    threshold = Session(SessionType.THRESHOLD, reps=3, minutes=8)
+    overrides = tuple(
+        WeekOverride(week.number, quality=threshold)
+        for week in plan.weeks
+        if isinstance(week.quality, Session) and week.quality.type is SessionType.MARATHON_PACE
+    )
+    assert overrides and any(isinstance(week.long_run, LongRun) and week.long_run.mp_km for week in plan.weeks)
+    assert "MP" in legend_codes(MARATHON, overrides=overrides)

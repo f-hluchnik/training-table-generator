@@ -56,8 +56,10 @@ BEGINNER_HILLS_LABEL = "strong uphill effort, walk or jog down"
 FARTLEK_LABEL = "comfortably hard, then walk or jog as long"
 BEGINNER_LONG_RUN_LABEL = "easy, walk breaks fine"
 BEGINNER_LEGEND_CODES = frozenset({"ER", "S", "F", "H", "LR"})
-# Codes printed only when the plan uses them: fartlek, in a regular plan only by an override.
-ONLY_WHEN_USED_CODES = frozenset({"F"})
+# Codes printed only when the plan uses them: fartlek, in a regular plan only by an override; marathon
+# pace, which only a marathon's specific block uses (MP repeats or MP km in a long run), so that a
+# 10 km or trail sheet does not print a pace it never asks for (owner, S12).
+ONLY_WHEN_USED_CODES = frozenset({"F", "MP"})
 
 # D-018 notation.
 NO_SESSION = "–"
@@ -202,11 +204,19 @@ def _note(week: Week) -> str:
 
 
 def _pace_legend(plan: Plan) -> list[dict[str, str]]:
-    used = {str(week.quality.type) for week in plan.weeks if isinstance(week.quality, Session)}
+    used = _codes_used(plan)
     if plan.season.load.beginner:
         shown = BEGINNER_LEGEND_CODES | used
         return [entry for entry in _legend(plan) if entry["code"] in shown]
     return [entry for entry in _legend(plan) if entry["code"] not in ONLY_WHEN_USED_CODES - used]
+
+
+def _codes_used(plan: Plan) -> set[str]:
+    """The session codes on the sheet; MP also when only a long run has MP km."""
+    used = {str(week.quality.type) for week in plan.weeks if isinstance(week.quality, Session)}
+    if any(isinstance(week.long_run, LongRun) and week.long_run.mp_km for week in plan.weeks):
+        used.add(str(SessionType.MARATHON_PACE))
+    return used
 
 
 def _legend(plan: Plan) -> list[dict[str, str]]:

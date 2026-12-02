@@ -112,6 +112,8 @@ class _Progress:
     long_run_km: int | None = None  # the last loading week's long run since the last race
     peak_km: int | None = None  # the longest loading long run since the last race
     previous_peak_km: int | None = None  # the peak before the last race
+    peak_week_km: int | None = None  # the biggest loading week since the last race, for the taper
+    previous_peak_week_km: int | None = None  # the biggest loading week before the last race
     mp_long_runs: int = 0  # marathon-specific long runs with MP km so far
     last_specific_long_run_had_mp: bool = False  # for the alternation (D-033)
     previous_kind: WeekKind | None = None  # a bridge week follows a recovery block (D-050)
@@ -144,7 +146,7 @@ class _Expander:
         self._progress.loading_streak = self._progress.loading_streak + 1 if kind.is_loading else 0
         self._progress.previous_kind = kind
         calendar = self.layout.calendar
-        return Week(
+        week = Week(
             number=number,
             days=calendar.days(number),
             month=calendar.month(number),
@@ -157,6 +159,9 @@ class _Expander:
             long_run=long,
             long_run_km=long_km,
         )
+        if kind.is_loading:
+            self._progress.peak_week_km = max(week.planned_km, self._progress.peak_week_km or 0)
+        return week
 
     def _easy_and_quality(
         self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, long_km: int
@@ -164,7 +169,7 @@ class _Expander:
         """The week's easy runs and quality run; advances the rotation."""
         # Easy runs are reduced in every week that is not a loading or bridge week (D-022, D-050).
         easy = self._easy_runs(EasyRuns.REGULAR if kind.has_regular_easy_runs else EasyRuns.REDUCED)
-        return easy, self._quality(kind, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        return easy, self._quality(kind, number, phase, target, c_race, other_week_km=sum(easy) + long_km)
 
     def _kind(self, number: int, phase: Phase) -> WeekKind:
         match phase.kind:
@@ -200,7 +205,7 @@ class _Expander:
             case WeekKind.DELOAD:
                 # Long C races can have taken the place of every loading long run since the last race.
                 last_km = self._progress.long_run_km or self._first_long_run_km(target)
-                return LongRun(self._deload_long_run(last_km))
+                return LongRun(long_run.deload(last_km, easy_run_km))
             case WeekKind.TAPER:
                 weeks_to_race_week = phase.last_week - number
                 return LongRun(long_run.taper(self._taper_peak(), weeks_to_race_week, easy_run_km))
@@ -210,7 +215,7 @@ class _Expander:
         raise ValueError(f"unknown week kind {kind}")
 
     def _quality(
-        self, kind: WeekKind, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
+        self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
     ) -> Session | Race:
         """The week's quality run; advances the rotation unless a C race takes its place."""
         if c_race is not None:
@@ -224,7 +229,10 @@ class _Expander:
             case WeekKind.DELOAD:
                 return strides_session()
             case WeekKind.TAPER:
-                return taper_session()
+                # Only the week just before the race week has a volume ceiling (`TAPER_WEEK_SHARE_OF_PEAK`).
+                last_before_race = phase.last_week - number == 1
+                peak_week_km = self._taper_peak_week_km() if last_before_race else None
+                return taper_session(self.paces, self.season.load.easy_run_km, other_week_km, peak_week_km)
             case WeekKind.RACE:
                 return strides_session()  # keeps the legs sharp before the race (D-033)
             case WeekKind.RECOVERY:
@@ -278,10 +286,17 @@ class _Expander:
         progress = self._progress
         return progress.peak_km or progress.previous_peak_km or self.season.load.long_run_km
 
+    def _taper_peak_week_km(self) -> int | None:
+        """The biggest loading week since the last race, else before it; None before any loading week."""
+        progress = self._progress
+        return progress.peak_week_km or progress.previous_peak_week_km
+
     def _finish_race(self) -> None:
         progress = self._progress
         progress.previous_peak_km = self._taper_peak()
         progress.peak_km = None
+        progress.previous_peak_week_km = self._taper_peak_week_km()
+        progress.peak_week_km = None
         progress.long_run_km = None
 
     def _target(self, number: int) -> Race:
@@ -308,9 +323,6 @@ class _Expander:
     def _easy_run_km(self) -> int:
         """An easy run's length now: the floor of a reduced long run, and the recovery's long run."""
         return self.season.load.easy_run_km
-
-    def _deload_long_run(self, last_loading_km: int) -> int:
-        return long_run.deload(last_loading_km, self._easy_run_km())
 
     def _quality_km(self, quality: Session | Race, week_number: int) -> int:
         if isinstance(quality, Race):
@@ -410,7 +422,8 @@ class _BeginnerExpander(_Expander):
         specific = kind is WeekKind.SPECIFIC
         if not specific:
             cap = round_km(long_run.BUILD_CAP_SHARE * cap)
-        longer_km = last_km + beginner.STEP_KM if last_km + beginner.STEP_KM <= cap else None
+        step_km = beginner.long_run_step_km(last_km, specific)
+        longer_km = min(last_km + step_km, cap) if last_km < cap else None
         longer_slots = beginner.grown(self._slots, beginner.easy_run_cap(target, last_km))
         long_run_may_grow = specific or beginner.long_run_may_grow(last_km, self._long_run_weeks_held)
         # Only one easy run has to catch up, so with more runs the long run is not held back (T-29).
@@ -420,9 +433,6 @@ class _BeginnerExpander(_Expander):
             return last_km
         return longer_km if longer_km is not None and long_run_may_grow else last_km
 
-    def _deload_long_run(self, last_loading_km: int) -> int:
-        return last_loading_km  # a beginner's deload holds: no step, strides only (§11)
-
     def _easy_and_quality(
         self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, long_km: int
     ) -> tuple[tuple[int, ...], Session | Race]:
@@ -431,7 +441,7 @@ class _BeginnerExpander(_Expander):
         if c_race is not None:
             quality: Session | Race = _quality_beside(c_race, kind)
         else:
-            quality = self._beginner_quality(kind, number, week_km=sum(slots) + long_km)
+            quality = self._beginner_quality(kind, number, week_km=sum(slots) + long_km, run_km=max(slots))
         if kind is WeekKind.RACE:
             kept = max(beginner.MIN_RACE_WEEK_EASY_RUNS, len(slots) - beginner.RACE_WEEK_RUNS_LEFT_OUT)
             return slots[:kept], quality
@@ -439,8 +449,9 @@ class _BeginnerExpander(_Expander):
         # best (T-29); without one, that run is easy.
         return (slots[1:] if _takes_a_slot(quality) else slots), quality
 
-    def _beginner_quality(self, kind: WeekKind, number: int, week_km: int) -> Session:
-        match beginner.quality_of(kind, number):
+    def _beginner_quality(self, kind: WeekKind, number: int, week_km: int, run_km: int) -> Session:
+        """The week's quality run, done inside the run of `run_km` (the longest slot's, T-29)."""
+        match beginner.quality_of(kind, number, run_km):
             case beginner.Quality.NONE:
                 return no_session()
             case beginner.Quality.EFFORT:

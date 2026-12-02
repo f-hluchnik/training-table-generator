@@ -195,6 +195,11 @@ Checked: the owner's case peaks at 9 km with 2, 3 and 4 runs, with the same week
 ### T-31 A centred column — in review
 *Owner, S11, after #37 was merged:* The site still sat on the left, because the 72rem block was twice as wide as its text. Now the column itself is centred and only as wide as its content (`--page: 44rem`: the form, the example's first weeks), and a whole sheet, on the landing page or built on the generator page, breaks out of it, up to 80rem, centred on the column (`--wide`); the sheet's footer no longer widens the sheet (`contain: inline-size`). Measured at 1920, 1440 and 390 px: column, preview, whole sheet and built sheet symmetric, no sideways scroll of the page; a 32-week plan still prints on one A4 page.
 
+### T-35 The S12 coach review — in review
+*Owner, S12:* an experienced coach's review of five generated plans; the owner agreed to the proposals (D-057) and asked for a note that easy runs are a flexible base (D-058). Built: fewer interval reps in a week too small for 5 × 3′ (`sessions.capped_interval_session`); a 75 % ceiling on the week before the race week (`sessions.taper_session`, the peak week tracked in `expand`); a beginner's deload with a 75 % long run and shorter easy runs; 2 km long-run steps in a beginner's race-specific block from 10 km; no F or H in a run under 2 km (`beginner`); MP in the legend only when used (`export`); the easy-run note in the footer, README, landing pages and TRAINING_MODEL §8. C4 stays a warning (owner).
+
+Checked: tests (new ones for each rule, each failing without it), ruff, mypy; both reference seasons build the same `plan.json` except the footer sentence (snapshots regenerated, diff reviewed); the five review seasons rebuilt and compared with the owner's files: intermediate I 5 × 3′ → 3 × 3′ and no C7, no MP in its legend; beginner half deloads 15/18/21/24/27/28 → 11/14/16/19/22/23 km and a 16 km peak; beginner 10 km deloads 10/12/12 → 7/9/9 km; total beginner's week 6 strides instead of H 6 × 30″; advanced only the footer. Sheets inspected: 2026 and the beginner half. *Correction:* the intermediate plan's taper week stays as it was; it is already 73 % of its real peak week (D-057).
+
 ### Later (not scheduled)
 - **T-12** Elevation for mountain ultras (Q-5). *Evaluated in S7; parked by the owner (Q-7).* The race-type gap it found is covered by T-15 (`hilly`).
 
