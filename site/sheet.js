@@ -1,7 +1,7 @@
 // The landing page's example sheet: the first weeks of the example season, drawn from the plan.json
 // built from `seasons/test-2027.toml`, with a month of colouring already done (D-051).
 
-import { renderSheet, sheetText } from "./sheet-render.js";
+import { fitBandLabels, renderSheet, sheetText } from "./sheet-render.js";
 
 // A month of a season already lived: four runs a week, intensity dropped when ill in week 3
 // (the sheet's own rule), week 4 under way. Day indexes are Monday = 0.
@@ -37,8 +37,10 @@ async function drawSheet(figure) {
   if (!response.ok) throw new Error(`${figure.dataset.plan}: ${response.status}`);
   const plan = await response.json();
   const scroll = figure.querySelector(".sheet-scroll");
-  scroll.replaceChildren(renderSheet(plan, text, { diary: DIARY }));
+  const paper = renderSheet(plan, text, { diary: DIARY });
+  scroll.replaceChildren(paper);
   collapsible(figure, scroll, plan, text);
+  await fitBandLabels(paper);
 }
 
 const figure = document.querySelector(".sheet-figure");
