@@ -194,6 +194,14 @@ Default: A.
 - **A level left open is decided by the generator** (`ttg.web`), so the rule stays in Python: the beginner's when there is no race, no race time, or when the regular plan would give C11; otherwise the regular one. The page then shows the level chosen. *Owner, S11:* the choice on the form, pre-selected by the inputs; it is set when the sheet is made, not while typing, so the radio buttons never change under the visitor's hand. The race result and the easy run are required in the browser only when "I train regularly" is chosen.
 - `generate_json` returns `beginner` beside the plan and the season file.
 
+## Session S12 (2 Dec 2026)
+
+### D-056 The web sheet's band labels fit their bands as the PDF's do — Agreed (owner, S12)
+*Owner, S12:* "when the word describing the phase is longer than the row height, the row gets stretched. We should rather decrease the font size." The PDF already fitted its labels (D-044, D-048); the web sheet (`site/sheet-render.js`, D-052) set every month and phase word vertically at the table's size, so a one-week *taper* stretched its row from 31 to 42 px, and a two-week *recovery* both of its rows.
+- **The same rule as the PDF:** the label sits over its cell, out of the rows' flow, at the largest size up to the table's text at which it fits; set along the band or across it, whichever is larger; a phase band whose word would be below the readable size shows `phase_short` (an `<abbr>` with the full word). The PDF's 0.6 mm clearance and 5 pt minimum are taken relative to its 8 pt text, so they scale with the screen's and the printout's text (`tests/test_site.py` ties them to `plan.typ`).
+- **Measured, then computed.** On screen the rows and the band's width are measured (the labels no longer affect them); the text's width comes from the canvas, in the sheet's typeface once loaded. The browser's printout has shorter rows than the screen, and layout cannot be measured for print, so the generator page computes the printed geometry from the numbers it already sets for print (`fitToPage`) and sets the labels again in `beforeprint`, back in `afterprint`.
+- `plan.json` and the PDF are unchanged.
+
 ## Open questions (need the owner)
 
 - **Q-1** *Answered:* Python 3.11 and 3.12 available; work in a virtual environment → D-011.

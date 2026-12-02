@@ -2,7 +2,7 @@
 // runs (`ttg.web`, under Pyodide in the browser), and the sheet drawn from its plan.json.
 // Nothing the visitor types leaves the browser; it is kept in localStorage only to be there next time.
 
-import { element, renderSheet, sheetText } from "./sheet-render.js";
+import { element, fitBandLabels, renderSheet, screenGeometry, setBandLabels, sheetText } from "./sheet-render.js";
 
 // The Python runtime, pinned: a new version could change how it loads under us.
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
@@ -58,6 +58,8 @@ const PAGE_MM = { width: 281, height: 194, chrome: 38, border: 0.27 };
 const ROW_MM = { max: 6.4, min: 3.5 };
 const FONT_PT = { max: 8, min: 7 };
 const MM_PER_PX = 25.4 / 96;
+const PX_PER_PT = 96 / 72;
+const PRINT_ROOT_PX = 16; // the printed root font size before scaling (generator.css)
 
 const form = document.getElementById("generator");
 const text = sheetText(JSON.parse(document.getElementById("generator-text").textContent));
@@ -359,22 +361,39 @@ function showWarnings(warnings) {
 
 // The sheet on paper: the rows sized in mm like the PDF's, and the widths (all in rem) shrunk to the
 // page's width if the sheet is wider. A root font size, not `zoom`: a zoomed table breaks inside a row.
+// Returns the printed sheet's geometry, for its band labels (`setBandLabels`).
 function fitToPage(paper, weeks) {
   // The header row is a row too.
   const fitting = (PAGE_MM.height - PAGE_MM.chrome) / (weeks + 1) - PAGE_MM.border;
   const rowMm = Math.min(ROW_MM.max, Math.max(ROW_MM.min, fitting));
   const share = (ROW_MM.max - rowMm) / (ROW_MM.max - ROW_MM.min);
   const scale = Math.min(1, PAGE_MM.width / (paper.offsetWidth * MM_PER_PX));
+  const fontPt = FONT_PT.max - share * (FONT_PT.max - FONT_PT.min);
   const root = document.documentElement.style;
   root.setProperty("--print-scale", scale.toFixed(3));
   root.setProperty("--print-row", `${rowMm.toFixed(3)}mm`);
-  root.setProperty("--print-font", `${(FONT_PT.max - share * (FONT_PT.max - FONT_PT.min)).toFixed(2)}pt`);
+  root.setProperty("--print-font", `${fontPt.toFixed(2)}pt`);
+  // The widths are in rem, and the printed root is 16 px × scale (generator.css).
+  const screen = screenGeometry(paper);
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return {
+    row: (rowMm + PAGE_MM.border) / MM_PER_PX,
+    width: (screen.width / remPx) * PRINT_ROOT_PX * scale,
+    font: fontPt * PX_PER_PT,
+    family: screen.family,
+  };
 }
+
+// The band labels are fitted to the sheet on the screen, and to the paper while it prints.
+let printed;
+window.addEventListener("beforeprint", () => printed && setBandLabels(printed.paper, printed.geometry));
+window.addEventListener("afterprint", () => printed && setBandLabels(printed.paper, screenGeometry(printed.paper)));
 
 function showResult({ plan, season_toml: seasonToml }) {
   const paper = renderSheet(plan, text, { title: true });
   result.querySelector(".sheet-scroll").replaceChildren(paper);
-  fitToPage(paper, plan.weeks.length);
+  printed = { paper, geometry: fitToPage(paper, plan.weeks.length) };
+  fitBandLabels(paper).catch((error) => console.warn(error));
   showWarnings(plan.warnings);
   result.querySelector(".season-file pre").textContent = seasonToml;
   result.querySelector(".download").onclick = () => {
