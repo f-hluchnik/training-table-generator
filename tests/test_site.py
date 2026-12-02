@@ -158,3 +158,20 @@ def test_a_field_for_a_time_or_pace_keeps_the_full_keyboard(page):
     timed = [tag for tag in INPUT_TAG.findall(page_text(page)) if re.search(r'placeholder="[^"]*:', tag)]
     assert len(timed) == 5  # the race time and the four paces
     assert [tag for tag in timed if "inputmode=" in tag] == []
+
+
+# --- required fields (T-33) ----------------------------------------------------
+
+REQUIRED_CONTROL = re.compile(r'<input\b[^>]*\bname="([\w.]+)"[^>]*\brequired\b')
+GENERATOR_STYLE = (SITE / "generator.css").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", GENERATOR_PAGES, ids=lambda page: page.parent.name)
+def test_the_form_marks_what_must_be_filled_in(page):
+    """The asterisk follows `required`, and the form says what it means. The level's fields carry
+    `required` in the page and lose it while the level is not "I train regularly" (D-054)."""
+    regular = set(re.findall(r'"([\w.]+)"', re.search(r"REQUIRED_WHEN_REGULAR = \[(.*?)\]", GENERATOR_SCRIPT).group(1)))
+    always = {"load.long_run_km", "date", "distance_km", "week"}
+    assert set(REQUIRED_CONTROL.findall(page_text(page))) == always | regular
+    assert 'class="hint required-note"' in page_text(page)
+    assert ".field:has(> :required) > span::after" in GENERATOR_STYLE

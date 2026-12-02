@@ -52,6 +52,21 @@
   font-size: var(--step--1);
   font-weight: 600;
 }
+/* A field that must be filled in carries an asterisk, explained at the top of the form. It follows
+   the `required` attribute, which the page sets by the level (D-054), so it is always current. The
+   screen reader hears "required" from the attribute; the alternative text keeps it from reading
+   the asterisk too (a browser without that syntax keeps the first declaration). */
+.field:has(> :required) > span::after {
+  content: " *";
+  content: " *" / "";
+}
+.required-note {
+  margin: 0 0 1.5rem;
+}
+.required-mark {
+  font-weight: 600;
+}
+
 .field small {
   color: var(--pencil);
   font-size: 0.78rem;
