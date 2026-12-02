@@ -45,6 +45,8 @@
           data-wheel="../ttg.whl"
           data-reference="../"
         >
+          <p class="hint required-note">Fields marked <span class="required-mark">*</span> must be filled in; which ones depends on how you run now.</p>
+
           <fieldset>
             <legend>How do you run now?</legend>
             <div class="choices">
@@ -114,8 +116,7 @@
             <details class="fold" data-fold>
               <summary>Set the paces yourself</summary>
               <p class="hint">
-                Any pace you give replaces the one worked out from the race, in minutes and seconds per km. Marathon
-                pace is the place for a goal pace.
+                Any pace you give replaces the one worked out from the race, in minutes and seconds per km.
               </p>
               <div class="grid">
                 <label class="field">
@@ -125,6 +126,7 @@
                 <label class="field">
                   <span>Marathon pace</span>
                   <input name="paces.mp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4:59" />
+                  <small>Only training for a marathon uses it. Your goal marathon pace goes here.</small>
                 </label>
                 <label class="field">
                   <span>Threshold</span>
@@ -261,7 +263,7 @@
             <div class="grid">
               <label class="field">
                 <span>Week</span>
-                <input name="week" type="text" inputmode="numeric" placeholder="13" />
+                <input name="week" type="text" inputmode="numeric" placeholder="13" required />
                 <small>Its number on the sheet.</small>
               </label>
               <label class="field">

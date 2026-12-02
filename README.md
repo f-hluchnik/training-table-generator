@@ -144,7 +144,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race, 
 | `hilly` | `true`, `false` | `false` | A course where climbs, not a steady pace, decide the effort (trail, mountain): its race-specific block leans into hill repeats. |
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it. No race yet? Run 5 km as fast as you comfortably can and use that. |
-| `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal pace. |
+| `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
 | `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), no warnings (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
 | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |

@@ -158,3 +158,47 @@ def test_a_field_for_a_time_or_pace_keeps_the_full_keyboard(page):
     timed = [tag for tag in INPUT_TAG.findall(page_text(page)) if re.search(r'placeholder="[^"]*:', tag)]
     assert len(timed) == 5  # the race time and the four paces
     assert [tag for tag in timed if "inputmode=" in tag] == []
+
+
+# --- the sheet on the web (D-056) ----------------------------------------------
+
+SHEET_RENDERER = (SITE / "sheet-render.js").read_text(encoding="utf-8")
+TEMPLATE = (ROOT / "src" / "ttg" / "plan.typ").read_text(encoding="utf-8")
+PDF_TEXT_PT = 8  # the PDF's table text at full rows, which the web constants are relative to
+
+
+def template_length(name: str) -> str:
+    return re.search(rf"#let {name} = ([\d.]+(?:mm|pt))", TEMPLATE).group(1)
+
+
+def test_the_web_sheet_fits_band_labels_with_the_pdfs_numbers():
+    """The web sheet's band labels follow the PDF's clearance and readable size (D-044)."""
+    assert template_length("band-label-clearance") == "0.6mm"
+    assert template_length("min-band-label-size") == "5pt"
+    assert re.search(rf"#let text-size = {PDF_TEXT_PT}pt", TEMPLATE)
+    assert f"const PDF_TEXT_PT = {PDF_TEXT_PT};" in SHEET_RENDERER
+    assert "const BAND_CLEARANCE_EM = 0.6 / PDF_TEXT_MM;" in SHEET_RENDERER
+    assert "const MIN_BAND_LABEL_EM = 5 / PDF_TEXT_PT;" in SHEET_RENDERER
+
+
+def test_the_generator_refits_the_band_labels_for_paper():
+    """In print the rows are shorter than on screen, so the labels are set again before printing."""
+    assert 'addEventListener("beforeprint"' in GENERATOR_SCRIPT
+    assert 'addEventListener("afterprint"' in GENERATOR_SCRIPT
+
+
+# --- required fields (T-33) ----------------------------------------------------
+
+REQUIRED_CONTROL = re.compile(r'<input\b[^>]*\bname="([\w.]+)"[^>]*\brequired\b')
+GENERATOR_STYLE = (SITE / "generator.css").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", GENERATOR_PAGES, ids=lambda page: page.parent.name)
+def test_the_form_marks_what_must_be_filled_in(page):
+    """The asterisk follows `required`, and the form says what it means. The level's fields carry
+    `required` in the page and lose it while the level is not "I train regularly" (D-054)."""
+    regular = set(re.findall(r'"([\w.]+)"', re.search(r"REQUIRED_WHEN_REGULAR = \[(.*?)\]", GENERATOR_SCRIPT).group(1)))
+    always = {"load.long_run_km", "date", "distance_km", "week"}
+    assert set(REQUIRED_CONTROL.findall(page_text(page))) == always | regular
+    assert 'class="hint required-note"' in page_text(page)
+    assert ".field:has(> :required) > span::after" in GENERATOR_STYLE
