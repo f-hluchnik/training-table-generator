@@ -172,6 +172,15 @@ def test_intervals_hold_within_daniels_limit_for_their_week():
     assert intervals[-1].quality == interval_session(2)  # 5 × 4′: 6 × 4′ would be 6 km in a 59 km week
 
 
+def test_a_small_week_gets_fewer_interval_reps_rather_than_passing_daniels_limit():
+    """3 runs a week of 5 km easy (the coach review's intermediate season, S12): 5 × 3′ is about 3 km
+    at I in a 29 km week, past 8 %; the first step loses reps instead, and no C7 is left."""
+    plan = plan_of(replace(MARATHON, distance_km=18), load=replace(support.LOAD, easy_run_km=5, runs_per_week=3))
+    intervals = [w for w in plan.weeks if isinstance(w.quality, Session) and w.quality.type is I]
+    assert intervals and all(w.quality == Session(I, reps=3, minutes=3) for w in intervals)
+    assert WarningCode.INTERVAL_VOLUME not in {warning.code for warning in plan.warnings}
+
+
 def test_deload_taper_race_and_recovery_quality(plan_2026):
     weeks = {week.number: week for week in plan_2026.weeks}
     assert weeks[4].quality == Session(S)

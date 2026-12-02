@@ -7,7 +7,7 @@ session is decided by `expand` (T-06).
 """
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 
 from ttg.model import EasyRuns, Session, SessionType
@@ -43,6 +43,10 @@ LONG_RUN_MP_START_KM, LONG_RUN_MP_STEP_KM = 6, 2
 # whole km, the sheet's precision (D-025).
 MAX_INTERVAL_KM = 10
 MAX_INTERVAL_SHARE_OF_WEEK = 0.08
+# [default, coach S12] A week too small even for the first step (5 × 3′ is about 3 km at I) gets
+# fewer reps of it, down to 3 × 3′; 9′ at I is still a VO₂max session [source 31: 2–4′ reps]. Below
+# that the session stays at 3 × 3′ and C7 says it is past the limit.
+MIN_INTERVAL_REPS = 3
 # Daniels: one session holds at most the lesser of 90 min or 16 miles at M pace [source 20].
 # The 16 miles (25.7 km) only binds below 3:21/km, so the minutes are the cap here.
 MAX_MARATHON_PACE_MINUTES = 90
@@ -91,16 +95,26 @@ def interval_session(occurrence: int) -> Session:
 
 
 def capped_interval_session(occurrence: int, paces: TrainingPaces, easy_run_km: int, other_week_km: int) -> Session:
-    """`interval_session`, held at the last step within Daniels' limit for its week.
+    """`interval_session`, held at the last step within Daniels' limit for its week; below the first
+    step, fewer reps of it, down to `MIN_INTERVAL_REPS`.
 
     `other_week_km` are the week's km without this session (easy runs and long run).
     """
-    for step in range(occurrence, 0, -1):
-        session = interval_session(step)
+    candidates = list(_interval_candidates(occurrence))
+    for session in candidates:
         week_km = other_week_km + round_km(session_km(session, paces, easy_run_km))
         if round_km(work_km(session, paces.interval)) <= interval_limit_km(week_km):
             return session
-    return interval_session(0)
+    return candidates[-1]
+
+
+def _interval_candidates(occurrence: int) -> Iterator[Session]:
+    """The progression's steps from `occurrence` back to the first, then the first with fewer reps."""
+    for step in range(occurrence, -1, -1):
+        yield interval_session(step)
+    first = interval_session(0)
+    for reps in range(INTERVAL_START_REPS - 1, MIN_INTERVAL_REPS - 1, -1):
+        yield replace(first, reps=reps)
 
 
 def interval_limit_km(week_km: int) -> int:

@@ -45,7 +45,7 @@ Session codes:
 | `RACE 21 km` | A race in place of the session. |
 | `–` | No session. |
 
-The planned km assume a 10′ warm-up and a 10′ cool-down around every quality run. Below the table, the sheet prints the pace legend (e.g. **ER**: 5:37 *easy* | … | **I**: 4:18 + 2′ jog *hard*, the description in italic), the races, date first (**10 oct**: Marathon (A)), the "life happens" rules (*Short on time: drop an easy run → intensity → long run. Tired or ill: drop intensity first.*), two notes (*Vary the easy runs' length, same total. Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test.*) and the success rule (*A week counts as fully done at 80 % of its planned km.*)
+The planned km assume a 10′ warm-up and a 10′ cool-down around every quality run. Below the table, the sheet prints the pace legend (e.g. **ER**: 5:37 *easy* | … | **I**: 4:18 + 2′ jog *hard*, the description in italic; MP only when the plan has marathon-pace work), the races, date first (**10 oct**: Marathon (A)), the "life happens" rules (*Short on time: drop an easy run → intensity → long run. Tired or ill: drop intensity first.*), two notes (*Easy runs are the base: split them as you like, or run a little more if it stays truly easy (not in the taper). Consistency counts most. Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test.*) and the success rule (*A week counts as fully done at 80 % of its planned km.*)
 
 The sheet is black and white, and the colours are yours. The reference season used green for easy, yellow for quality and blue for long runs, with a red triangle in a corner for an unexpected event (illness, a trip). The week's km boxes were green at 80 % of the planned km or more, yellow from 50 %, red below.
 
@@ -145,7 +145,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race, 
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it. No race yet? Run 5 km as fast as you comfortably can and use that. |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
-| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week, gentle intensity by effort (strides, fartlek, short hills, inside a run), no warnings (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
+| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), no warnings (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
 | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |
 | `[load] runs_per_week` | 3–6; a beginner 2–4 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
@@ -172,7 +172,7 @@ The rules follow established coaching guidance (Daniels, Pfitzinger, McMillan, K
 
 **Paces.** Derived from your race result with Jack Daniels' VDOT formula: threshold at 88 % of VDOT, interval at 97.5 %, easy at 70 %, marathon pace at the race-equivalent marathon time. Hills go by effort. For example, a 3:30:02 marathon gives easy 5:37, MP 4:59, threshold 4:40 and interval 4:18 per km.
 
-**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km` and never grow. In lighter weeks (deload, taper, race and recovery) the last one is halved. The sheet prints them equal, but they are a baseline: vary them (one longer, one shorter) as long as the week's total holds. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
+**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km` and never grow. In lighter weeks (deload, taper, race and recovery) the last one is halved. The sheet prints them equal, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you. What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
 
 **Phases** are laid out backward from each A and B race: *build* (general preparation), then a *race-specific* block, then a *taper* ending with the race week, then *recovery*. The default lengths in weeks:
 
@@ -188,7 +188,7 @@ When there isn't enough time, blocks give way in this order, each one only as fa
 **Build weeks.** Three loading weeks, then a deload week, repeating. The count restarts after the bridge week that follows a race (below) and runs on into the race-specific block. The quality run rotates hills → intervals → threshold, and each type progresses each time it comes round:
 
 - **Hills:** 6×1′, one rep more each time; at 10 reps, half the reps at double the length (5×2′, …), held at 9×2′: reps of at most 2′ and at most 20′ of hill effort.
-- **Intervals:** 5×3′ → 6×3′ → 5×4′ → 6×4′ → …, held at no more than 10 km or 8 % of the week at interval pace.
+- **Intervals:** 5×3′ → 6×3′ → 5×4′ → 6×4′ → …, held at no more than 10 km or 8 % of the week at interval pace. A week too small even for 5×3′ gets fewer reps, down to 3×3′.
 - **Threshold:** 3×8′ → 3×10′ → 4×8′ → 4×10′ → 5×8′, at most 40′ in total.
 
 The long run grows by 2 km per loading week up to 75 % of the race's cap.

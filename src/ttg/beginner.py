@@ -1,8 +1,8 @@
 """The beginner's rules (TRAINING_MODEL.md §11, D-054): gentle growth, gentle intensity, no warnings.
 
-The phase layout and the long run's taper and restart are the standard ones; what differs is here: how
-a week's runs grow, the long-run caps, the easy runs, which quality run a week gets, and a plan without
-a race. `ttg.expand` applies them. Pure (D-013).
+The phase layout and the long run's deload, taper and restart are the standard ones; what differs is
+here: how a week's runs grow, the long-run caps, the easy runs, which quality run a week gets, and a plan
+without a race. `ttg.expand` applies them. Pure (D-013).
 
 Studies give novices no progression numbers: a 10 % rule did not prevent injuries [source 21], and
 the evidence on load changes is very limited [source 42]. The numbers follow established beginner
@@ -25,6 +25,13 @@ from ttg.sessions import round_km
 # [default, coach S11] One step of 1 km a loading week, from week 2. Higdon's novice 10K adds about
 # 0.8 km a week to the long run [source 35]. Whole km, as the sheet prints them.
 STEP_KM = 1
+# [default, coach S12] In the race-specific block, from a 10 km long run, the long run's step is 2 km,
+# still a step of at most 20 % (rule below), so that the block reaches the long-run cap (a half's
+# 16 km). Higdon's novice half adds about 1 mi (1.6 km) a week in its last weeks, 7 → 10 mi
+# [source 36]; his novice marathon adds 1–3 mi (1.6–4.8 km) from one loading long run to the next,
+# 2 mi most often [source 37].
+SPECIFIC_LONG_STEP_KM = 2
+SPECIFIC_LONG_STEP_FROM_KM = 10
 # [default, coach S11] Which run takes the step: first the easy runs, while even the longest of them is
 # shorter than half the long run (a 1 km run is too short to be useful); then the long run, once it has
 # held its distance for 2 loading weeks or is 5 km or more, so that a step is at most 20 %; otherwise
@@ -49,13 +56,14 @@ EASY_RUN_CAP_KM: Mapping[RaceType, int] = MappingProxyType(
 )
 EASY_RUN_BELOW_LONG_RUN_KM = 1
 
-# [default] A taper, race or recovery week takes 1 km off each easy run, but does not shorten a run
-# below 2 km, about a Couch to 5K week-1 session [source 33]. A beginner's deload only holds: no step,
-# strides instead of fartlek or hills [default, coach S11]; at these distances a 75 % long run would
-# hardly differ from the week before.
+# [default] A deload, taper, race or recovery week takes 1 km off each easy run, but does not shorten a
+# run below 2 km, about a Couch to 5K week-1 session [source 33]. A beginner's deload also has no step,
+# strides instead of fartlek or hills, and the standard deload's long run, 75 % of the last one
+# (`long_run.deload`) [default, coach S12]: at the smallest distances that hardly differs from the
+# week before (2 km stays 2 km), but a 12 km long run becomes 9 km, and the week a real rest (D-057).
 REDUCTION_KM = 1
 MIN_REDUCED_EASY_RUN_KM = 2
-REDUCED_KINDS = (WeekKind.TAPER, WeekKind.RACE, WeekKind.RECOVERY)
+REDUCED_KINDS = (WeekKind.DELOAD, WeekKind.TAPER, WeekKind.RACE, WeekKind.RECOVERY)
 
 # --- the long run -----------------------------------------------------------
 
@@ -93,6 +101,10 @@ EFFORT_ROTATION = (SessionType.FARTLEK, SessionType.HILLS)
 # not taken; when even the first is too much, the week has strides.
 MAX_HARD_SHARE_OF_WEEK = 0.10
 MAX_HARD_MINUTES = 10
+# [default, coach S12] Fartlek or hills go only into a run of at least 2 km, about 15–20′ at a
+# beginner's pace, like a Couch to 5K session [source 33]: room for the efforts, their walk or jog back
+# and some easy running. A shorter run has strides instead, and the rotation waits (D-057).
+MIN_EFFORT_RUN_KM = 2
 
 # [default, coach S11] Rest before the race or goal: the race week has no quality run and one easy
 # run fewer, as in Higdon's novice race weeks [source 35, 36], but always one run besides the race.
@@ -134,6 +146,13 @@ def long_run_cap(race: Race, easy: Pace) -> int:
     return min(LONG_RACE_CAP_KM, three_hours_km)
 
 
+def long_run_step_km(long_run_km: int, specific: bool) -> int:
+    """The long run's step: 2 km in the race-specific block from 10 km, else 1 km."""
+    if specific and long_run_km >= SPECIFIC_LONG_STEP_FROM_KM:
+        return SPECIFIC_LONG_STEP_KM
+    return STEP_KM
+
+
 def easy_run_cap(race: Race, long_run_km: int) -> int:
     return min(EASY_RUN_CAP_KM[race.type], long_run_km - EASY_RUN_BELOW_LONG_RUN_KM)
 
@@ -170,10 +189,11 @@ class Quality(Enum):
     EFFORT = auto()  # fartlek or hills, in turn (`EFFORT_ROTATION`)
 
 
-def quality_of(kind: WeekKind, number: int) -> Quality:
+def quality_of(kind: WeekKind, number: int, run_km: int) -> Quality:
+    """The quality run of week `number`, done inside a run of `run_km`."""
     if kind in (WeekKind.RACE, WeekKind.RECOVERY) or number < STRIDES_FROM_WEEK:
         return Quality.NONE
-    if kind.is_loading and number >= EFFORTS_FROM_WEEK:
+    if kind.is_loading and number >= EFFORTS_FROM_WEEK and run_km >= MIN_EFFORT_RUN_KM:
         return Quality.EFFORT
     return Quality.STRIDES
 

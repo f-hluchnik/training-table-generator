@@ -6,6 +6,7 @@ from ttg.sessions import (
     MAX_HILL_MINUTES,
     MAX_HILL_REP_MINUTES,
     MAX_THRESHOLD_MINUTES,
+    MIN_INTERVAL_REPS,
     bridge_session,
     easy_run_kms,
     hill_session,
@@ -98,8 +99,16 @@ def test_intervals_hold_at_the_last_step_within_daniels_limit():
     # Other km 45: the week is about 55 km, 8 % = 4.4 (4): 6 × 4′ (6 km) and 5 × 4′ (5 km) don't
     # fit, 6 × 3′ (4 km) does …
     assert progression(I, 3, other_week_km=45) == interval_session(1)
-    # … and a small week holds the first steps.
-    assert progression(I, 5, other_week_km=20) == interval_session(0)
+    # … and the first step is kept when it fits.
+    assert progression(I, 0, other_week_km=40) == interval_session(0)
+
+
+def test_a_week_too_small_for_the_first_interval_step_gets_fewer_reps():
+    # Other km 20: the week is about 29 km, 8 % = 2.3 (2). 5 × 3′ at 4:15 is 3.5 km (4) and 4 × 3′
+    # 2.8 km (3): too much; 3 × 3′ is 2.1 km (2) and fits (coach S12).
+    assert progression(I, 5, other_week_km=20) == Session(I, reps=3, minutes=3)
+    # Other km 5: not even 3 × 3′ fits; the session stays at the floor, and C7 says so.
+    assert progression(I, 0, other_week_km=5) == Session(I, reps=MIN_INTERVAL_REPS, minutes=3)
 
 
 def test_interval_limit_is_the_lesser_of_10_km_and_8_percent_in_whole_km():

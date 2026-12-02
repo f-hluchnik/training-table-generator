@@ -82,7 +82,7 @@ The test allows 3 km and pins the estimate itself. The hill km are low because t
 - **3:1 cycle:** three loading weeks (build or specific), then one deload week **[2026, source 6]**. Any taper, race or recovery week restarts the count, so the cycle runs on from the build into the specific block and starts afresh after a race (D-030).
 - **Quality rotation:** H → I → T **[2026]**. Each type progresses each time it occurs **[2026]**:
   - H: 6×1′ → +1 rep each time; at 10 reps, halve the reps and double the duration; held at 9×2′: reps of at most **2′** **[owner, S8]** and at most **20′ of effort** in one session **[source 31, 32]** (D-043). In 2026 the owner wrote 10×1′ for the 4th occurrence, where this rule gives 9×1′; that week is an override in the reference season.
-  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030).
+  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030). A week too small even for the first step (3 runs of 5 km easy: 5 × 3′ is about 3 km at I in a 29 km week, past 8 %) gets fewer reps of it, down to 3 × 3′, still a VO₂max session **[default, coach S12; source 31]** (D-057); below that, C7 warns.
   - T: 3×8′ → 3×10′ → 4×8′ → 4×10′ → 5×8′, held there by the cap of **40′ total at T** (tempo work is 15–40 min) **[source 5]**.
 - **LR:** +2 km per loading week **[2026: +2–3 km]**, up to the build cap (§6); the cap stops growth but never cuts a longer starting long run. Coaches usually add 1–2 miles a week to the long run **[source 22]**; the "10 % rule" is about weekly volume and has weak evidence **[source 21]**, so it is only a warning (C3). After a race the LR restarts at 75 % of the previous peak, at most the next race's build cap **[default, owner S5]**. A reduced LR (deload, taper, restart) is never shorter than an easy run **[default]**.
 - **Easy runs:** regular (D-022).
@@ -226,17 +226,17 @@ Overrides above the cap are allowed and produce a warning.
 | C11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
 | C12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
 
-A beginner's plan has only C12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; C9 since S8; C10–C12 since S11); `ttg.expand` merges them with C1 and C2 from the layout, so `Plan.warnings` holds them all. The progressions stay within C6 and C7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides; so does C9, as the hill progression holds within its limits.
+A beginner's plan has only C12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; C9 since S8; C10–C12 since S11); `ttg.expand` merges them with C1 and C2 from the layout, so `Plan.warnings` holds them all. The progressions stay within C6 and C7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and C7 also for a week too small even for I 3 × 3′ (D-057); C9 fires only for overrides, as the hill progression holds within its limits.
 
 ## 8. "Life happens" rules (D-008)
 
 The owner's 2026 order was intensity first, then an easy run, then the long run. That order is right when the cause is fatigue or illness. When the cause is lack of time, the standard is to drop an easy run first and keep the quality run and the long run. The long run goes last either way. The owner agreed to the standard (D-008).
 
 Default footer (configurable):
-> Short on time: drop an easy run → intensity → long run. Tired or ill: drop intensity first. Vary the easy runs' length, same total. Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test. A week counts as fully done at 80 % of its planned km.
+> Short on time: drop an easy run → intensity → long run. Tired or ill: drop intensity first. Easy runs are the base: split them as you like, or run a little more if it stays truly easy (not in the taper). Consistency counts most. Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test. A week counts as fully done at 80 % of its planned km.
 
 The two notes are advice, not numbers on the sheet (owner, S9; D-050):
-- **Easy runs:** the sheet prints them equal (D-022); varying them (e.g. 14 + 10 instead of 12 + 12) spreads the stress and keeps them fresh **[coach, S9]**.
+- **Easy runs:** the sheet prints them equal (D-022), as a base, not a prescription. Varying them (e.g. 14 + 10 instead of 12 + 12) spreads the stress and keeps them fresh **[coach, S9]**; the split is the runner's (5 + 5, 7 + 3), and so is a little more (7 + 7) when it stays truly easy for them. What builds the aerobic base is running them week after week: consistency is worth more than any one week's split **[owner, S12]** (D-058). The note is not in a beginner's rules, whose easy runs grow by rule (§11).
 - **Paces:** they derive from one race result (§2), so they are re-checked at anchor points: after each A race and every 2–3 months in a long block **[coach, S9]**. The easy pace may drift faster at the same heart rate; threshold and marathon pace move only after a race or a test, because heart-rate drift alone is not evidence that the threshold moved. Updating `race_result` and rebuilding changes only the pace legend.
 
 ## 9. Coach review of the 2026 plan
@@ -297,8 +297,8 @@ Sources 33–49 were found and checked by the two coach reviews of S11 (§11).
 33. NHS, *Couch to 5K running plan*: 9 weeks, 3 runs a week, from run 1′ / walk 1½′ to 30′ continuous: <https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan>
 34. H. Higdon, *Novice 5K*: <https://www.halhigdon.com/training-programs/5k-training/novice-5k/>
 35. H. Higdon, *Novice 10K*: 3 runs a week, long run 3 → 5.5 mi, weekday runs 2.5–3 mi, no speed work, race week 3 + 2 mi: <https://www.halhigdon.com/training-programs/10k-training/novice-10k/>
-36. H. Higdon, *Novice 1 Half Marathon*: long run 4 → 10 mi, +1 mi every other week, weekday runs 3–5 mi: <https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/>
-37. H. Higdon, *Novice 1 Marathon*: long run up to 20 mi, a step back every third week, 3-week taper: <https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/>
+36. H. Higdon, *Novice 1 Half Marathon*: long run 4, 4, 5, 5, 6 mi, then (between a 5 km and a 10 km race) 7, 8, 9, 10 mi; weekday runs 3–5 mi (checked S12): <https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/>
+37. H. Higdon, *Novice 1 Marathon*: long run 6, 7, 5, 9, 10, 7, 12, (a half), 10, 15, 16, 12, 18, 14, 20, 12, 8 mi: up to 20 mi, a step back every third week, 3-week taper (checked S12): <https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/>
 38. H. Higdon, *Novice Base Training*: <https://www.halhigdon.com/training-programs/base-training/novice-base-training/>
 39. TrainingPeaks, *Weekly mileage before starting a marathon training program* (Higdon: 6 mi comfortably, 15–25 mi a week): <https://www.trainingpeaks.com/blog/weekly-mileage-before-starting-a-marathon-training-program/>
 40. J. & B. Galloway, run-walk-run ratios (interview): <https://runnersconnect.net/running-interviews/run-walk-run-with-jeff-and-barbara-galloway/>
@@ -326,14 +326,14 @@ For someone new to running or to the distance: `[load] beginner = true`. A first
 
 **Runs a week.** 2–4, default 3: Couch to 5K and Higdon's novice plans run 3 days **[source 33, 35]**. The quality run is done *inside* a run, the longest of the short ones, where its efforts and walk breaks fit (T-29), and counts that run's km. With 2 runs: the short run with the week's intensity, and the long run (owner and coach, S11: the long run stays for a distance goal).
 
-**Growth** **[default, coach S11, fitted to source 33, 35]**. One step of 1 km a loading week, from week 2, to:
+**Growth** **[default, coach S11, fitted to source 33, 35]**. One step of 1 km a loading week, from week 2 (2 km for the long run in the race-specific block, see below), to:
 1. the shortest easy run, while even the longest easy run is shorter than half the long run (a 1 km run is too short to be useful). Only one easy run has to catch up, so that more runs a week do not hold the long run back (owner, T-29: before, 4 runs from 1 km easy runs peaked at a 7 km long run instead of 9);
 2. else the long run, once it has held its distance for 2 loading weeks or is 5 km or more (a step of at most 20 %);
 3. else the shortest easy run; when nothing may grow, the week holds.
 
-The race-specific block gives every step to the long run. Easy runs stop at 5 km for races up to 10 km, 8 km for longer ones, and 1 km below the long run **[default; Higdon's weekday runs top out at 3 mi and 5 mi, source 35, 36]**. Owner's case (3 km long run, 1 km easy runs, 10 km in 15 weeks): long run 3, 3, 4, 4, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9, then the goal, with 2, 3 or 4 runs a week alike; the weekly total grows the same.
+The race-specific block gives every step to the long run, and from a 10 km long run the step is 2 km, still at most 20 % **[default, coach S12]** (D-057): with 1 km steps a half's block, with a deload inside, reached only 15 km of its 16 km cap. Higdon's novice half adds about 1 mi (1.6 km) a week in its last weeks, 7 → 10 mi **[source 36]**; his novice marathon adds 1–3 mi from one loading long run to the next, 2 mi most often **[source 37]**, so 2 km steps are no faster than his. Easy runs stop at 5 km for races up to 10 km, 8 km for longer ones, and 1 km below the long run **[default; Higdon's weekday runs top out at 3 mi and 5 mi, source 35, 36]**. Owner's case (3 km long run, 1 km easy runs, 10 km in 15 weeks): long run 3, 3, 4, 3, 4, 5, 5, 4, 6, 7, 7, 5, 8, 9 (weeks 4, 8 and 12 are deloads), then the goal, with 2, 3 or 4 runs a week alike; the weekly total grows the same.
 
-**Lighter weeks.** A beginner's deload holds: no step, strides instead of fartlek or hills **[default, coach S11]**; at these distances a 75 % long run would hardly differ. A taper, race or recovery week takes 1 km off each easy run, not below 2 km **[default; source 33]**.
+**Lighter weeks.** A deload, taper, race or recovery week takes 1 km off each easy run, not below 2 km **[default; source 33]**. A beginner's deload has no step, strides instead of fartlek or hills, and the standard deload long run, 75 % of the last one, never shorter than an easy run (§4) **[default, coach S12]** (D-057). At the smallest distances it hardly differs from the week before (2 km stays 2 km); from a 12 km long run it is 9 km, and the week a real rest. Until S12 a beginner's deload only held, so a half's deload weeks were as long as the weeks before them (coach review S12).
 
 **Long-run caps**, reached in the race-specific block; build weeks stop at 75 % as for anyone (§6):
 
@@ -350,6 +350,7 @@ The race-specific block gives every step to the long run. Easy runs stop at 5 km
   - F: 6 × 1′ → 8 × 1′ → 6 × 1′30″ → 5 × 2′, *comfortably hard*, then walk or jog as long;
   - H: 6 × 30″ → 8 × 30″ → 6 × 45″ → 6 × 1′, strong uphill, walk or jog down;
 - hard time at most 10 % of the week's running time and at most 10′, about half the polarised hard share **[source 49]**: a step that would pass it waits, and a week too small for any step has strides;
+- only in a run of at least 2 km, about 15–20′ at a beginner's pace like a Couch to 5K session **[default, coach S12; source 33]** (D-057): room for the efforts, their walk or jog back and some easy running. A shorter run has strides, and the rotation waits (a 1 km run carried H 6 × 30″ before);
 - deload, taper and bridge weeks: strides; race or goal week: none, one easy run fewer but always one run besides the race **[source 35, 36]**;
 - never I, T or MP. The footer says to start F and H once the run can be run without walking; until then the walk breaks are the intervals, as in Couch to 5K **[source 33, 40]**.
 
