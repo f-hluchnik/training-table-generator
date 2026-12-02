@@ -185,3 +185,20 @@ def test_the_generator_refits_the_band_labels_for_paper():
     """In print the rows are shorter than on screen, so the labels are set again before printing."""
     assert 'addEventListener("beforeprint"' in GENERATOR_SCRIPT
     assert 'addEventListener("afterprint"' in GENERATOR_SCRIPT
+
+
+# --- required fields (T-33) ----------------------------------------------------
+
+REQUIRED_CONTROL = re.compile(r'<input\b[^>]*\bname="([\w.]+)"[^>]*\brequired\b')
+GENERATOR_STYLE = (SITE / "generator.css").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", GENERATOR_PAGES, ids=lambda page: page.parent.name)
+def test_the_form_marks_what_must_be_filled_in(page):
+    """The asterisk follows `required`, and the form says what it means. The level's fields carry
+    `required` in the page and lose it while the level is not "I train regularly" (D-054)."""
+    regular = set(re.findall(r'"([\w.]+)"', re.search(r"REQUIRED_WHEN_REGULAR = \[(.*?)\]", GENERATOR_SCRIPT).group(1)))
+    always = {"load.long_run_km", "date", "distance_km", "week"}
+    assert set(REQUIRED_CONTROL.findall(page_text(page))) == always | regular
+    assert 'class="hint required-note"' in page_text(page)
+    assert ".field:has(> :required) > span::after" in GENERATOR_STYLE
