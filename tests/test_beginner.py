@@ -29,7 +29,6 @@ from ttg.model import (
     WeekKind,
 )
 from ttg.paces import Pace
-from ttg.sessions import round_km
 from ttg.spec import parse_season
 from ttg.web import generate
 
@@ -177,17 +176,24 @@ def test_the_long_run_peaks_near_the_race_distance():
     assert max(loading_long_runs(beginner_plan())) == 9  # 90 % of 10 km [source 35]
 
 
-def test_a_deload_has_a_shorter_long_run_shorter_easy_runs_and_strides():
-    """Coach S12: a deload that only held was no rest once the long run reached 12 km."""
-    plan = beginner_plan(HALF, easy_run_km=3, long_run_km=7)
+@pytest.mark.parametrize("load", [{"easy_run_km": 3, "long_run_km": 7}, {"easy_run_km": 7, "long_run_km": 8}])
+def test_a_deload_has_a_shorter_long_run_shorter_easy_runs_and_strides(load):
+    """Coach S12: a deload that only held was no rest once the long run reached 12 km. The long run is
+    the standard deload's, never shorter than the longest easy run as built (the quality run is in it)."""
+    plan = beginner_plan(HALF, **load)
     deloads = [(previous, week) for previous, week in pairwise(plan.weeks) if week.kind is WeekKind.DELOAD]
     assert deloads
     for previous, week in deloads:
-        assert week.long_run_km == max(round_km(long_run.DELOAD_SHARE * previous.long_run_km), max(week.easy))
+        longest_easy_run = max(previous.quality_km, *previous.easy)
+        assert week.long_run_km == long_run.deload(previous.long_run_km, longest_easy_run)
         assert week.easy == beginner.reduced(previous.easy)
         assert week.quality == Session(SessionType.STRIDES)
         assert week.planned_km < previous.planned_km
-    assert [week.long_run_km for _, week in deloads[-2:]] == [9, 9]  # from 12 km
+
+
+def test_a_halfs_deload_from_a_12_km_long_run_is_9_km():
+    plan = beginner_plan(HALF, easy_run_km=3, long_run_km=7)
+    assert [week.long_run_km for week in plan.weeks if week.kind is WeekKind.DELOAD][-2:] == [9, 9]
 
 
 def test_a_deload_hardly_changes_the_smallest_distances():
@@ -205,6 +211,15 @@ def test_the_half_block_reaches_its_long_run_cap_in_2_km_steps():
     specific = [week.long_run_km for week in plan.weeks if week.kind is WeekKind.SPECIFIC]
     assert specific == [14, 16, 16]
     assert max(loading_long_runs(plan)) == beginner.HALF_CAP_KM
+
+
+def test_a_2_km_step_stops_at_the_cap():
+    """A 33:00 5 km: the marathon cap is 3 h at easy pace, 22 km; from 21 km the step is the 1 km left."""
+    marathon = Race("Marathon", date(2027, 10, 10), 42.195)
+    paces = Paces(RaceResult(5.0, timedelta(minutes=33)))
+    plan = beginner_plan(marathon, paces=paces, easy_run_km=5, long_run_km=12)
+    assert beginner.long_run_cap(marathon, plan.paces.easy) == 22
+    assert [week.long_run_km for week in plan.weeks if week.kind is WeekKind.SPECIFIC] == [19, 21, 22, 22]
 
 
 def test_fartlek_and_hills_only_in_a_run_of_2_km_or_more():

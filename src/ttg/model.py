@@ -32,8 +32,8 @@ DEFAULT_RULES = (
     "Tired or ill: drop intensity first.",
     # [coach, owner S9] Notes, not numbers on the sheet (D-050). The easy runs are the base: how they are
     # split, or a little more, matters less than running them week after week (owner, S12; D-058).
-    "Easy runs are the base: split them as you like, or run a little more if it stays truly easy. "
-    "Consistency counts most.",
+    "Easy runs are the base: split them as you like, or run a little more if it stays truly easy "
+    "(not in the taper). Consistency counts most.",
     "Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test.",
 )
 # D-054: a beginner's sheet encourages; it gives no warnings (owner, S11). Run/walk: Galloway

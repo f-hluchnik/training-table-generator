@@ -112,8 +112,6 @@ class _Progress:
     long_run_km: int | None = None  # the last loading week's long run since the last race
     peak_km: int | None = None  # the longest loading long run since the last race
     previous_peak_km: int | None = None  # the peak before the last race
-    peak_week_km: int | None = None  # the biggest loading week since the last race, for the taper
-    previous_peak_week_km: int | None = None  # the biggest loading week before the last race
     mp_long_runs: int = 0  # marathon-specific long runs with MP km so far
     last_specific_long_run_had_mp: bool = False  # for the alternation (D-033)
     previous_kind: WeekKind | None = None  # a bridge week follows a recovery block (D-050)
@@ -146,7 +144,7 @@ class _Expander:
         self._progress.loading_streak = self._progress.loading_streak + 1 if kind.is_loading else 0
         self._progress.previous_kind = kind
         calendar = self.layout.calendar
-        week = Week(
+        return Week(
             number=number,
             days=calendar.days(number),
             month=calendar.month(number),
@@ -159,9 +157,6 @@ class _Expander:
             long_run=long,
             long_run_km=long_km,
         )
-        if kind.is_loading:
-            self._progress.peak_week_km = max(week.planned_km, self._progress.peak_week_km or 0)
-        return week
 
     def _easy_and_quality(
         self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, long_km: int
@@ -169,7 +164,7 @@ class _Expander:
         """The week's easy runs and quality run; advances the rotation."""
         # Easy runs are reduced in every week that is not a loading or bridge week (D-022, D-050).
         easy = self._easy_runs(EasyRuns.REGULAR if kind.has_regular_easy_runs else EasyRuns.REDUCED)
-        return easy, self._quality(kind, number, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        return easy, self._quality(kind, phase, target, c_race, other_week_km=sum(easy) + long_km)
 
     def _kind(self, number: int, phase: Phase) -> WeekKind:
         match phase.kind:
@@ -215,7 +210,7 @@ class _Expander:
         raise ValueError(f"unknown week kind {kind}")
 
     def _quality(
-        self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
+        self, kind: WeekKind, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
     ) -> Session | Race:
         """The week's quality run; advances the rotation unless a C race takes its place."""
         if c_race is not None:
@@ -229,10 +224,7 @@ class _Expander:
             case WeekKind.DELOAD:
                 return strides_session()
             case WeekKind.TAPER:
-                # Only the week just before the race week has a volume ceiling (`TAPER_WEEK_SHARE_OF_PEAK`).
-                last_before_race = phase.last_week - number == 1
-                peak_week_km = self._taper_peak_week_km() if last_before_race else None
-                return taper_session(self.paces, self.season.load.easy_run_km, other_week_km, peak_week_km)
+                return taper_session()
             case WeekKind.RACE:
                 return strides_session()  # keeps the legs sharp before the race (D-033)
             case WeekKind.RECOVERY:
@@ -286,17 +278,10 @@ class _Expander:
         progress = self._progress
         return progress.peak_km or progress.previous_peak_km or self.season.load.long_run_km
 
-    def _taper_peak_week_km(self) -> int | None:
-        """The biggest loading week since the last race, else before it; None before any loading week."""
-        progress = self._progress
-        return progress.peak_week_km or progress.previous_peak_week_km
-
     def _finish_race(self) -> None:
         progress = self._progress
         progress.previous_peak_km = self._taper_peak()
         progress.peak_km = None
-        progress.previous_peak_week_km = self._taper_peak_week_km()
-        progress.peak_week_km = None
         progress.long_run_km = None
 
     def _target(self, number: int) -> Race:

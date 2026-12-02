@@ -181,17 +181,6 @@ def test_a_small_week_gets_fewer_interval_reps_rather_than_passing_daniels_limit
     assert WarningCode.INTERVAL_VOLUME not in {warning.code for warning in plan.warnings}
 
 
-def test_the_week_before_the_race_week_is_at_most_75_percent_of_the_peak_week():
-    """5 runs a week before a half: the reduced easy runs (12 + 12 + 6) and T 6 × 1 km would keep the
-    week before the race week at 54 of 71 km, above 75 %; the session loses a rep instead (coach S12)."""
-    half = replace(MARATHON, distance_km=21.0975, date=START + timedelta(weeks=12, days=6))
-    plan = plan_of(half, load=replace(support.LOAD, runs_per_week=5))
-    taper = next(w for w in plan.weeks if w.kind is TAPER)
-    peak = max(w.planned_km for w in plan.weeks if w.kind.is_loading)
-    assert (taper.quality, taper.planned_km, peak) == (Session(T, reps=5, km=1), 53, 71)
-    assert taper.planned_km <= 0.75 * peak
-
-
 def test_deload_taper_race_and_recovery_quality(plan_2026):
     weeks = {week.number: week for week in plan_2026.weeks}
     assert weeks[4].quality == Session(S)

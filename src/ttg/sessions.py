@@ -53,12 +53,6 @@ MAX_MARATHON_PACE_MINUTES = 90
 # The quality run of the taper weeks before the race week: short threshold work,
 # T 6 × 1 km [2026; "intensity is kept short", source 8].
 TAPER_THRESHOLD_REPS, TAPER_THRESHOLD_REP_KM = 6, 1
-# The week just before the race week is about 70–75 % of the peak week [source 8: the first of a
-# marathon's two taper weeks]. When the session would keep that week above it (a small week, where
-# 6 × 1 km with its warm-up is the biggest run but the long run), it loses reps, down to 3 × 1 km
-# [default, coach S12]. An earlier week of a longer taper has no ceiling: its long run is already cut.
-TAPER_WEEK_SHARE_OF_PEAK = 0.75
-MIN_TAPER_THRESHOLD_REPS = 3
 
 # The bridge week after a recovery block brings intensity back at half the volume: the session
 # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
@@ -177,23 +171,8 @@ def _max_marathon_pace_km(mp: Pace) -> int:
     return math.floor(MAX_MARATHON_PACE_MINUTES * _km_per_minute(mp))
 
 
-def taper_session(paces: TrainingPaces, easy_run_km: int, other_week_km: int, peak_week_km: int | None) -> Session:
-    """T 6 × 1 km, with fewer reps (down to `MIN_TAPER_THRESHOLD_REPS`) while the week would stay above
-    `TAPER_WEEK_SHARE_OF_PEAK` of `peak_week_km`; without a peak, as it is.
-
-    `other_week_km` are the week's km without this session (easy runs and long run).
-    """
-    sessions = [
-        Session(SessionType.THRESHOLD, reps=reps, km=TAPER_THRESHOLD_REP_KM)
-        for reps in range(TAPER_THRESHOLD_REPS, MIN_TAPER_THRESHOLD_REPS - 1, -1)
-    ]
-    if peak_week_km is None:
-        return sessions[0]
-    limit_km = TAPER_WEEK_SHARE_OF_PEAK * peak_week_km
-    for session in sessions:
-        if other_week_km + round_km(session_km(session, paces, easy_run_km)) <= limit_km:
-            return session
-    return sessions[-1]
+def taper_session() -> Session:
+    return Session(SessionType.THRESHOLD, reps=TAPER_THRESHOLD_REPS, km=TAPER_THRESHOLD_REP_KM)
 
 
 def bridge_session(session: Session) -> Session:
