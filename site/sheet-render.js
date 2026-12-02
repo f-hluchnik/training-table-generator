@@ -15,6 +15,17 @@ const LEVELS = [
   { share: 0, level: "low" },
 ];
 
+// A band label (a month, a phase) never sets the height of its rows: it is fitted into its band as
+// the PDF's is (D-044, D-048), at the largest size up to the table's text at which it fits, set
+// along the band or across it, whichever is larger. A phase band whose word would fall below the
+// readable size shows its short form (`rec.`). The PDF's numbers, relative to its 8 pt text:
+const PDF_TEXT_PT = 8;
+const PDF_TEXT_MM = (PDF_TEXT_PT * 25.4) / 72;
+const BAND_CLEARANCE_EM = 0.6 / PDF_TEXT_MM; // 0.6 mm clear of the band's lines on every side
+const MIN_BAND_LABEL_EM = 5 / PDF_TEXT_PT; // 5 pt: smaller is hard to read
+const LINE_EM = 1; // the sheet's line height (`.sheet` in style.css): a label's extent across
+const MEASURE_PX = 100; // text is measured at this size and scaled
+
 function level(km, planned) {
   if (km === 0 || planned === 0) return "";
   return LEVELS.find(({ share }) => km >= share * planned).level;
@@ -142,18 +153,22 @@ function header(plan, text) {
   );
 }
 
+// A band's cell. Its label sits out of the table's flow until `fitBandLabels` sizes it; `short` is
+// the phase's short form, `""` for a month, which has none (D-044).
+function bandCell(tag, kind, band, weeks, short = "", attributes = {}) {
+  const end = band.first + band.span - 1 === weeks.length ? " reaches-end" : "";
+  const label = element("span", { class: "band-label" }, element("span", { class: "rotated" }, band.label));
+  const dataset = { "data-label": band.label, "data-short": short };
+  return element(tag, { class: `${kind} band${end}`, rowspan: String(band.span), ...dataset, ...attributes }, label);
+}
+
 function body(plan, weeks, text, diary) {
   const months = new Map(bands(weeks, "month").map((band) => [band.first, band]));
   const phases = new Map(bands(weeks, "phase_label").map((band) => [band.first, band]));
   const rows = weeks.map((week) => {
     const row = element("tr");
     const month = months.get(week.number);
-    if (month) {
-      const end = month.first + month.span - 1 === weeks.length ? " reaches-end" : "";
-      row.append(
-        element("th", { class: `month${end}`, rowspan: String(month.span), scope: "rowgroup" }, element("span", {}, month.label))
-      );
-    }
+    if (month) row.append(bandCell("th", "month", month, weeks, "", { scope: "rowgroup" }));
     row.append(element("td", { class: "week" }, String(week.number)));
     week.days.forEach((day, index) => {
       const cell = element("td", { class: index === 0 ? "day group" : "day" });
@@ -162,10 +177,7 @@ function body(plan, weeks, text, diary) {
     });
     row.append(element("td", { class: "gauge group" }, gauge(week, plan.gauge.boxes, text, diary[week.number] || {})));
     const phase = phases.get(week.number);
-    if (phase) {
-      const end = phase.first + phase.span - 1 === weeks.length ? " reaches-end" : "";
-      row.append(element("td", { class: `phase group${end}`, rowspan: String(phase.span) }, element("span", {}, phase.label)));
-    }
+    if (phase) row.append(bandCell("td", "phase group", phase, weeks, week.phase_short));
     row.append(
       element("td", {}, week.easy.text),
       element("td", {}, week.quality.text),
@@ -188,6 +200,73 @@ function footer(plan) {
   );
   const rules = [...plan.footer.rules, plan.footer.success].map((rule) => element("span", { class: "entry" }, rule));
   return element("div", { class: "sheet-footer" }, line(paces), line(races), line(rules));
+}
+
+// --- band labels ----------------------------------------------------------------
+
+// The width of `text` per px of font size, in the sheet's typeface.
+function textWidths(family) {
+  const context = document.createElement("canvas").getContext("2d");
+  context.font = `${MEASURE_PX}px ${family}`;
+  return (text) => context.measureText(text).width / MEASURE_PX;
+}
+
+// The size at which `text` fits `along` × `across` px, up to `font`.
+function fittingSize(text, along, across, font, widthOf) {
+  return Math.min(font, along / widthOf(text), across / LINE_EM);
+}
+
+// `text` in whichever direction gives it the larger size; rotated when it is a tie, as in the PDF.
+function bestFit(text, length, breadth, font, widthOf) {
+  const rotated = fittingSize(text, length, breadth, font, widthOf);
+  const horizontal = fittingSize(text, breadth, length, font, widthOf);
+  return horizontal > rotated ? { text, rotated: false, size: horizontal } : { text, rotated: true, size: rotated };
+}
+
+// How one band's label is set: { text, rotated, size } (the PDF's `band-label`, plan.typ). `geometry`
+// is the sheet as laid out, in px: a week row's height, a band's width, the table's text size.
+function fitBandLabel(label, short, weeks, geometry, widthOf) {
+  const clearance = BAND_CLEARANCE_EM * geometry.font;
+  const length = weeks * geometry.row - 2 * clearance;
+  const breadth = geometry.width - 2 * clearance;
+  const word = bestFit(label, length, breadth, geometry.font, widthOf);
+  if (!short || word.size >= MIN_BAND_LABEL_EM * geometry.font) return word;
+  return bestFit(short, length, breadth, geometry.font, widthOf);
+}
+
+// The sheet's geometry as the screen shows it. The labels are out of the rows' flow, so the rows
+// have their own height.
+export function screenGeometry(paper) {
+  const table = paper.querySelector(".sheet");
+  const style = getComputedStyle(table);
+  return {
+    row: table.querySelector("tbody tr").getBoundingClientRect().height,
+    width: table.querySelector("tbody .band").getBoundingClientRect().width,
+    font: parseFloat(style.fontSize),
+    family: style.fontFamily,
+  };
+}
+
+// Sets every band's label for `geometry`. Synchronous, so it can run in `beforeprint`; the sheet's
+// typeface must be loaded (`fitBandLabels` waits for it).
+export function setBandLabels(paper, geometry) {
+  const widthOf = textWidths(geometry.family);
+  for (const cell of paper.querySelectorAll(".sheet .band")) {
+    const { label, short } = cell.dataset;
+    const fit = fitBandLabel(label, short, cell.rowSpan, geometry, widthOf);
+    // The short form is an abbreviation of the word, which a screen reader can still give.
+    const shown = fit.text === label ? element("span", {}, label) : element("abbr", { title: label }, fit.text);
+    shown.classList.toggle("rotated", fit.rotated);
+    shown.style.fontSize = `${fit.size.toFixed(2)}px`;
+    cell.querySelector(".band-label").replaceChildren(shown);
+  }
+}
+
+// Fits the band labels of a sheet on the page, once its typeface has loaded.
+export async function fitBandLabels(paper) {
+  const geometry = screenGeometry(paper);
+  await document.fonts.load(`${geometry.font}px ${geometry.family}`);
+  setBandLabels(paper, geometry);
 }
 
 // The visitor's words for the sheet's labels, read from the page, with the two that carry a number.

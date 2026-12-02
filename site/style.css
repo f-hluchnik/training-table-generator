@@ -262,11 +262,25 @@ h1 {
   text-align: center;
   vertical-align: middle;
 }
-.sheet .month span,
-.sheet .phase span {
-  display: inline-block;
+/* A band's label is laid over its cell, out of the rows' flow, so it never sets their height;
+   `fitBandLabels` (sheet-render.js) sizes it and sets its direction, as the PDF does (D-044, D-048). */
+.sheet .band {
+  position: relative;
+}
+.sheet .band-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sheet .band-label .rotated {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+}
+.sheet .band-label abbr {
+  text-decoration: none;
 }
 .sheet .week {
   color: var(--pencil);

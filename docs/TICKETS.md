@@ -195,6 +195,9 @@ Checked: the owner's case peaks at 9 km with 2, 3 and 4 runs, with the same week
 ### T-31 A centred column — in review
 *Owner, S11, after #37 was merged:* The site still sat on the left, because the 72rem block was twice as wide as its text. Now the column itself is centred and only as wide as its content (`--page: 44rem`: the form, the example's first weeks), and a whole sheet, on the landing page or built on the generator page, breaks out of it, up to 80rem, centred on the column (`--wide`); the sheet's footer no longer widens the sheet (`contain: inline-size`). Measured at 1920, 1440 and 390 px: column, preview, whole sheet and built sheet symmetric, no sideways scroll of the page; a 32-week plan still prints on one A4 page.
 
+### T-32 Band labels fit on the web sheet — in review
+*Owner, S12:* a phase word longer than its band stretched the row on the web sheet. The month and phase labels are now fitted like the PDF's (D-056). Checked in headless Chrome: the five seasons of the owner's coach review drawn on a test page, every row 31.4 px and every label inside its band (before: up to 42.1 px); the generator page (Pyodide 314.0.8 from npm) with the two-race season: on screen and printed (emulated, `beforeprint` dispatched) the rows are uniform, the one-week *taper* is set horizontally and the two-week recovery band shows *rec.* in print, as in the PDF; back to the screen fit after printing; no console errors; both landing pages' example sheets. Not verified: a real printer's print dialog (Chrome's `window.print()` cannot run headless), Safari and Firefox.
+
 ### Later (not scheduled)
 - **T-12** Elevation for mountain ultras (Q-5). *Evaluated in S7; parked by the owner (Q-7).* The race-type gap it found is covered by T-15 (`hilly`).
 
