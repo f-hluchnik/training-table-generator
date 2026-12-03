@@ -340,9 +340,18 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 The length of one easy run. It stays the same all season; in lighter weeks the last one is halved.
                 A beginner's easy runs grow; without a length they start at three quarters of the long run.
               </dd>
+              <dt><code>maintenance</code> <span>true or false, default false</span></dt>
+              <dd>
+                <code>maintenance = true</code>, with no <code>[[race]]</code>, makes a plan for keeping fit:
+                12 weeks, or <code>weeks</code>, which may then go with <code>start</code>. Three weeks and a
+                lighter one, one slightly faster run a week, and a gentle build: each four weeks add about
+                1&nbsp;km to the long run and 1&nbsp;km to an easy run, up to a quarter more than at the start
+                (the long run not past 21&nbsp;km). 2 to 6 runs a week are allowed, at either level. The sheet
+                says it is a maintenance plan, to be taken lightly.
+              </dd>
               <dt><code>long_run_km</code> <span>number, required</span></dt>
               <dd>The long run of the first week. It grows by 2&nbsp;km in each building week, up to a limit set by the race.</dd>
-              <dt><code>runs_per_week</code> <span>3 to 6, default 4; a beginner 2 to 4, default 3</span></dt>
+              <dt><code>runs_per_week</code> <span>3 to 6, default 4; a beginner 2 to 4, default 3; maintenance 2 to 6</span></dt>
               <dd>
                 Always one quality run and one long run; the others are easy runs. A beginner with 2 runs a week
                 has a short run, with the week's gentle intensity in it, and the long run.

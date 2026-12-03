@@ -52,7 +52,8 @@ def generate(form: Mapping[str, Any], today: dt.date) -> Generated:
 
 def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
     """The form with its level: the visitor's choice, or the beginner's when the visitor left it open
-    and gave no race, no race time, or a first long run below where plans for the race start (C11, D-054)."""
+    and gave no race, no race time, or a first long run below where plans for the race start (C11, D-054).
+    A maintenance plan has no race to judge by, so only a missing race time suggests it."""
     load = form.get("load", {})
     if load.get("beginner") in (True, False):
         return form
@@ -61,7 +62,10 @@ def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
 
 def _suggests_beginner(form: Mapping[str, Any], today: dt.date) -> bool:
     result = form.get("paces", {}).get("race_result", {})
-    if not form.get("race") or not any(_field(result, key) for key in ("distance_km", "time")):
+    has_result = any(_field(result, key) for key in ("distance_km", "time"))
+    if _is_maintenance(form):
+        return not has_result
+    if not form.get("race") or not has_result:
         return True
     standard = {**form, "load": {**form.get("load", {}), "beginner": False}}
     try:
@@ -71,6 +75,10 @@ def _suggests_beginner(form: Mapping[str, Any], today: dt.date) -> bool:
         return False  # the standard form's own error is the one to show
     warnings = expand(season, today).warnings
     return any(warning.code is WarningCode.BELOW_STARTING_LEVEL for warning in warnings)
+
+
+def _is_maintenance(form: Mapping[str, Any]) -> bool:
+    return form.get("load", {}).get("maintenance") is True
 
 
 def _check_length(season: Season, today: dt.date) -> None:
@@ -107,7 +115,8 @@ def season_data(form: Mapping[str, Any]) -> dict[str, Any]:
     sheet = _sheet(form.get("sheet", {}))
     if sheet:
         data["sheet"] = sheet
-    data["race"] = [_race(race, number) for number, race in enumerate(form.get("race", []), start=1)]
+    if not _is_maintenance(form):  # the page keeps the race rows aside; a maintenance plan has none
+        data["race"] = [_race(race, number) for number, race in enumerate(form.get("race", []), start=1)]
     load = _load(form.get("load", {}))
     # `paces` and `load` are present, so a missing field is reported by name, e.g. `load.easy_run_km`.
     # A beginner needs no race result, and then has no `[paces]` (D-054).
@@ -152,9 +161,8 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
 
 def _load(form: Mapping[str, Any]) -> dict[str, Any]:
     load = _convert(form, "load", {"easy_run_km": _integer, "long_run_km": _integer, "runs_per_week": _integer})
-    if form.get("beginner") is True:
-        load = {"beginner": True, **load}
-    return load
+    flags = {flag: True for flag in ("beginner", "maintenance") if form.get(flag) is True}
+    return {**flags, **load}
 
 
 def _paces(form: Mapping[str, Any], beginner: bool) -> dict[str, Any]:

@@ -18,6 +18,11 @@
   border: 0;
   border-top: 1.5px solid var(--ink);
 }
+/* A group that is only there to be set aside together (the races of a maintenance plan). */
+.generator fieldset.plain {
+  margin: 0;
+  border-top: 0;
+}
 .generator legend {
   padding: 0 0.7rem 0 0;
   font-size: var(--step--1);

@@ -36,7 +36,7 @@
             nebo si odnést soubor sezóny pro <a href="../#make">nástroj v&nbsp;příkazové řádce</a>. Nic, co
             napíšete, se nikam neposílá.
           </p>
-          <p class="needs">Stačí znát datum závodu a kolik teď naběháte.</p>
+          <p class="needs">Stačí vědět, kolik teď naběháte, a datum závodu, pokud na nějaký trénujete.</p>
         </div>
 
         <form
@@ -72,9 +72,18 @@
 
           <fieldset>
             <legend>Váš závod nebo cíl</legend>
-            <p class="hint">Závod, nebo vlastní cíl, třeba 10&nbsp;km do určitého data. Začínáte a cíl zatím nemáte? Odeberte ho: plán vás pak za 9 týdnů dovede k&nbsp;5&nbsp;km.</p>
-            <div class="rows" id="races"></div>
-            <button class="add" type="button" data-add="race">Přidat další závod</button>
+            <label class="choice">
+              <input name="load.maintenance" type="checkbox" />
+              <span>
+                <strong>Bez závodu: jen se udržovat.</strong> Udržovací plán na 12 týdnů, jiný počet nastavíte
+                v&nbsp;dalších možnostech. Přidává jen zlehka a berte ho s&nbsp;lehkostí.
+              </span>
+            </label>
+            <fieldset class="plain" id="race-part">
+              <p class="hint">Závod, nebo vlastní cíl, třeba 10&nbsp;km do určitého data. Začínáte a cíl zatím nemáte? Odeberte ho: plán vás pak za 9 týdnů dovede k&nbsp;5&nbsp;km.</p>
+              <div class="rows" id="races"></div>
+              <button class="add" type="button" data-add="race">Přidat další závod</button>
+            </fieldset>
           </fieldset>
 
           <fieldset>
@@ -93,7 +102,7 @@
               <label class="field">
                 <span>Běhů týdně</span>
                 <input name="load.runs_per_week" type="text" inputmode="numeric" placeholder="4" />
-                <small>Prázdné znamená 4, nebo 3, když začínáte (2 až 4).</small>
+                <small>Prázdné znamená 4, nebo 3, když začínáte (2 až 4). Udržovací plán: 2 až 6.</small>
               </label>
             </div>
           </fieldset>
@@ -157,7 +166,7 @@
               <label class="field">
                 <span>Nebo: počet týdnů</span>
                 <input name="weeks" type="text" inputmode="numeric" placeholder="20" />
-                <small>Plán končí týdnem vašeho posledního závodu.</small>
+                <small>Plán končí týdnem vašeho posledního závodu. Udržovací plán trvá tolik týdnů (prázdné: 12), s&nbsp;datem začátku i bez.</small>
               </label>
             </div>
 

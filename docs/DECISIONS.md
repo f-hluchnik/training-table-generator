@@ -280,6 +280,20 @@ Taper and race weeks keep the easy runs reached in the last loading week and hal
 
 *Not changed:* quality km (T 4 × 10′ is correctly 12 km: warm-up, jogs and cool-down are included); the gauge (owner: 1 km per box, labels every 10 km).
 
+## Session S15: maintenance plan (T-38)
+
+### D-075 A maintenance plan is asked for, not inferred — Agreed (owner, S15)
+New field `[load] maintenance` (default `false`). With it there is no `[[race]]` (an error if given), `weeks` is the length (default 12) and may go with `start`, and `runs_per_week` is 2–6 at either level. A missing race alone still means what it meant: an error, or a beginner's 5 km goal (D-054). *Not in the first version:* tune-up races inside a maintenance plan. *Amends* D-016 and D-054 for this mode. `plan.json` stays at 6: `phase_label` gains *maintain*, `footer.races` may be empty.
+
+### D-076 Maintenance volume grows gently — Agreed (owner, S15: "not flat"); numbers ours
++1 km on the long run and on one easy run per four-week cycle after the first, to +25 % of the start (at least 1 km), the long run not past 21 km. D-068's balancing growth does not apply; C4 says when the long run dominates.
+
+### D-077 One faster run a week, repeated gently — Agreed (owner, S15); numbers ours
+Keeping intensity is what keeps endurance [source 50]. Rotations and steps in TRAINING_MODEL §12.
+
+### D-078 A maintenance sheet says so and asks for nothing — Agreed (owner, S15)
+Title *maintenance plan*; footer rules open with the note to take it lightly and prefer other things; the 80 % success line is replaced by "any week with some running in it counts". Custom `[sheet] rules` replace the rules, note included; the title stays unless set.
+
 ## Open questions (need the owner)
 
 - **Q-1** *Answered:* Python 3.11 and 3.12 available; work in a virtual environment → D-011.

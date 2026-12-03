@@ -25,6 +25,18 @@ MAX_BEGINNER_RUNS_PER_WEEK = 4
 DEFAULT_BEGINNER_RUNS_PER_WEEK = 3
 
 DEFAULT_TITLE = "training plan"
+MAINTENANCE_TITLE = "maintenance plan"
+
+# The 3:1 cycle: three loading weeks, then a deload [2026, source 6]. The count restarts after every
+# week that is not a loading week (D-030), so a deload never follows a taper, race or recovery week
+# directly.
+LOADING_WEEKS_PER_DELOAD = 3
+
+# D-075: a maintenance plan has no race to train for. 2–6 runs a week at either level [owner]; 12 weeks
+# unless `weeks` says otherwise [default], within the 15 weeks over which reduced training has been
+# shown to keep endurance [source 50].
+MIN_MAINTENANCE_RUNS_PER_WEEK = 2
+DEFAULT_MAINTENANCE_WEEKS = 12
 
 # D-008, TRAINING_MODEL.md §8: the standard order in which sessions are dropped.
 DEFAULT_RULES = (
@@ -56,6 +68,25 @@ HALF_MARATHON_KM = 21.0975
 RACE_DISTANCE_SLACK_KM = 0.1
 # [owner, S13] "Marathon distance or longer", counted from a round 42 km (D-059, D-062).
 MARATHON_OR_LONGER_FROM_KM = 42.0
+
+# D-078: the note a maintenance plan carries, and its rules [owner]: take it lightly, other things first.
+# Keeping the faster run matters most for keeping fitness [source 50].
+MAINTENANCE_NOTE = (
+    "Maintenance plan, no race to train for: take it lightly. If you would rather do something else, "
+    "do that, and skip or swap runs without guilt."
+)
+MAINTENANCE_RULES = (
+    MAINTENANCE_NOTE,
+    "Short on time: keep the faster run and the long run; the easy runs go first.",
+    "Tired or ill: rest, or just run easy.",
+    "Easy means you can talk in full sentences.",
+)
+BEGINNER_MAINTENANCE_RULES = (
+    MAINTENANCE_NOTE,
+    "Can't run the whole way? Run and walk: walk breaks are part of the plan.",
+    "F and H go inside a run, once you can run it without walking.",
+    "Easy means you can talk in full sentences. Slower is always fine.",
+)
 
 # [default, coach S13] Added to the default rules, of either level, when a race is hilly (D-061).
 HILLY_RULE = "Hilly race: keep the H runs, and take long runs over rolling terrain to get used to up and down."
@@ -210,6 +241,7 @@ class Load:
     long_run_km: int  # the long run of the first week
     runs_per_week: int = DEFAULT_RUNS_PER_WEEK
     beginner: bool = False  # the gentle rules of TRAINING_MODEL.md §11 (D-054)
+    maintenance: bool = False  # no race: keep fit, TRAINING_MODEL.md §12 (D-075)
 
 
 @dataclass(frozen=True)
@@ -265,6 +297,7 @@ class PhaseKind(StrEnum):
     SPECIFIC = "specific"  # race-specific preparation
     TAPER = "taper"  # ends with the race week
     RECOVERY = "recovery"  # after a race
+    MAINTAIN = "maintain"  # the whole of a maintenance plan (D-075)
 
 
 @dataclass(frozen=True)
@@ -313,7 +346,7 @@ class Week:
     month: int  # 1–12, the month of the week's Thursday
     kind: WeekKind
     phase: Phase
-    target: Race  # the A or B race the week works toward; decides the long-run cap
+    target: Race | None  # the race the week works toward, deciding the long-run cap; None: maintenance
     easy: tuple[int, ...]  # km of each easy run
     quality: Session | Race  # a C race up to 10 km replaces the quality run (D-017, D-030)
     quality_km: int  # estimate (TRAINING_MODEL.md §3); a C race counts its distance

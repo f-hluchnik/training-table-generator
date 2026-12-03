@@ -144,6 +144,8 @@ def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
     Not for a race in the long run's place: a long C race is not a long run (D-039).
     """
     for week in _weeks_with_a_long_run(plan):
+        if week.target is None:  # maintenance: no race, no cap of one
+            continue
         cap = long_run.cap(week.target.type)
         if week.long_run_km > cap:
             yield PlanWarning(
@@ -170,6 +172,8 @@ def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
     """C11: compared with the first week's target race; the beginner mode builds up more gently."""
     first_long_run_km = plan.season.load.long_run_km
     target = plan.weeks[0].target
+    if target is None:
+        return
     starting_km = STARTING_LONG_RUN_KM[target.type]
     if first_long_run_km < starting_km:
         yield PlanWarning(

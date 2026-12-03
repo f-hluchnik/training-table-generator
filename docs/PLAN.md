@@ -56,7 +56,7 @@ Modules of the package `ttg`. Everything marked *pure* follows D-013.
 
 ### season.toml (input, D-011, D-025)
 
-Required: at least one race, a race result as the pace anchor, and the starting load. A beginner needs only the starting load (D-054). Everything else is optional. Unknown fields are errors.
+Required: at least one race, a race result as the pace anchor, and the starting load. A beginner needs only the starting load (D-054); a maintenance plan has no race (D-075). Everything else is optional. Unknown fields are errors.
 
 Minimal example:
 
@@ -81,8 +81,8 @@ All fields:
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `start` | date | — | Week 1 is the Monday-based week containing it. At most one of `start` and `weeks`; neither → the next Monday, today if it is a Monday (D-004, D-029). |
-| `weeks` | integer ≥ 1 | — | Plan length: the plan ends with the week of the last race day and has this many weeks. |
-| `[sheet] title` | text | `"training plan"` | Title printed on the sheet. |
+| `weeks` | integer ≥ 1 | — | Plan length: the plan ends with the week of the last race day and has this many weeks. In a maintenance plan: the length, default 12, allowed with `start` (D-075). |
+| `[sheet] title` | text | `"training plan"`; maintenance `"maintenance plan"` | Title printed on the sheet. |
 | `[sheet] rules` | list of texts | TRAINING_MODEL §8 | "Life happens" rules in the footer (D-008). |
 | `[[race]] name` | text | required | Unique. |
 | `[[race]] date` | date | required | First race day; its week is the race week (D-029). |
@@ -97,9 +97,10 @@ All fields:
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | Anchor for the default paces (D-015); `time` is `"h:mm:ss"` or `"m:ss"`. A beginner may leave out `[paces]` altogether (D-054). |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Overrides (D-005). |
 | `[load] beginner` | `true`, `false` | `false` | The beginner's rules, TRAINING_MODEL §11 (D-054). |
+| `[load] maintenance` | `true`, `false` | `false` | A plan without a race, TRAINING_MODEL §12 (D-075). |
 | `[load] easy_run_km` | integer ≥ 1 | required; a beginner: ¾ of `long_run_km` | Length of an easy run (D-022). |
 | `[load] long_run_km` | integer ≥ 1 | required | Long run of the first week. |
-| `[load] runs_per_week` | integer 3–6; a beginner 2–4 | 4; a beginner 3 | D-016, D-054. |
+| `[load] runs_per_week` | integer 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | D-016, D-054, D-075. |
 | `[overrides] N` | table | — | Changes to week N (D-012); fields below. |
 | `… easy` | `"regular"`, `"reduced"` | computed | Easy-run pattern (D-022). |
 | `… quality` | table, see below | computed | The quality session. |
@@ -115,7 +116,7 @@ A quality session is `{ type, reps, minutes | km }`. `type` is `"H"`, `"I"`, `"T
 20 = { quality = { type = "MP", reps = 3, km = 3 }, note = "check" }
 ```
 
-**Errors** (nothing is built; the message names the field, e.g. `race[2].date: …`): unknown field, wrong type, value out of range, missing required field, `start` together with `weeks`, a race ending before `start`, duplicate race names, `end` before `date`, a phase length on a C race, a race before week 1 when the start comes from `weeks` or defaults to next Monday (checked when the calendar is built, `ttg.calendar`), an override for a week past the end of the plan (`overrides.N`, checked by `ttg.expand`), an override that would replace a race in its cell (D-038).
+**Errors** (nothing is built; the message names the field, e.g. `race[2].date: …`): unknown field, wrong type, value out of range, missing required field, `start` together with `weeks` (except in a maintenance plan), a race in a maintenance plan, a race ending before `start`, duplicate race names, `end` before `date`, a phase length on a C race, a race before week 1 when the start comes from `weeks` or defaults to next Monday (checked when the calendar is built, `ttg.calendar`), an override for a week past the end of the plan (`overrides.N`, checked by `ttg.expand`), an override that would replace a race in its cell (D-038).
 
 An override changes only its own week; the progressions of the following weeks ignore it (D-030).
 
@@ -161,12 +162,12 @@ Everything the sheet shows, computed in Python, including the display strings. T
 | `weeks[].month` | The month containing the week's Thursday. |
 | `weeks[].kind` | `build`, `deload`, `specific`, `bridge` (the first week after a recovery block, D-050), `taper`, `race`, `recovery`. |
 | `weeks[].phase` | The phase's number on the sheet, from 1; the phase column groups by it (D-037). |
-| `weeks[].phase_short` | The short form of `phase_label` (*base*, *bld.*, *spec.*, *tap.*, *rec.*, *10k*, *half*, *42k*, *ult.*), shown when the band is too short for the word at a readable size (D-044). |
-| `weeks[].phase_label` | The phase column text (D-026): *build* (*base* in a long block's earlier weeks, D-073), *taper*, *recovery*, and for a race-specific block the race type, or *specific* when the race is not that distance (D-042). |
+| `weeks[].phase_short` | The short form of `phase_label` (*base*, *bld.*, *spec.*, *tap.*, *rec.*, *10k*, *half*, *42k*, *ult.*, *mnt.*), shown when the band is too short for the word at a readable size (D-044). |
+| `weeks[].phase_label` | The phase column text (D-026): *build* (*base* in a long block's earlier weeks, D-073), *taper*, *recovery*, and for a race-specific block the race type, or *specific* when the race is not that distance (D-042); *maintain* for a maintenance plan (D-075). |
 | `weeks[].quality.type` | As in the season file: `H`, `I`, `T`, `MP`, `S`, `none`; or `race` for a C race up to 10 km, which replaces the quality run (D-017, D-030). |
 | `weeks[].quality.km` | The estimate of `TRAINING_MODEL.md` §3; a C race counts its distance (D-030). |
 | `weeks[].long.km` | The long run. A race replaces it in its race week, or a C race from the half marathon up; an A or B race counts 0, a C race its distance (D-030). |
-| `footer.races` | Every race, in date order, printed under the pace legend as `28–29 aug: Beskydská sedmička (B)`: `dates`, `name`, and `details`, the priority and `hilly` if marked (D-030, D-041, D-047). |
+| `footer.races` | Every race, in date order, printed under the pace legend as `28–29 aug: Beskydská sedmička (B)`; empty in a maintenance plan: `dates`, `name`, and `details`, the priority and `hilly` if marked (D-030, D-041, D-047). |
 | `weeks[].note` | The text of the last column: the planned km in build, deload and specific weeks; *taper*, *race* or *recovery* otherwise; or the override's `note` (D-030). |
 | `warnings` | Not printed on the sheet; `week` may be `null`. |
 

@@ -15,7 +15,9 @@ from ttg import beginner, long_run
 from ttg.checks import check, check_beginner
 from ttg.easy_runs import EasyRunPlanner
 from ttg.layout import Layout, lay_out
+from ttg.maintenance import MaintenanceExpander
 from ttg.model import (
+    LOADING_WEEKS_PER_DELOAD,
     EasyRuns,
     LongRun,
     Phase,
@@ -25,14 +27,13 @@ from ttg.model import (
     Race,
     RaceType,
     Season,
-    SeasonError,
     Session,
     SessionType,
     WarningCode,
     Week,
     WeekKind,
-    WeekOverride,
 )
+from ttg.overrides import apply_overrides, counted_long_run_km
 from ttg.paces import TrainingPaces
 from ttg.sessions import (
     BUILD_ROTATION,
@@ -46,11 +47,6 @@ from ttg.sessions import (
     strides_session,
     taper_session,
 )
-
-# The 3:1 cycle: three loading weeks, then a deload [2026, source 6]. The count
-# restarts after every week that is not a loading week (D-030), so a deload never
-# follows a taper, race or recovery week directly.
-LOADING_WEEKS_PER_DELOAD = 3
 
 # Quality runs of the race-specific block, in rotation (TRAINING_MODEL.md §4).
 SPECIFIC_ROTATION: Mapping[RaceType, tuple[SessionType, ...]] = MappingProxyType(
@@ -85,16 +81,24 @@ def expand(season: Season, today: date) -> Plan:
 
     A beginner's plan has only the encouraging C12; its sheet is meant to motivate (owner, S11, D-054).
     """
+    paces = season.paces.resolve()
+    if season.load.maintenance:
+        return _plan(season, MaintenanceExpander(season, today, paces))
     if season.load.beginner:
         season = beginner.with_a_goal(season, today)  # "just start running": 5 km in 9 weeks
     layout = lay_out(season, today)
     expander_class = _BeginnerExpander if season.load.beginner else _Expander
-    expander = expander_class(season, layout, season.paces.resolve())
+    return _plan(season, expander_class(season, layout, paces), layout.warnings)
+
+
+def _plan(
+    season: Season, expander: "_Expander | MaintenanceExpander", layout_warnings: tuple[PlanWarning, ...] = ()
+) -> Plan:
     weeks = tuple(expander.weeks())
     plan = Plan(season=season, paces=expander.paces, weeks=expander.with_overrides(weeks), warnings=())
     if season.load.beginner:
         return replace(plan, warnings=_by_week(check_beginner(plan)))
-    warnings = (*layout.warnings, *expander.warnings(weeks), *check(plan))
+    warnings = (*layout_warnings, *expander.warnings(weeks), *check(plan))
     return replace(plan, warnings=_by_week(warnings))
 
 
@@ -140,7 +144,7 @@ class _Expander:
         c_race = self._c_race(number)
         # Order matters: both calls advance the progressions, and the I cap needs the long run's km.
         long = self._long_run(kind, number, phase, target, c_race)
-        long_km = self._long_run_km(long)
+        long_km = counted_long_run_km(long)
         easy, quality = self._easy_and_quality(kind, number, phase, target, c_race, long_km)
         self._progress.loading_streak = self._progress.loading_streak + 1 if kind.is_loading else 0
         self._progress.previous_kind = kind
@@ -315,14 +319,6 @@ class _Expander:
             return round_km(quality.distance_km)  # a C race counts (owner, S5)
         return round_km(session_km(quality, self.paces, self.season.load.easy_run_km))
 
-    @staticmethod
-    def _long_run_km(long: LongRun | Race | None) -> int:
-        if isinstance(long, LongRun):
-            return long.km
-        if isinstance(long, Race) and not long.is_key:
-            return round_km(long.distance_km)  # a C race counts, an A or B race does not (owner, S5)
-        return 0
-
     def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
         """C1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""
         shared = (
@@ -350,28 +346,7 @@ class _Expander:
 
     def with_overrides(self, weeks: tuple[Week, ...]) -> tuple[Week, ...]:
         """Apply `[overrides]`: each changes only its own week (D-012, D-030)."""
-        overrides = {override.week: override for override in self.season.overrides}
-        past_end = [number for number in overrides if number > len(weeks)]
-        if past_end:
-            raise SeasonError(f"overrides.{past_end[0]}: the plan has only {len(weeks)} weeks")
-        return tuple(
-            self._overridden(week, overrides[week.number]) if week.number in overrides else week for week in weeks
-        )
-
-    def _overridden(self, week: Week, override: WeekOverride) -> Week:
-        _check_no_race_overridden(week, override)
-        quality = week.quality if override.quality is None else override.quality
-        long = week.long_run if override.long_run_km is None else _long_run_override(week, override.long_run_km)
-        easy = week.easy if override.easy is None else self._overridden_easy_runs(week, override.easy)
-        return replace(
-            week,
-            easy=easy,
-            quality=quality,
-            quality_km=self._quality_km(quality, week.number),
-            long_run=long,
-            long_run_km=self._long_run_km(long),
-            note=week.note if override.note is None else override.note,
-        )
+        return apply_overrides(self.season.overrides, weeks, self._quality_km, self._overridden_easy_runs)
 
 
 class _BeginnerExpander(_Expander):
@@ -531,20 +506,6 @@ def _takes_a_slot(quality: Session | Race) -> bool:
     return isinstance(quality, Race) or quality.type is not SessionType.NONE
 
 
-def _check_no_race_overridden(week: Week, override: WeekOverride) -> None:
-    """A race is not a session: an override must not replace the race in its cell (D-038)."""
-    cells = (
-        ("quality", "quality run", override.quality, week.quality),
-        ("long_run_km", "long run", override.long_run_km, week.long_run),
-    )
-    for field_name, cell, value, computed in cells:
-        if value is not None and isinstance(computed, Race):
-            raise SeasonError(
-                f"overrides.{week.number}.{field_name}: the {cell} of week {week.number} is the race "
-                f'"{computed.name}", which cannot be overridden'
-            )
-
-
 def _rotation(phase: Phase, target: Race) -> tuple[SessionType, ...]:
     """The quality rotation of a build or specific phase."""
     return _specific_rotation(target) if phase.kind is PhaseKind.SPECIFIC else BUILD_ROTATION
@@ -558,14 +519,6 @@ def _specific_rotation(race: Race) -> tuple[SessionType, ...]:
 
 def _replaces_long_run(c_race: Race) -> bool:
     return c_race.type is not SHORT_C_RACE
-
-
-def _long_run_override(week: Week, km: int) -> LongRun | None:
-    """0 means no long run; the computed MP km stay, up to the new length."""
-    if km == 0:
-        return None
-    mp_km = week.long_run.mp_km if isinstance(week.long_run, LongRun) else 0
-    return LongRun(km, min(mp_km, km))
 
 
 def _race_weeks(phases: Sequence[Phase]) -> list[tuple[Race, int]]:

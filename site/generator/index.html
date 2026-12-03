@@ -36,7 +36,7 @@
             or take the season file home to the <a href="../#make">command-line tool</a>. Nothing you type is sent
             anywhere.
           </p>
-          <p class="needs">You need your race date and how far you run now.</p>
+          <p class="needs">You need how far you run now, and your race date if you have one to train for.</p>
         </div>
 
         <form
@@ -69,9 +69,18 @@
 
           <fieldset>
             <legend>Your race or goal</legend>
-            <p class="hint">A race, or a goal of your own, such as 10&nbsp;km by a date. New to running and no goal yet? Remove it: the plan then builds you up to 5&nbsp;km in 9 weeks.</p>
-            <div class="rows" id="races"></div>
-            <button class="add" type="button" data-add="race">Add another race</button>
+            <label class="choice">
+              <input name="load.maintenance" type="checkbox" />
+              <span>
+                <strong>No race: just keep fit.</strong> A maintenance plan, 12 weeks unless you set another
+                number under More options. It builds up a little and is meant to be taken lightly.
+              </span>
+            </label>
+            <fieldset class="plain" id="race-part">
+              <p class="hint">A race, or a goal of your own, such as 10&nbsp;km by a date. New to running and no goal yet? Remove it: the plan then builds you up to 5&nbsp;km in 9 weeks.</p>
+              <div class="rows" id="races"></div>
+              <button class="add" type="button" data-add="race">Add another race</button>
+            </fieldset>
           </fieldset>
 
           <fieldset>
@@ -90,7 +99,7 @@
               <label class="field">
                 <span>Runs a week</span>
                 <input name="load.runs_per_week" type="text" inputmode="numeric" placeholder="4" />
-                <small>Empty means 4, or 3 when new to running (2 to 4).</small>
+                <small>Empty means 4, or 3 when new to running (2 to 4). A maintenance plan: 2 to 6.</small>
               </label>
             </div>
           </fieldset>
@@ -154,7 +163,7 @@
               <label class="field">
                 <span>Or: number of weeks</span>
                 <input name="weeks" type="text" inputmode="numeric" placeholder="20" />
-                <small>The plan ends with the week of your last race.</small>
+                <small>The plan ends with the week of your last race. A maintenance plan lasts this long (empty: 12), start date or not.</small>
               </label>
             </div>
 
