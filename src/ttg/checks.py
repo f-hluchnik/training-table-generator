@@ -32,6 +32,9 @@ from ttg.sessions import (
 MAX_WEEKLY_RAMP = 0.10
 # C4 [default]: 40–50 % is normal with 4 runs a week; 2026 peaked at 54 %.
 MAX_LONG_RUN_SHARE = 0.50
+# [owner, S13] What C4 suggests; not where the easy runs are meant to be short (D-067).
+LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
+NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
 # C6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
 MAX_THRESHOLD_SESSION_MINUTES = MAX_THRESHOLD_MINUTES
 # C7: Daniels' limit for I pace in one session, the one the I progression holds within
@@ -89,11 +92,12 @@ def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
     """C4: not for a race in the long run's place, which is not a long run (D-039)."""
     for week in _weeks_with_a_long_run(plan):
         if week.long_run_km > MAX_LONG_RUN_SHARE * week.planned_km:
+            advice = "" if week.kind in NO_ADVICE_WEEKS else LONG_RUN_SHARE_ADVICE
             yield PlanWarning(
                 WarningCode.LONG_RUN_SHARE,
                 week.number,
                 f"the long run is {_percent(week.long_run_km / week.planned_km)} of the week's "
-                f"{week.planned_km} km (more than {_percent(MAX_LONG_RUN_SHARE)})",
+                f"{week.planned_km} km (more than {_percent(MAX_LONG_RUN_SHARE)}){advice}",
             )
 
 

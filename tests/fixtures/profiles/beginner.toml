@@ -1,0 +1,12 @@
+[[race]]
+name = "Spring 10k"
+date = 2027-03-27
+distance_km = 10
+priority = "A"
+goal = true
+
+[load]
+beginner = true
+easy_run_km = 3
+long_run_km = 5
+runs_per_week = 2

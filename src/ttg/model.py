@@ -54,6 +54,11 @@ HALF_MARATHON_KM = 21.0975
 # [default] Tolerance when classifying a race by distance, so that rounded
 # distances such as 21.1 or 42.2 still count as a half or a full marathon.
 RACE_DISTANCE_SLACK_KM = 0.1
+# [owner, S13] "Marathon distance or longer", counted from a round 42 km (D-059, D-062).
+MARATHON_OR_LONGER_FROM_KM = 42.0
+
+# [default, coach S13] Added to the default rules, of either level, when a race is hilly (D-061).
+HILLY_RULE = "Hilly race: keep the H runs, and take long runs over rolling terrain to get used to up and down."
 
 
 class SeasonError(ValueError):
@@ -150,6 +155,10 @@ class Race:
         """A 10 km, half or full marathon (within the slack), or any ultra: the type names the race (D-042)."""
         named_km = NAMED_DISTANCE_KM.get(self.type)
         return named_km is None or abs(self.distance_km - named_km) <= RACE_DISTANCE_SLACK_KM
+
+    @property
+    def is_marathon_or_longer(self) -> bool:
+        return self.distance_km >= MARATHON_OR_LONGER_FROM_KM
 
     @property
     def is_key(self) -> bool:

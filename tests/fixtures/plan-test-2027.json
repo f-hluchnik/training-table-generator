@@ -1701,8 +1701,8 @@
       },
       "long": {
         "km": 28,
-        "mp_km": 0,
-        "text": "28 km"
+        "mp_km": 6,
+        "text": "28 km (6 MP)"
       },
       "planned_km": 69,
       "note": "69"
@@ -1888,16 +1888,16 @@
       },
       "quality": {
         "type": "MP",
-        "km": 20,
-        "text": "MP: 5×3 km"
+        "km": 17,
+        "text": "MP: 4×3 km"
       },
       "long": {
         "km": 32,
         "mp_km": 8,
         "text": "32 km (8 MP)"
       },
-      "planned_km": 76,
-      "note": "76"
+      "planned_km": 73,
+      "note": "73"
     },
     {
       "number": 30,
@@ -1952,16 +1952,16 @@
       },
       "quality": {
         "type": "MP",
-        "km": 23,
-        "text": "MP: 6×3 km"
+        "km": 17,
+        "text": "MP: 4×3 km"
       },
       "long": {
         "km": 32,
-        "mp_km": 0,
-        "text": "32 km"
+        "mp_km": 8,
+        "text": "32 km (8 MP)"
       },
-      "planned_km": 79,
-      "note": "79"
+      "planned_km": 73,
+      "note": "73"
     },
     {
       "number": 31,

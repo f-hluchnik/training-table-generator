@@ -1,0 +1,14 @@
+[[race]]
+name = "Summer half"
+date = 2027-06-27
+distance_km = 21
+priority = "A"
+
+[paces]
+race_result = { distance_km = 5, time = "35:00" }
+
+[load]
+beginner = true
+easy_run_km = 3
+long_run_km = 7
+runs_per_week = 3

@@ -21,6 +21,7 @@ from ttg.model import (
     DEFAULT_RULES,
     DEFAULT_RUNS_PER_WEEK,
     DEFAULT_TITLE,
+    HILLY_RULE,
     MAX_BEGINNER_RUNS_PER_WEEK,
     MAX_RUNS_PER_WEEK,
     MIN_BEGINNER_RUNS_PER_WEEK,
@@ -88,7 +89,7 @@ def parse_season(data: dict[str, Any]) -> Season:
         load=load,
         start=start,
         weeks=weeks,
-        sheet=_parse_sheet(root.table("sheet"), BEGINNER_RULES if load.beginner else DEFAULT_RULES),
+        sheet=_parse_sheet(root.table("sheet"), _default_rules(load, races)),
         overrides=_parse_overrides(root.table("overrides")),
     )
     root.close()
@@ -202,6 +203,12 @@ def _parse_load(table: "_Table") -> Load:
     )
     table.close()
     return load
+
+
+def _default_rules(load: Load, races: tuple[Race, ...]) -> tuple[str, ...]:
+    """The level's footer rules, with the hilly cue when a race is hilly (D-061)."""
+    rules = BEGINNER_RULES if load.beginner else DEFAULT_RULES
+    return (*rules, HILLY_RULE) if any(race.hilly for race in races) else rules
 
 
 def _parse_sheet(table: "_Table | None", default_rules: tuple[str, ...]) -> Sheet:

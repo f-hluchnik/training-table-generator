@@ -220,6 +220,39 @@ Default: A.
 ### D-058 Easy runs are a base; consistency counts most — Agreed (owner, S12)
 *Owner, S12:* "we should mention somewhere that the easy runs can be adjusted to each person's will: 5+5, 7+3, but even 7+7 if it's truly easy for that person. They are meant as a base, therefore consistency is the most valuable metric." The sheet still prints the easy runs equal (D-022); the footer's note (D-050, *amended*) now reads "Easy runs are the base: split them as you like, or run a little more if it stays truly easy (not in the taper). Consistency counts most." *(not in the taper)*: extra volume before a race undoes the taper (independent review, S12). The examples are on the landing pages and in the README rather than on the sheet, where 5 + 5 would read oddly next to 12 + 12. Not added to a beginner's rules, whose easy runs grow by rule (D-054). Both snapshots change only in this sentence.
 
+## Session S13 (3 Dec 2026): coaching refinements (T-36)
+
+The owner's refinements to five generated plans (the profiles in `tests/fixtures/profiles/`). *Owner* marks what the request asked for; *assumed* marks a choice made while building it, which the owner reviews in the PR.
+
+### D-059 Easy runs grow towards a marathon — Agreed (owner, S13)
+Towards an A race of 42 km or more, with 4 or more runs a week, two easy runs grow by 2 km each in build, specific and deload weeks: the first after the first deload, the second after the next (10+10 → 12+10 → 12+12). Not past 12 km (*assumed*, the owner's example), so an easy run of 12 km or more stays. Not in bridge, taper, race or recovery weeks; a race starts it afresh. *Amends* D-022. The strides run stays half of `easy_run_km`.
+
+### D-060 MP in every marathon-specific long run, repeats up to 4 × 3 km — Agreed, with open concern
+*Owner:* every non-deload long run of the specific block ends at MP; the MP session must not reach 23 km. *Replaces* the alternation of D-033 and reverses S12's "not taken". The tune-up race's week still has no MP km, bridge and taper neither. *Assumed:* repeats stop at 4 × 3 km (about 17 km with warm-up, jogs and cool-down; the 23 km estimate for 6 × 3 km was correct, so only fewer reps lower it), and the MP finish grows 6, 6, 8, 8, … instead of 6, 8, 10, so that the weekly finish does not double the MP volume. *Concern:* two MP efforts in one week, where Pfitzinger alternates [source 23].
+
+*Not reached:* the owner expected a peak week of 80–85 km. With 12 + 12 easy runs, 4 × 3 km and a 32 km long run it is 73 km (75 before). 6 × 3 km would give about 79.
+
+### D-061 A hilly season says so in the footer — Agreed (owner, S13)
+A season with a hilly race adds one rule to the default footer, of either level. Own `[sheet] rules` are left as written.
+
+### D-062 A shorter race tapers on T 4 × 1 km — Agreed (owner, S13)
+*Assumed:* the code has no "intermediate" level, so this is every regular plan whose target is shorter than 42 km; a marathon or ultra keeps T 6 × 1 km. *Amends* D-030.
+
+### D-063 A beginner's half marathon peaks at 18 km — Agreed (owner, S13)
+For the half marathon itself (21.1 km), in the specific block only, with 3 or more runs a week whose longest short run has reached 8 km: the cap is 18 km, and the runs of 8 km grow to 9 km as the long run passes 16 km. Build weeks still stop at 12 km. Otherwise 16 km. *Amends* D-057.
+
+### D-064 Two runs a week: half the base weeks are all easy — Agreed (owner, S13)
+A beginner with 2 runs: in build weeks fartlek and hills take every other week they could, and a build deload has no strides (without that, less than half the weeks would be all easy). The specific block is unchanged, though its F/H steps are now lower, since fewer came before.
+
+### D-065 A total beginner starts strides in week 5 — Agreed (owner, S13)
+An easy run of at most 1 km and a long run of at most 2 km: 4 weeks all easy, then 4 × 20″ strides; fartlek and hills from week 7 (*assumed*, keeping the two weeks of strides first). The legend prints 4 × 20″ for the whole plan.
+
+### D-066 No easy pace slower than 7:00/km — Agreed (owner, S13)
+ER and LR print *conversational*, an overridden pace too. 7:00 itself is printed. The km estimates still use the pace.
+
+### D-067 C4 suggests longer easy runs — Agreed (owner, S13)
+Not in taper or recovery weeks (*assumed*): their easy runs are short on purpose.
+
 ## Open questions (need the owner)
 
 - **Q-1** *Answered:* Python 3.11 and 3.12 available; work in a virtual environment → D-011.

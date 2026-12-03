@@ -211,6 +211,11 @@ Checked: tests (new ones for each rule, each failing without it), ruff, mypy; bo
 
 *Independent review (a separate agent that had not seen the work):* its findings were taken: the taper ceiling was dropped (it cut intensity where the guidance keeps it, and the intermediate plan's taper is already 73 % of its real peak week; D-057); the 2 km step's citation corrected against Higdon's schedules; the footer note says "(not in the taper)"; tests for the step's clamp at the cap and the deload's floor; stale comments and decision cross-references; Czech wording. Its other findings are follow-ups (below).
 
+### T-36 Coaching refinements — in review
+*Owner, S13:* refinements for all three levels after reading five generated plans (D-059–D-067). Built: no easy pace past 7:00/km; marathon easy-run growth, MP in every specific long run, repeats up to 4 × 3 km; hilly footer cue; C4 advice; T 4 × 1 km before shorter races; a beginner's half to 18 km; 2-run and total-beginner intensity. The five profiles are snapshot tests. `plan.json` stays at 6.
+
+*Open:* the 73 km marathon peak against the expected 80–85, and MP twice a week (D-060).
+
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
 - **A deload just before a taper** (S12 review): the taper week can be no lighter than the deload before it (a 5-run half: 52 then 53 km).

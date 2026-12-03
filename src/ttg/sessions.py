@@ -36,8 +36,13 @@ THRESHOLD_LONGER_REP_EXTRA_MINUTES = 2  # 8′ → 10′ [2026]
 # Tempo work is 15–40 min [source 5]: no more than 40′ at T in one session.
 MAX_THRESHOLD_MINUTES = 40
 MP_START_REPS, MP_REP_KM = 3, 3  # marathon-pace repeats, +1 rep a week [2026]
-# The last MP km of a marathon-specific long run: 6, 8, 10, … [default].
+# [default, coach S13] At most 4 × 3 km, about 17 km with warm-up, jogs and cool-down: every
+# marathon-specific long run also ends at MP (D-060).
+MAX_MP_REPS = 4
+# The last MP km of a marathon-specific long run: 6, 6, 8, 8, … Each distance is held for two long
+# runs, since every long run of the block has them [default, coach S13] (D-060).
 LONG_RUN_MP_START_KM, LONG_RUN_MP_STEP_KM = 6, 2
+LONG_RUNS_PER_MP_STEP = 2
 # Daniels: running at I pace in one session is at most the lesser of 10 km and 8 % of the
 # week [source 11]. The I progression holds at the last step within it (owner, S5); compared in
 # whole km, the sheet's precision (D-025).
@@ -51,8 +56,17 @@ MIN_INTERVAL_REPS = 3
 # The 16 miles (25.7 km) only binds below 3:21/km, so the minutes are the cap here.
 MAX_MARATHON_PACE_MINUTES = 90
 # The quality run of the taper weeks before the race week: short threshold work,
-# T 6 × 1 km [2026; "intensity is kept short", source 8].
-TAPER_THRESHOLD_REPS, TAPER_THRESHOLD_REP_KM = 6, 1
+# T 6 × 1 km [2026; "intensity is kept short", source 8] before a marathon or longer, and
+# 4 × 1 km before a shorter race, to shed more fatigue [default, coach S13] (D-062).
+TAPER_THRESHOLD_REPS, SHORT_RACE_TAPER_THRESHOLD_REPS = 6, 4
+TAPER_THRESHOLD_REP_KM = 1
+
+# [owner, S13] Towards an A race of a marathon or longer, with 4 or more runs a week, two easy runs
+# grow by 2 km each, one after each deload, but not past 12 km (D-059).
+EASY_GROWTH_MIN_RUNS_PER_WEEK = 4
+EASY_GROWTH_KM = 2
+EASY_GROWTH_CAP_KM = 12
+EASY_RUNS_THAT_GROW = 2
 
 # The bridge week after a recovery block brings intensity back at half the volume: the session
 # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
@@ -156,14 +170,15 @@ def _last_step_within(
 
 
 def marathon_pace_session(occurrence: int, mp: Pace) -> Session:
-    """3×3 km at MP, +1 rep a week, held at the most reps that fit the MP cap."""
-    reps = min(MP_START_REPS + occurrence, max(1, _max_marathon_pace_km(mp) // MP_REP_KM))
+    """3×3 km at MP, +1 rep a week up to 4×3 km, fewer where those pass the MP cap."""
+    reps = min(MP_START_REPS + occurrence, MAX_MP_REPS, max(1, _max_marathon_pace_km(mp) // MP_REP_KM))
     return Session(SessionType.MARATHON_PACE, reps=reps, km=MP_REP_KM)
 
 
 def marathon_long_run_mp_km(occurrence: int, mp: Pace) -> int:
-    """The MP km at the end of the `occurrence`-th marathon-specific long run: 6, 8, … up to the MP cap."""
-    return min(LONG_RUN_MP_START_KM + LONG_RUN_MP_STEP_KM * occurrence, _max_marathon_pace_km(mp))
+    """The MP km at the end of the `occurrence`-th marathon-specific long run: 6, 6, 8, 8, … up to the MP cap."""
+    steps = occurrence // LONG_RUNS_PER_MP_STEP
+    return min(LONG_RUN_MP_START_KM + LONG_RUN_MP_STEP_KM * steps, _max_marathon_pace_km(mp))
 
 
 def _max_marathon_pace_km(mp: Pace) -> int:
@@ -171,8 +186,9 @@ def _max_marathon_pace_km(mp: Pace) -> int:
     return math.floor(MAX_MARATHON_PACE_MINUTES * _km_per_minute(mp))
 
 
-def taper_session() -> Session:
-    return Session(SessionType.THRESHOLD, reps=TAPER_THRESHOLD_REPS, km=TAPER_THRESHOLD_REP_KM)
+def taper_session(before_marathon_or_longer: bool) -> Session:
+    reps = TAPER_THRESHOLD_REPS if before_marathon_or_longer else SHORT_RACE_TAPER_THRESHOLD_REPS
+    return Session(SessionType.THRESHOLD, reps=reps, km=TAPER_THRESHOLD_REP_KM)
 
 
 def bridge_session(session: Session) -> Session:
@@ -225,6 +241,16 @@ def easy_run_kms(easy_run_km: int, runs_per_week: int, pattern: EasyRuns) -> tup
     runs = [easy_run_km] * (runs_per_week - RUNS_THAT_ARE_NOT_EASY)
     if pattern is EasyRuns.REDUCED:
         runs[-1] = half_easy_run_km(easy_run_km)
+    return tuple(runs)
+
+
+def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
+    """`easy_run_kms` with the first `steps` easy runs grown (D-059); a run at the cap or above stays."""
+    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_GROWTH_CAP_KM))
+    runs = list(easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR))
+    runs[:steps] = [grown_km] * len(runs[:steps])
+    if pattern is EasyRuns.REDUCED:
+        runs[-1] = half_easy_run_km(runs[-1])
     return tuple(runs)
 
 
