@@ -74,7 +74,7 @@ def test_easy_runs_grow_one_after_each_deload_towards_the_marathon(advanced):
     assert easy[27] == (12, 10)
     assert easy[31] == easy[43] == (12, 12)
     assert easy[42] == (12, 6)  # the deload
-    assert easy[44] == (10, 5)  # not in the taper
+    assert easy[44] == (12, 6)  # the taper halves the grown run (D-074)
 
 
 def test_easy_runs_do_not_grow_towards_the_shorter_b_race(advanced):
@@ -137,9 +137,11 @@ def test_own_rules_are_not_added_to():
 
 
 def test_the_long_run_share_warning_gives_advice_except_in_the_taper():
-    messages = {w.week: w.message for w in profile("intermediate").warnings}
+    plan = expand(season(HALF, load=Load(2, 25, runs_per_week=3), start=START), TODAY)
+    messages = {w.week: w.message for w in plan.warnings if w.code is WarningCode.LONG_RUN_SHARE}
+    taper = next(week.number for week in plan.weeks if week.kind is WeekKind.TAPER)
     assert messages[1].endswith("— consider extending easy runs by 1–2 km if schedule allows to balance load")
-    assert messages[18].endswith("(more than 50 %)")
+    assert messages[taper].endswith("(more than 50 %)")
 
 
 def test_the_taper_before_a_shorter_race_is_t_4_x_1_km():

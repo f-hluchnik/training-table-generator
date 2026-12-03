@@ -275,6 +275,9 @@ C4 or C10 on a third or more of the plan's weeks adds one warning with the same 
 ### D-073 `base` early in a long build block — Agreed (owner, S14)
 A build block longer than 8 weeks is labelled *base* but for its last 8. Labels only. *Amends* D-026.
 
+### D-074 A taper halves the grown easy run — Agreed (owner, S14)
+Taper and race weeks keep the easy runs reached in the last loading week and halve the last one: intermediate 10 → 5 (was 3), advanced 12 + 12 → 12 + 6 (was 10 + 5). Recovery weeks still start from the season file. *Amends* D-059 and D-068.
+
 *Not changed:* quality km (T 4 × 10′ is correctly 12 km: warm-up, jogs and cool-down are included); the gauge (owner: 1 km per box, labels every 10 km).
 
 ## Open questions (need the owner)

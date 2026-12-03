@@ -217,7 +217,7 @@ Checked: tests (new ones for each rule, each failing without it), ruff, mypy; bo
 *Open:* the 73 km marathon peak against the expected 80–85, and MP twice a week (D-060).
 
 ### T-37 Load distribution — in review
-*Owner, S14* (D-068–D-073): easy runs grow while the long run dominates; total-beginner steps; a gentler bridge; 7 days every week; plan-wide advice for frequent warnings; *base* labels. Stacked on T-36.
+*Owner, S14* (D-068–D-074): easy runs grow while the long run dominates; total-beginner steps; a gentler bridge; 7 days every week; plan-wide advice for frequent warnings; *base* labels; a taper halves the grown easy run (D-074). Stacked on T-36.
 
 *Open:* the intermediate plan (3 runs) still has C4 in 10 of 19 weeks, as its inputs give; beginners with 2 runs still have weeks without a separate easy run.
 

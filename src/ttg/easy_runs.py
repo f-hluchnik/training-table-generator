@@ -1,9 +1,9 @@
 """A trained runner's easy runs, week by week (TRAINING_MODEL.md §4).
 
 The load's runs, grown towards a marathon (D-059) and while the long run is more than half the week
-(D-068); a lighter week halves the last one (D-022). The numbers and the arithmetic of single weeks are
-in `ttg.sessions`; here is what carries over from week to week. A beginner's easy runs follow other
-rules (`ttg.beginner`). Pure (D-013).
+(D-068); a lighter week halves the last one (D-022), a taper or race week the grown one (D-074).
+The numbers and the arithmetic of single weeks are in `ttg.sessions`; here is what carries over from
+week to week. A beginner's easy runs follow other rules (`ttg.beginner`). Pure (D-013).
 """
 
 from dataclasses import dataclass
@@ -36,15 +36,12 @@ class EasyRunPlanner:
         self._load = load
         self._marathon_steps = 0  # towards the next marathon
         self._added_km = 0  # kept for the rest of the plan
+        self._reached_marathon_steps = 0  # the last loading week's, which a taper keeps (D-074)
         self._growth_by_week: dict[int, _Growth] = {}
 
     def plan_week(self, kind: WeekKind, number: int, target: Race) -> tuple[int, ...]:
         """The week's easy runs before its share of long run is known (`balance`)."""
-        keeps_added_km = kind.is_loading or kind in (WeekKind.BRIDGE, WeekKind.DELOAD)
-        self._growth_by_week[number] = _Growth(
-            marathon_steps=self._next_marathon_steps(kind, target),
-            added_km=self._added_km if keeps_added_km else 0,
-        )
+        self._growth_by_week[number] = self._next_growth(kind, target)
         if kind is WeekKind.BRIDGE:  # halfway from the recovery's runs back to the full ones (D-070)
             recovery = self._load_runs(EasyRuns.REDUCED, _Growth())
             return tuple(map(halfway_km, recovery, self.runs_of(number, EasyRuns.REGULAR)))
@@ -76,10 +73,22 @@ class EasyRunPlanner:
         load = self._load
         return grown_easy_run_kms(load.easy_run_km, load.runs_per_week, growth.marathon_steps, pattern)
 
+    def _next_growth(self, kind: WeekKind, target: Race) -> _Growth:
+        """This week's growth; a recovery week has none, a taper or race week the one reached (D-074)."""
+        steps = self._next_marathon_steps(kind, target)
+        if kind is WeekKind.RECOVERY:
+            self._reached_marathon_steps = 0
+            return _Growth()
+        if kind.is_loading:
+            self._reached_marathon_steps = steps
+        elif kind in (WeekKind.TAPER, WeekKind.RACE):
+            steps = self._reached_marathon_steps
+        return _Growth(steps, self._added_km)
+
     def _next_marathon_steps(self, kind: WeekKind, target: Race) -> int:
         """How many easy runs are grown this week; a deload earns the next step (D-059).
 
-        Only build, specific and deload weeks grow: a bridge, taper, race or recovery week does not.
+        Only build, specific and deload weeks take a step.
         """
         grows = (
             target.priority is Priority.A

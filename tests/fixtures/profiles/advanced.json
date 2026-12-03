@@ -2841,10 +2841,10 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          10,
-          5
+          12,
+          6
         ],
-        "text": "10+5"
+        "text": "12+6"
       },
       "quality": {
         "type": "T",
@@ -2856,7 +2856,7 @@
         "mp_km": 0,
         "text": "19 km"
       },
-      "planned_km": 45,
+      "planned_km": 48,
       "note": "taper"
     },
     {
@@ -2905,10 +2905,10 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          10,
-          5
+          12,
+          6
         ],
-        "text": "10+5"
+        "text": "12+6"
       },
       "quality": {
         "type": "S",
@@ -2920,7 +2920,7 @@
         "mp_km": 0,
         "text": "RACE 42 km"
       },
-      "planned_km": 20,
+      "planned_km": 23,
       "note": "race"
     }
   ],

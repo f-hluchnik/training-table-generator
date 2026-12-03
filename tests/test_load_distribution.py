@@ -78,6 +78,17 @@ def test_a_beginners_half_still_peaks_at_18_km():
     assert max(week.long_run_km for week in profile("beginner_half").weeks) == beginner.HALF_MARATHON_PEAK_KM
 
 
+@pytest.mark.parametrize(("name", "tapered"), [("intermediate", (5,)), ("advanced", (12, 6))])
+def test_a_taper_and_race_week_halve_the_grown_easy_run(name, tapered):
+    weeks = profile(name).weeks
+    assert [week.easy for week in weeks[-2:]] == [tapered, tapered]
+
+
+def test_a_recovery_week_goes_back_to_the_starting_load():
+    weeks = profile("advanced").weeks
+    assert {week.easy for week in weeks if week.kind is WeekKind.RECOVERY} == {(10, 5)}
+
+
 # --- a total beginner (D-069) --------------------------------------------------------------
 
 

@@ -1155,9 +1155,9 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          3
+          5
         ],
-        "text": "3"
+        "text": "5"
       },
       "quality": {
         "type": "T",
@@ -1169,7 +1169,7 @@
         "mp_km": 0,
         "text": "13 km"
       },
-      "planned_km": 24,
+      "planned_km": 26,
       "note": "taper"
     },
     {
@@ -1218,9 +1218,9 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          3
+          5
         ],
-        "text": "3"
+        "text": "5"
       },
       "quality": {
         "type": "S",
@@ -1232,7 +1232,7 @@
         "mp_km": 0,
         "text": "RACE 18 km"
       },
-      "planned_km": 6,
+      "planned_km": 8,
       "note": "race"
     }
   ],
@@ -1257,7 +1257,7 @@
     {
       "code": "C4",
       "week": null,
-      "message": "10 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+      "message": "9 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
     },
     {
       "code": "C4",
@@ -1303,11 +1303,6 @@
       "code": "C4",
       "week": 17,
       "message": "the long run is 55 % of the week's 38 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 18,
-      "message": "the long run is 54 % of the week's 24 km (more than 50 %)"
     }
   ]
 }
