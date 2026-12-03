@@ -249,6 +249,7 @@ All logic is in Python. The Typst template only lays out `plan.json`, which alre
 | `sessions` | Session catalogue, progressions and km estimates. |
 | `long_run` | Long-run growth, caps, deload, taper and restart. |
 | `expand` | Phases → weeks, then the overrides; collects all warnings. |
+| `easy_runs` | A trained runner's easy runs from week to week: their growth and lighter weeks. |
 | `checks` | Warnings C3–C12. |
 | `beginner` | The beginner's rules (`docs/TRAINING_MODEL.md` §11). |
 | `export` | Plan → `plan.json`, including the display strings. |

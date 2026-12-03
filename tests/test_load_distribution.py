@@ -6,8 +6,7 @@ from itertools import pairwise
 
 import pytest
 
-from ttg import beginner, checks
-from ttg.checks import long_run_dominates
+from ttg import beginner, checks, long_run
 from ttg.expand import expand
 from ttg.model import Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
 from ttg.sessions import EASY_BALANCE_CAP_KM, session_km, threshold_session, with_added_km
@@ -65,7 +64,7 @@ def test_a_deload_keeps_only_as_much_easy_running_as_the_share_needs(intermediat
 def test_easy_runs_stay_as_given_while_the_long_run_is_half_the_week_or_less():
     plan = trail_plan(easy_run_km=8, long_run_km=10)
     loading = [week for week in plan.weeks if week.kind.is_loading]
-    assert not any(long_run_dominates(week.long_run_km, week.planned_km) for week in loading)
+    assert not any(long_run.dominates(week.long_run_km, week.planned_km) for week in loading)
     assert {week.easy for week in loading} == {(8, 8)}
 
 

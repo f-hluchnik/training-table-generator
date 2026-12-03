@@ -42,8 +42,6 @@ from ttg.sessions import (
 # with weak evidence [source 21]. It compares the easy runs and the long run only: the
 # quality km are an estimate that swings with the session type (owner, S5, D-031).
 MAX_WEEKLY_RAMP = 0.10
-# C4 [default]: 40–50 % is normal with 4 runs a week; 2026 peaked at 54 %.
-MAX_LONG_RUN_SHARE = 0.50
 # [owner, S13] What C4 suggests; not where the easy runs are meant to be short (D-067).
 LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
 NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
@@ -82,11 +80,6 @@ def check(plan: Plan) -> tuple[PlanWarning, ...]:
     warnings += below_starting_level(plan)
     warnings += plan_advice(plan, warnings)
     return tuple(warnings)
-
-
-def long_run_dominates(long_run_km: int, week_km: int) -> bool:
-    """The long run is more than half the week's km: what C4 warns about and the easy runs avoid."""
-    return long_run_km > MAX_LONG_RUN_SHARE * week_km
 
 
 def plan_advice(plan: Plan, warnings: Sequence[PlanWarning]) -> Iterator[PlanWarning]:
@@ -135,13 +128,13 @@ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
 def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
     """C4: not for a race in the long run's place, which is not a long run (D-039)."""
     for week in _weeks_with_a_long_run(plan):
-        if long_run_dominates(week.long_run_km, week.planned_km):
+        if long_run.dominates(week.long_run_km, week.planned_km):
             advice = "" if week.kind in NO_ADVICE_WEEKS else LONG_RUN_SHARE_ADVICE
             yield PlanWarning(
                 WarningCode.LONG_RUN_SHARE,
                 week.number,
                 f"the long run is {_percent(week.long_run_km / week.planned_km)} of the week's "
-                f"{week.planned_km} km (more than {_percent(MAX_LONG_RUN_SHARE)}){advice}",
+                f"{week.planned_km} km (more than {_percent(long_run.MAX_SHARE_OF_WEEK)}){advice}",
             )
 
 

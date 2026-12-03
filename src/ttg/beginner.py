@@ -188,6 +188,11 @@ def is_total_beginner(load: Load) -> bool:
     return load.easy_run_km <= TOTAL_BEGINNER_EASY_KM and load.long_run_km <= TOTAL_BEGINNER_LONG_KM
 
 
+def steps_every_week(load: Load, race: Race) -> bool:
+    """A total beginner towards a short goal (D-069)."""
+    return is_total_beginner(load) and race.distance_km <= TOTAL_BEGINNER_MAX_GOAL_KM
+
+
 def long_run_step_km(long_run_km: int, specific: bool) -> int:
     """The long run's step: 2 km in the race-specific block from 10 km, else 1 km."""
     if specific and long_run_km >= SPECIFIC_LONG_STEP_FROM_KM:
