@@ -216,6 +216,11 @@ Checked: tests (new ones for each rule, each failing without it), ruff, mypy; bo
 
 *Open:* the 73 km marathon peak against the expected 80–85, and MP twice a week (D-060).
 
+### T-37 Load distribution — in review
+*Owner, S14* (D-068–D-074): easy runs grow while the long run dominates; total-beginner steps; a gentler bridge; 7 days every week; plan-wide advice for frequent warnings; *base* labels; a taper halves the grown easy run (D-074). Stacked on T-36.
+
+*Open:* the intermediate plan (3 runs) still has C4 in 10 of 19 weeks, as its inputs give; beginners with 2 runs still have weeks without a separate easy run.
+
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
 - **A deload just before a taper** (S12 review): the taper week can be no lighter than the deload before it (a 5-run half: 52 then 53 km).

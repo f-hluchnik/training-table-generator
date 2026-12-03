@@ -1306,9 +1306,9 @@
       "easy": {
         "km": [
           12,
-          12
+          9
         ],
-        "text": "12+12"
+        "text": "12+9"
       },
       "quality": {
         "type": "MP",
@@ -1316,11 +1316,11 @@
         "text": "MP: 1×3 km"
       },
       "long": {
-        "km": 24,
+        "km": 18,
         "mp_km": 0,
-        "text": "24 km"
+        "text": "18 km"
       },
-      "planned_km": 55,
+      "planned_km": 46,
       "note": "check"
     },
     {
@@ -1380,11 +1380,11 @@
         "text": "MP: 4×3 km"
       },
       "long": {
-        "km": 26,
+        "km": 24,
         "mp_km": 6,
-        "text": "26 km (6 MP)"
+        "text": "24 km (6 MP)"
       },
-      "planned_km": 67,
+      "planned_km": 65,
       "note": "peak"
     },
     {
@@ -1444,11 +1444,11 @@
         "text": "T: 6×1 km"
       },
       "long": {
-        "km": 16,
+        "km": 14,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "14 km"
       },
-      "planned_km": 45,
+      "planned_km": 43,
       "note": "taper"
     },
     {
@@ -1484,7 +1484,11 @@
           "text": "10",
           "race": true
         },
-        null
+        {
+          "date": "2026-10-11",
+          "text": "11",
+          "race": false
+        }
       ],
       "month": "oct",
       "kind": "race",

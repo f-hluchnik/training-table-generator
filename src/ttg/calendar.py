@@ -43,11 +43,10 @@ class Calendar:
     def monday(self, week: int) -> date:
         return self.first_monday + (week - 1) * ONE_WEEK
 
-    def days(self, week: int) -> tuple[date | None, ...]:
-        """The 7 days of a week, Monday to Sunday; None after the plan ends."""
+    def days(self, week: int) -> tuple[date, ...]:
+        """The 7 days of a week, Monday to Sunday, in the last week too (D-071)."""
         monday = self.monday(week)
-        days = (monday + timedelta(days=offset) for offset in range(DAYS_PER_WEEK))
-        return tuple(day if day <= self.last_day else None for day in days)
+        return tuple(monday + timedelta(days=offset) for offset in range(DAYS_PER_WEEK))
 
     def month(self, week: int) -> int:
         """The month (1–12) a week belongs to: the month of its Thursday."""

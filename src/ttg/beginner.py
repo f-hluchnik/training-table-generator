@@ -101,6 +101,11 @@ TOTAL_BEGINNER_LONG_KM = 2
 TOTAL_BEGINNER_STRIDES_FROM_WEEK = 5
 TOTAL_BEGINNER_EFFORTS_FROM_WEEK = 7
 TOTAL_BEGINNER_STRIDES_COUNT = 4
+# [default, owner S14] Towards at most 5 km, a total beginner takes a 1 km step every loading week, to
+# the long run and an easy run in turn, the easy runs up to 3 km (D-069). A step of 1 km is more than
+# 20 % of such short runs: whole km allow nothing smaller.
+TOTAL_BEGINNER_MAX_GOAL_KM = 5.0
+TOTAL_BEGINNER_EASY_CAP_KM = 3
 # [owner, S13] With 2 runs a week, at least half of the build weeks are all easy (D-064).
 ALTERNATING_RUNS_PER_WEEK = 2
 # [default, coach S11] Each type's steps as (reps, minutes each); the recovery lasts as long as the
@@ -181,6 +186,11 @@ def peak_easy_runs(easy_kms: tuple[int, ...]) -> tuple[int, ...]:
 
 def is_total_beginner(load: Load) -> bool:
     return load.easy_run_km <= TOTAL_BEGINNER_EASY_KM and load.long_run_km <= TOTAL_BEGINNER_LONG_KM
+
+
+def steps_every_week(load: Load, race: Race) -> bool:
+    """A total beginner towards a short goal (D-069)."""
+    return is_total_beginner(load) and race.distance_km <= TOTAL_BEGINNER_MAX_GOAL_KM
 
 
 def long_run_step_km(long_run_km: int, specific: bool) -> int:

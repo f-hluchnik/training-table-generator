@@ -3,6 +3,7 @@ tests/test_golden_2026.py."""
 
 from dataclasses import replace
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
@@ -177,7 +178,7 @@ def test_a_small_week_gets_fewer_interval_reps_rather_than_passing_daniels_limit
     at I in a 29 km week, past 8 %; the first step loses reps instead, and no C7 is left."""
     plan = plan_of(replace(MARATHON, distance_km=18), load=replace(support.LOAD, easy_run_km=5, runs_per_week=3))
     intervals = [w for w in plan.weeks if isinstance(w.quality, Session) and w.quality.type is I]
-    assert intervals and all(w.quality == Session(I, reps=3, minutes=3) for w in intervals)
+    assert intervals[0].quality == Session(I, reps=3, minutes=3)  # later weeks grow (D-068)
     assert WarningCode.INTERVAL_VOLUME not in {warning.code for warning in plan.warnings}
 
 
@@ -272,9 +273,9 @@ def test_no_mp_km_in_the_long_run_of_a_tune_up_race_week():
 def test_taper_long_runs_reduce_from_the_peak_since_the_last_race(plan_2026):
     weeks = plan_2026.weeks
     # Ultra: computed peak 35 (week 13; week 14's 40 is an override, which changes only
-    # its own week): 75 % then 60 %. Marathon: peak 26 → 60 %.
+    # its own week): 75 % then 60 %. Marathon: peak 24 → 60 %.
     assert long_run_kms(weeks[14:16]) == [26, 21]
-    assert long_run_kms([weeks[21]]) == [16]
+    assert long_run_kms([weeks[21]]) == [14]
 
 
 def test_the_race_replaces_the_long_run_and_is_not_counted(plan_2026):
@@ -289,15 +290,17 @@ def test_recovery_first_week_without_long_run_then_one_easy_run_length(plan_2026
 
 
 def test_long_run_restarts_after_a_race_at_the_next_races_build_cap(plan_2026):
-    # 75 % of the ultra's peak (35) would be 26; the marathon's build cap is 24.
-    assert long_run_kms(plan_2026.weeks[19:21]) == [24, 26]
+    # 75 % of the ultra's peak (35) would be 26; the marathon's build cap is 24. The bridge before it
+    # runs halfway from the recovery's 12 km.
+    assert long_run_kms(plan_2026.weeks[19:21]) == [18, 24]
 
 
 def test_long_run_restarts_at_three_quarters_of_a_smaller_previous_peak():
     half = Race("Half", date(2027, 6, 27), 21.0975)  # its specific block peaks at the 21 km cap
     weeks = plan_of(half, MARATHON).weeks
-    bridge = next(w for w in weeks if w.kind is BRIDGE)
-    assert bridge.long_run.km == 16  # 75 % of 21, below the marathon's build cap (24)
+    bridge, after = next(pair for pair in pairwise(weeks) if pair[0].kind is BRIDGE)
+    assert after.long_run.km == 16  # 75 % of 21, below the marathon's build cap (24)
+    assert bridge.long_run.km == 14  # halfway from the recovery's 12 km
 
 
 # --- the bridge week (D-050) -------------------------------------------------------------
@@ -317,20 +320,21 @@ def test_the_bridge_in_a_build_phase_halves_the_build_rotations_session():
     assert bridge.quality == Session(T, reps=2, minutes=10)  # the rotation's T 4 × 10′, halved
 
 
-def test_the_bridge_has_regular_easy_runs_and_a_long_run_without_mp_km(plan_2026):
-    bridge, after = plan_2026.weeks[19:21]
-    assert bridge.easy == (12, 12)
-    assert bridge.long_run == LongRun(24)
+def test_the_bridge_is_halfway_back_from_the_recovery_without_mp_km(plan_2026):
+    recovery, bridge, after = plan_2026.weeks[18:21]
+    assert (recovery.easy, bridge.easy, after.easy) == ((12, 6), (12, 9), (12, 12))
+    assert bridge.long_run == LongRun(18)  # between the recovery's 12 km and the restart's 24 km
     assert after.long_run.mp_km > 0  # the MP alternation starts after the bridge
 
 
 # --- easy runs -------------------------------------------------------------------------------
 
 
-def test_easy_runs_are_reduced_in_every_week_that_is_not_a_loading_or_bridge_week():
+def test_easy_runs_are_reduced_in_every_week_that_is_not_a_loading_week():
     half = Race("Half", date(2027, 6, 27), 21.0975)
+    expected = {BUILD: (12, 12), SPECIFIC: (12, 12), BRIDGE: (12, 9)}
     for week in plan_of(half, MARATHON).weeks:
-        assert week.easy == ((12, 12) if week.kind in (BUILD, SPECIFIC, BRIDGE) else (12, 6))
+        assert week.easy == expected.get(week.kind, (12, 6))
 
 
 # --- target race ---------------------------------------------------------------------------

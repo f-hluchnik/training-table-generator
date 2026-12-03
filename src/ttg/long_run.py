@@ -38,6 +38,13 @@ EARLY_TAPER_SHARE = DELOAD_SHARE
 # previous peak, but never above the next race's build cap: after a big race
 # (an ultra before a marathon) the restart follows the smaller next race.
 RESTART_SHARE = DELOAD_SHARE
+# [default] A long run of more than half the week dominates it: C4 warns, and the easy runs grow
+# (D-068). 40–50 % is normal with 4 runs a week; 2026 peaked at 54 %.
+MAX_SHARE_OF_WEEK = 0.50
+
+
+def dominates(long_run_km: int, week_km: int) -> bool:
+    return long_run_km > MAX_SHARE_OF_WEEK * week_km
 
 
 def cap(race_type: RaceType) -> int:

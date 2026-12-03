@@ -152,7 +152,8 @@ def test_the_quality_run_is_done_inside_the_longest_short_run():
 def test_the_owners_case_with_three_runs():
     plan = beginner_plan()
     # Weeks 4, 8 and 12 are deloads: 75 % of the long run before (coach S12).
-    assert [week.long_run_km for week in plan.weeks[:14]] == [3, 3, 4, 3, 4, 5, 5, 4, 6, 7, 7, 5, 8, 9]
+    # In week 10 the long run is over half the week, so an easy run takes the step (D-068).
+    assert [week.long_run_km for week in plan.weeks[:14]] == [3, 3, 4, 3, 4, 5, 5, 4, 6, 6, 7, 5, 8, 9]
     assert plan.weeks[1].easy == (2, 1)  # an easy run catches up first
 
 

@@ -27,10 +27,16 @@ GAUGE_LABEL_EVERY_KM = 10
 SUCCESS_SHARE = 0.8
 SUCCESS_TEXT = f"A week counts as fully done at {round(SUCCESS_SHARE * 100)} % of its planned km."
 
+# [owner, S14] A build block longer than two 3:1 cycles is labelled `base` but for its last 8 weeks
+# (D-073). A label only: the training is the same.
+BASE_LABEL = "base"
+LABELLED_BUILD_WEEKS = 8
+
 # D-044: the phase column's short forms, for a band too short to show the word at a readable size
 # (a one-week recovery). Race types by distance, not `mar.`, which would read as March.
 PHASE_SHORT_LABELS: Mapping[str, str] = MappingProxyType(
     {
+        BASE_LABEL: "base",
         PhaseKind.BUILD: "bld.",
         PhaseKind.SPECIFIC: "spec.",
         PhaseKind.TAPER: "tap.",
@@ -90,7 +96,7 @@ def export(plan: Plan) -> dict[str, Any]:
             "boxes": _gauge_boxes(week.planned_km for week in plan.weeks),
             "label_every_km": GAUGE_LABEL_EVERY_KM,
         },
-        "weeks": [_week(week, phase_numbers[week.phase], plan.season.races) for week in plan.weeks],
+        "weeks": [_week(week, phase_numbers, plan.season.races) for week in plan.weeks],
         "footer": {
             "races": [race_entry(race) for race in plan.season.races],
             "rules": list(sheet.rules),
@@ -100,8 +106,8 @@ def export(plan: Plan) -> dict[str, Any]:
     }
 
 
-def phase_label(phase: Phase) -> str:
-    """D-026: build, taper, recovery, and the race type for a specific block.
+def phase_label(phase: Phase, week: int) -> str:
+    """D-026: build, taper, recovery, and the race type for a specific block; base early in a long build.
 
     A specific block names its race type only when the race is that distance; otherwise it is
     `specific`, so a 30 km race, which trains as a marathon, is not labelled `marathon` (D-042).
@@ -110,6 +116,8 @@ def phase_label(phase: Phase) -> str:
         assert phase.race is not None  # a specific block belongs to its race
         if phase.race.is_its_types_distance:
             return str(phase.race.type)
+    if phase.kind is PhaseKind.BUILD and week <= phase.last_week - LABELLED_BUILD_WEEKS:
+        return BASE_LABEL
     return str(phase.kind)
 
 
@@ -161,20 +169,23 @@ def long_run_text(long_run: LongRun | Race | None) -> str:
     return f"{long_run.km} km"
 
 
-def _phase_numbers(weeks: Iterable[Week]) -> dict[Phase, int]:
-    """Each phase's number on the sheet, from 1. Two adjacent phases can share a label (two tapers)."""
-    phases = dict.fromkeys(week.phase for week in weeks)
-    return {phase: number for number, phase in enumerate(phases, start=1)}
+def _phase_numbers(weeks: Iterable[Week]) -> dict[tuple[Phase, str], int]:
+    """Each band's number on the sheet, from 1: a phase, or its base or build part.
+
+    Two adjacent phases can share a label (two tapers).
+    """
+    bands = dict.fromkeys((week.phase, phase_label(week.phase, week.number)) for week in weeks)
+    return {band: number for number, band in enumerate(bands, start=1)}
 
 
-def _week(week: Week, phase_number: int, races: Sequence[Race]) -> dict[str, Any]:
-    label = phase_label(week.phase)
+def _week(week: Week, phase_numbers: Mapping[tuple[Phase, str], int], races: Sequence[Race]) -> dict[str, Any]:
+    label = phase_label(week.phase, week.number)
     return {
         "number": week.number,
         "days": [_day(day, races) for day in week.days],
         "month": MONTHS[week.month - 1],
         "kind": str(week.kind),
-        "phase": phase_number,
+        "phase": phase_numbers[week.phase, label],
         "phase_label": label,
         "phase_short": PHASE_SHORT_LABELS[label],
         "easy": {"km": list(week.easy), "text": "+".join(str(km) for km in week.easy) or NO_SESSION},
@@ -193,9 +204,7 @@ def _week(week: Week, phase_number: int, races: Sequence[Race]) -> dict[str, Any
     }
 
 
-def _day(day: date | None, races: Sequence[Race]) -> dict[str, Any] | None:
-    if day is None:
-        return None
+def _day(day: date, races: Sequence[Race]) -> dict[str, Any]:
     is_race_day = any(race.date <= day <= race.last_day for race in races)
     return {"date": day.isoformat(), "text": str(day.day), "race": is_race_day}
 

@@ -177,7 +177,7 @@
   // The marker tells the next layout pass which page this week's row is on.
   cells.push(table.cell(align: center + horizon, [#text(fill: week-number-ink, str(week.number))#metadata(index)<ttg-week>]))
   for day in week.days {
-    let label = if day == none { [] } else if day.race { strong(day.text) } else { day.text }
+    let label = if day.race { strong(day.text) } else { day.text }
     cells.push(table.cell(align: center + horizon, label))
   }
   cells += range(box-count).map(_ => [])

@@ -172,7 +172,7 @@ function body(plan, weeks, text, diary) {
     row.append(element("td", { class: "week" }, String(week.number)));
     week.days.forEach((day, index) => {
       const cell = element("td", { class: index === 0 ? "day group" : "day" });
-      if (day) cell.append(dayButton(day, index, week, text, diary[week.number] || {}));
+      cell.append(dayButton(day, index, week, text, diary[week.number] || {}));
       row.append(cell);
     });
     row.append(element("td", { class: "gauge group" }, gauge(week, plan.gauge.boxes, text, diary[week.number] || {})));

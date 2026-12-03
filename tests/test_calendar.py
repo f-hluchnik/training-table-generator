@@ -42,11 +42,11 @@ def test_reference_2026_months_follow_the_thursday():
     assert months == [5] * 4 + [6] * 4 + [7] * 5 + [8] * 4 + [9] * 4 + [10] * 2
 
 
-def test_days_end_with_the_plan():
+def test_the_last_week_keeps_all_its_days():
     calendar = Calendar(date(2026, 5, 4), date(2026, 10, 10))
     assert calendar.weeks == 23
     assert calendar.days(17)[-1] == date(2026, 8, 30)  # a race inside the plan does not cut its week
-    assert calendar.days(23) == (*(date(2026, 10, day) for day in range(5, 11)), None)
+    assert calendar.days(23) == tuple(date(2026, 10, day) for day in range(5, 12))
 
 
 def test_week_of():
@@ -78,7 +78,7 @@ def test_plan_ends_on_the_last_day_of_a_multi_day_race():
     sunday_to_monday = replace(MARATHON, end=date(2027, 10, 11))
     calendar = plan_calendar(season(sunday_to_monday, start=date(2027, 5, 3)), TODAY)
     assert calendar.weeks == 24
-    assert calendar.days(24) == (date(2027, 10, 11), *[None] * 6)
+    assert calendar.days(24) == tuple(date(2027, 10, day) for day in range(11, 18))
 
 
 @pytest.mark.parametrize(

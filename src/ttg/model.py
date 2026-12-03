@@ -299,11 +299,6 @@ class WeekKind(StrEnum):
     def is_loading(self) -> bool:
         return self in (WeekKind.BUILD, WeekKind.SPECIFIC)
 
-    @property
-    def has_regular_easy_runs(self) -> bool:
-        """Loading and bridge weeks; every other week has the reduced easy runs (D-022, D-050)."""
-        return self.is_loading or self is WeekKind.BRIDGE
-
 
 @dataclass(frozen=True)
 class LongRun:
@@ -314,7 +309,7 @@ class LongRun:
 @dataclass(frozen=True)
 class Week:
     number: int  # 1-based
-    days: tuple[dt.date | None, ...]  # Monday to Sunday; None after the plan ends
+    days: tuple[dt.date, ...]  # Monday to Sunday
     month: int  # 1–12, the month of the week's Thursday
     kind: WeekKind
     phase: Phase

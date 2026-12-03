@@ -68,6 +68,11 @@ EASY_GROWTH_KM = 2
 EASY_GROWTH_CAP_KM = 12
 EASY_RUNS_THAT_GROW = 2
 
+# [owner, S14] While a trained runner's long run is more than half the week, one km a loading week is
+# added to the shortest easy run, up to 10 km each (D-068).
+EASY_BALANCE_STEP_KM = 1
+EASY_BALANCE_CAP_KM = 10
+
 # The bridge week after a recovery block brings intensity back at half the volume: the session
 # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
 # return after a race, source 9] (D-050).
@@ -252,6 +257,22 @@ def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern
     if pattern is EasyRuns.REDUCED:
         runs[-1] = half_easy_run_km(runs[-1])
     return tuple(runs)
+
+
+def with_added_km(runs: tuple[int, ...], added_km: int) -> tuple[int, ...]:
+    """The easy runs with `added_km` more, a km at a time to the shortest one below the cap (D-068)."""
+    longer = list(runs)
+    for _ in range(added_km):
+        below_cap = [index for index, km in enumerate(longer) if km < EASY_BALANCE_CAP_KM]
+        if not below_cap:
+            break
+        longer[min(below_cap, key=longer.__getitem__)] += EASY_BALANCE_STEP_KM
+    return tuple(longer)
+
+
+def halfway_km(first_km: int, second_km: int) -> int:
+    """Halfway between two distances: a bridge week's runs (D-070)."""
+    return round_km((first_km + second_km) / 2)
 
 
 def session_km(session: Session, paces: TrainingPaces, easy_run_km: int) -> float:

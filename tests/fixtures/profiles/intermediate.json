@@ -34,7 +34,7 @@
     }
   ],
   "gauge": {
-    "boxes": 40,
+    "boxes": 50,
     "label_every_km": 10
   },
   "weeks": [
@@ -80,8 +80,8 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           5
@@ -143,13 +143,13 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          5
+          6
         ],
-        "text": "5"
+        "text": "6"
       },
       "quality": {
         "type": "I",
@@ -161,8 +161,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 27,
-      "note": "27"
+      "planned_km": 28,
+      "note": "28"
     },
     {
       "number": 3,
@@ -206,13 +206,13 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          5
+          7
         ],
-        "text": "5"
+        "text": "7"
       },
       "quality": {
         "type": "T",
@@ -224,8 +224,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 30,
-      "note": "30"
+      "planned_km": 32,
+      "note": "32"
     },
     {
       "number": 4,
@@ -269,13 +269,13 @@
       "month": "dec",
       "kind": "deload",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          3
+          7
         ],
-        "text": "3"
+        "text": "7"
       },
       "quality": {
         "type": "S",
@@ -287,8 +287,8 @@
         "mp_km": 0,
         "text": "12 km"
       },
-      "planned_km": 18,
-      "note": "18"
+      "planned_km": 22,
+      "note": "22"
     },
     {
       "number": 5,
@@ -332,13 +332,13 @@
       "month": "jan",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          5
+          8
         ],
-        "text": "5"
+        "text": "8"
       },
       "quality": {
         "type": "H",
@@ -350,8 +350,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 26,
-      "note": "26"
+      "planned_km": 29,
+      "note": "29"
     },
     {
       "number": 6,
@@ -394,27 +394,27 @@
       ],
       "month": "jan",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          8
         ],
-        "text": "5"
+        "text": "8"
       },
       "quality": {
         "type": "I",
-        "km": 6,
-        "text": "I: 3×3′"
+        "km": 8,
+        "text": "I: 5×3′"
       },
       "long": {
         "km": 16,
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 27,
-      "note": "27"
+      "planned_km": 32,
+      "note": "32"
     },
     {
       "number": 7,
@@ -457,14 +457,14 @@
       ],
       "month": "jan",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          8
         ],
-        "text": "5"
+        "text": "8"
       },
       "quality": {
         "type": "T",
@@ -476,8 +476,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 31,
-      "note": "31"
+      "planned_km": 34,
+      "note": "34"
     },
     {
       "number": 8,
@@ -520,14 +520,14 @@
       ],
       "month": "jan",
       "kind": "deload",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          3
+          8
         ],
-        "text": "3"
+        "text": "8"
       },
       "quality": {
         "type": "S",
@@ -539,8 +539,8 @@
         "mp_km": 0,
         "text": "12 km"
       },
-      "planned_km": 18,
-      "note": "18"
+      "planned_km": 23,
+      "note": "23"
     },
     {
       "number": 9,
@@ -583,14 +583,14 @@
       ],
       "month": "feb",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          9
         ],
-        "text": "5"
+        "text": "9"
       },
       "quality": {
         "type": "H",
@@ -602,8 +602,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 27,
-      "note": "27"
+      "planned_km": 31,
+      "note": "31"
     },
     {
       "number": 10,
@@ -646,27 +646,27 @@
       ],
       "month": "feb",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          9
         ],
-        "text": "5"
+        "text": "9"
       },
       "quality": {
         "type": "I",
-        "km": 6,
-        "text": "I: 3×3′"
+        "km": 8,
+        "text": "I: 5×3′"
       },
       "long": {
         "km": 16,
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 27,
-      "note": "27"
+      "planned_km": 33,
+      "note": "33"
     },
     {
       "number": 11,
@@ -709,14 +709,14 @@
       ],
       "month": "feb",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          9
         ],
-        "text": "5"
+        "text": "9"
       },
       "quality": {
         "type": "T",
@@ -728,8 +728,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 32,
-      "note": "32"
+      "planned_km": 36,
+      "note": "36"
     },
     {
       "number": 12,
@@ -772,14 +772,14 @@
       ],
       "month": "feb",
       "kind": "deload",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          3
+          9
         ],
-        "text": "3"
+        "text": "9"
       },
       "quality": {
         "type": "S",
@@ -791,8 +791,8 @@
         "mp_km": 0,
         "text": "12 km"
       },
-      "planned_km": 18,
-      "note": "18"
+      "planned_km": 24,
+      "note": "24"
     },
     {
       "number": 13,
@@ -835,14 +835,14 @@
       ],
       "month": "mar",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
         "km": [
-          5
+          10
         ],
-        "text": "5"
+        "text": "10"
       },
       "quality": {
         "type": "H",
@@ -854,8 +854,8 @@
         "mp_km": 0,
         "text": "16 km"
       },
-      "planned_km": 27,
-      "note": "27"
+      "planned_km": 32,
+      "note": "32"
     },
     {
       "number": 14,
@@ -898,14 +898,14 @@
       ],
       "month": "mar",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "specific",
       "phase_short": "spec.",
       "easy": {
         "km": [
-          5
+          10
         ],
-        "text": "5"
+        "text": "10"
       },
       "quality": {
         "type": "H",
@@ -917,8 +917,8 @@
         "mp_km": 0,
         "text": "18 km"
       },
-      "planned_km": 29,
-      "note": "29"
+      "planned_km": 34,
+      "note": "34"
     },
     {
       "number": 15,
@@ -961,14 +961,14 @@
       ],
       "month": "mar",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "specific",
       "phase_short": "spec.",
       "easy": {
         "km": [
-          5
+          10
         ],
-        "text": "5"
+        "text": "10"
       },
       "quality": {
         "type": "T",
@@ -980,8 +980,8 @@
         "mp_km": 0,
         "text": "20 km"
       },
-      "planned_km": 37,
-      "note": "37"
+      "planned_km": 42,
+      "note": "42"
     },
     {
       "number": 16,
@@ -1024,14 +1024,14 @@
       ],
       "month": "mar",
       "kind": "deload",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "specific",
       "phase_short": "spec.",
       "easy": {
         "km": [
-          3
+          10
         ],
-        "text": "3"
+        "text": "10"
       },
       "quality": {
         "type": "S",
@@ -1043,8 +1043,8 @@
         "mp_km": 0,
         "text": "15 km"
       },
-      "planned_km": 21,
-      "note": "21"
+      "planned_km": 28,
+      "note": "28"
     },
     {
       "number": 17,
@@ -1087,14 +1087,14 @@
       ],
       "month": "apr",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "specific",
       "phase_short": "spec.",
       "easy": {
         "km": [
-          5
+          10
         ],
-        "text": "5"
+        "text": "10"
       },
       "quality": {
         "type": "H",
@@ -1106,8 +1106,8 @@
         "mp_km": 0,
         "text": "21 km"
       },
-      "planned_km": 33,
-      "note": "33"
+      "planned_km": 38,
+      "note": "38"
     },
     {
       "number": 18,
@@ -1150,14 +1150,14 @@
       ],
       "month": "apr",
       "kind": "taper",
-      "phase": 3,
+      "phase": 4,
       "phase_label": "taper",
       "phase_short": "tap.",
       "easy": {
         "km": [
-          3
+          5
         ],
-        "text": "3"
+        "text": "5"
       },
       "quality": {
         "type": "T",
@@ -1169,7 +1169,7 @@
         "mp_km": 0,
         "text": "13 km"
       },
-      "planned_km": 24,
+      "planned_km": 26,
       "note": "taper"
     },
     {
@@ -1205,18 +1205,22 @@
           "text": "17",
           "race": true
         },
-        null
+        {
+          "date": "2027-04-18",
+          "text": "18",
+          "race": false
+        }
       ],
       "month": "apr",
       "kind": "race",
-      "phase": 3,
+      "phase": 4,
       "phase_label": "taper",
       "phase_short": "tap.",
       "easy": {
         "km": [
-          3
+          5
         ],
-        "text": "3"
+        "text": "5"
       },
       "quality": {
         "type": "S",
@@ -1228,7 +1232,7 @@
         "mp_km": 0,
         "text": "RACE 18 km"
       },
-      "planned_km": 6,
+      "planned_km": 8,
       "note": "race"
     }
   ],
@@ -1252,88 +1256,53 @@
   "warnings": [
     {
       "code": "C4",
+      "week": null,
+      "message": "9 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+    },
+    {
+      "code": "C4",
       "week": 1,
       "message": "the long run is 60 % of the week's 25 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 2,
-      "message": "the long run is 59 % of the week's 27 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 3,
-      "message": "the long run is 53 % of the week's 30 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 57 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 4,
-      "message": "the long run is 67 % of the week's 18 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 55 % of the week's 22 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 5,
-      "message": "the long run is 62 % of the week's 26 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 6,
-      "message": "the long run is 59 % of the week's 27 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 7,
-      "message": "the long run is 52 % of the week's 31 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 55 % of the week's 29 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 8,
-      "message": "the long run is 67 % of the week's 18 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 52 % of the week's 23 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 9,
-      "message": "the long run is 59 % of the week's 27 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 10,
-      "message": "the long run is 59 % of the week's 27 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 12,
-      "message": "the long run is 67 % of the week's 18 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 13,
-      "message": "the long run is 59 % of the week's 27 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 52 % of the week's 31 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 14,
-      "message": "the long run is 62 % of the week's 29 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 15,
-      "message": "the long run is 54 % of the week's 37 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 53 % of the week's 34 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 16,
-      "message": "the long run is 71 % of the week's 21 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "C4",
       "week": 17,
-      "message": "the long run is 64 % of the week's 33 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
-    },
-    {
-      "code": "C4",
-      "week": 18,
-      "message": "the long run is 54 % of the week's 24 km (more than 50 %)"
+      "message": "the long run is 55 % of the week's 38 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     }
   ]
 }
