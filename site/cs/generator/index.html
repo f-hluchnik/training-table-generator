@@ -54,7 +54,7 @@
                 <input name="load.beginner" type="radio" value="true" />
                 <span>
                   <strong>S&nbsp;běháním začínám</strong>, nebo s&nbsp;touto tratí. Pozvolný plán: každý týden
-                  zhruba o&nbsp;kilometr víc, jen rovinky a krátké kopce, chůze je v&nbsp;pořádku.
+                  zhruba o&nbsp;kilometr víc, jen rovinky, fartlek a krátké kopce, chůze je v&nbsp;pořádku.
                 </span>
               </label>
               <label class="choice">
@@ -66,7 +66,7 @@
               </label>
             </div>
             <p class="hint">
-              Nevíte? Nechte to být: plán bude pozvolný, když je váš dlouhý běh krátký nebo nezadáte čas ze závodu.
+              Nevíte? Nechte to být: plán bude pozvolný, když nezadáte závod nebo běžecký výsledek, nebo když je váš dlouhý běh na daný závod krátký.
             </p>
           </fieldset>
 
@@ -108,11 +108,11 @@
           </fieldset>
 
           <fieldset>
-            <legend>Nedávný závod</legend>
+            <legend>Váš poslední běžecký výsledek</legend>
             <p class="hint">
-              Podle něj se spočítají vaše tempa. Ještě jste nezávodili? Uběhněte sami 5&nbsp;km tak rychle, jak to
-              v&nbsp;pohodě jde, a zadejte ten čas. Začínáte? Nechte prázdné a běhejte tempem, při kterém se dá
-              mluvit.
+              Podle něj se spočítají vaše tempa: závod, nebo 5&nbsp;km, které sami uběhnete tak rychle, jak vydržíte
+              až do konce. Můžete ho nechat prázdný: dostanete pak pozvolný plán a budete běhat tempem, při kterém
+              se dá mluvit. Vyžaduje ho jen volba „Trénuji pravidelně“.
             </p>
             <div class="grid">
               <label class="field">
@@ -128,7 +128,7 @@
             <details class="fold" data-fold>
               <summary>Nastavit tempa ručně</summary>
               <p class="hint">
-                Tempo, které zadáte, nahradí to spočítané ze závodu; v&nbsp;minutách a sekundách na kilometr.
+                Tempo, které zadáte, nahradí to spočítané z&nbsp;výsledku; v&nbsp;minutách a sekundách na kilometr.
               </p>
               <div class="grid">
                 <label class="field">
@@ -156,7 +156,7 @@
             <summary>Další možnosti: začátek plánu, jednotlivé týdny, texty tabulky</summary>
 
             <h3>Kdy to začíná</h3>
-            <p class="hint">Prázdné: plán začne v&nbsp;příštím pondělí.</p>
+            <p class="hint">Bez data začátku plán začne v&nbsp;příštím pondělí (dnes, je-li pondělí), nebo zadaný počet týdnů před vaším posledním závodem.</p>
             <div class="grid">
               <label class="field">
                 <span>Datum začátku</span>
@@ -225,13 +225,13 @@
                 <label class="field wide">
                   <span>Název</span>
                   <input name="name" type="text" placeholder="Pražský maraton" />
-                  <small>Pro seznam pod tabulkou. Prázdné: jeho číslo, jako výše.</small>
+                  <small>Pro seznam pod tabulkou. Prázdné: jeho číslo jako výše, u&nbsp;vlastního cíle jeho vzdálenost.</small>
                 </label>
                 <label class="field">
                   <span>Priorita</span>
                   <select name="priority">
                     <option value="A">A: hlavní závod</option>
-                    <option value="B">B: důležitý závod, kratší vyladění</option>
+                    <option value="B">B: důležitý závod, ne hlavní cíl</option>
                     <option value="C">C: přípravný závod zařazený do tréninku</option>
                   </select>
                   <small>A a B mají vlastní vyladění a zotavení.</small>
@@ -284,8 +284,8 @@
                 <span>Lehké běhy</span>
                 <select name="easy">
                   <option value="">Podle plánu</option>
-                  <option value="regular">Pravidelné: všechny stejně dlouhé</option>
-                  <option value="reduced">Zkrácené: poslední poloviční</option>
+                  <option value="regular">Pravidelné: všechny v&nbsp;plné délce</option>
+                  <option value="reduced">Zkrácené: jako v&nbsp;lehčím týdnu</option>
                 </select>
               </label>
               <label class="field">
@@ -334,8 +334,8 @@
           </div>
           <div class="failure no-print" role="alert" hidden>
             <p>
-              Generátor se v&nbsp;tomto prohlížeči nepodařilo spustit. Potřebuje novější prohlížeč a při prvním
-              načtení připojení k&nbsp;internetu. Stejnou tabulku vytvoří
+              Generátor se v&nbsp;tomto prohlížeči nepodařilo spustit. Potřebuje novější prohlížeč a připojení
+              k&nbsp;internetu. Stejnou tabulku vytvoří
               <a href="../#make">nástroj v&nbsp;příkazové řádce</a>.
             </p>
           </div>
@@ -349,7 +349,7 @@
           <div class="warnings no-print" hidden>
             <p>
               Tabulka je hotová, ale tohle stojí za pozornost. Každý kód je vysvětlen v&nbsp;části
-              <a href="../#warnings">co znamenají varování</a>; zprávy jsou zatím jen anglicky.
+              <a href="../#warnings">co znamenají upozornění</a>; zprávy jsou zatím jen anglicky.
             </p>
             <ul></ul>
           </div>
@@ -377,7 +377,7 @@
           {
             "race": "Závod {n}",
             "override": "Úprava {n}",
-            "loading": "Načítá se generátor, asi 10 MB, jen jednou…",
+            "loading": "Načítá se generátor, několik MB, jen jednou…",
             "building": "Sestavuje se tabulka…",
             "week": "{week}. týden",
             "caption": "Vaše tréninková tabulka",

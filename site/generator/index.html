@@ -54,7 +54,7 @@
                 <input name="load.beginner" type="radio" value="true" />
                 <span>
                   <strong>New to running</strong>, or to this distance. A gentle plan: about a kilometre more each
-                  week, strides and short hills only, walk breaks welcome.
+                  week, strides, fartlek and short hills only, walk breaks welcome.
                 </span>
               </label>
               <label class="choice">
@@ -64,7 +64,7 @@
                 </span>
               </label>
             </div>
-            <p class="hint">Not sure? Leave it: the plan is gentle when your long run is short or there is no race time.</p>
+            <p class="hint">Not sure? Leave it: the plan is gentle when there is no race or no running result, or when your long run is short for the race.</p>
           </fieldset>
 
           <fieldset>
@@ -105,11 +105,11 @@
           </fieldset>
 
           <fieldset>
-            <legend>A recent race</legend>
+            <legend>Your last running result</legend>
             <p class="hint">
-              Your paces are worked out from it. No race yet? Run 5&nbsp;km on your own, as fast as you
-              comfortably can, and enter that. New to running? Leave it empty and run at a pace where you can
-              still talk.
+              Your paces are worked out from it: a race, or 5&nbsp;km you run on your own as fast as you can hold to
+              the end. You can leave it empty: you then get the gentle plan and run at a pace where you can still
+              talk. Only “I train regularly” needs it.
             </p>
             <div class="grid">
               <label class="field">
@@ -125,7 +125,7 @@
             <details class="fold" data-fold>
               <summary>Set the paces yourself</summary>
               <p class="hint">
-                Any pace you give replaces the one worked out from the race, in minutes and seconds per km.
+                Any pace you give replaces the one worked out from your result, in minutes and seconds per km.
               </p>
               <div class="grid">
                 <label class="field">
@@ -153,7 +153,7 @@
             <summary>More options: start date, single weeks, the sheet’s text</summary>
 
             <h3>When it starts</h3>
-            <p class="hint">Empty: the plan starts next Monday.</p>
+            <p class="hint">No start date: the plan starts next Monday (today, if it is a Monday), or the number of weeks before your last race.</p>
             <div class="grid">
               <label class="field">
                 <span>Start date</span>
@@ -222,13 +222,13 @@
                 <label class="field wide">
                   <span>Name</span>
                   <input name="name" type="text" placeholder="Prague Marathon" />
-                  <small>For the list under the table. Empty: its number, as above.</small>
+                  <small>For the list under the table. Empty: its number, as above, or a goal’s distance.</small>
                 </label>
                 <label class="field">
                   <span>Priority</span>
                   <select name="priority">
                     <option value="A">A: the main race</option>
-                    <option value="B">B: an important race, a shorter taper</option>
+                    <option value="B">B: an important race, not the main goal</option>
                     <option value="C">C: a tune-up inside the training</option>
                   </select>
                   <small>A and B get a taper and recovery of their own.</small>
@@ -279,8 +279,8 @@
                 <span>Easy runs</span>
                 <select name="easy">
                   <option value="">As planned</option>
-                  <option value="regular">Regular: all the same length</option>
-                  <option value="reduced">Reduced: the last one halved</option>
+                  <option value="regular">Regular: every one full length</option>
+                  <option value="reduced">Reduced: as in a lighter week</option>
                 </select>
               </label>
               <label class="field">
@@ -329,8 +329,8 @@
           </div>
           <div class="failure no-print" role="alert" hidden>
             <p>
-              The generator could not be started in this browser. It needs a recent one, and a connection for the
-              first load. The <a href="../#make">command-line tool</a> makes the same sheet.
+              The generator could not be started in this browser. It needs a recent browser and an internet
+              connection. The <a href="../#make">command-line tool</a> makes the same sheet.
             </p>
           </div>
           <div class="slow no-print" role="alert" hidden>
@@ -369,7 +369,7 @@
           {
             "race": "Race {n}",
             "override": "Change {n}",
-            "loading": "Loading the generator, about 10 MB, once…",
+            "loading": "Loading the generator, several MB, once…",
             "building": "Making the sheet…",
             "week": "week {week}",
             "caption": "Your training table",
