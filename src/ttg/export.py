@@ -11,7 +11,7 @@ from types import MappingProxyType
 from typing import Any
 
 from ttg import beginner
-from ttg.model import LongRun, Phase, PhaseKind, Plan, Race, RaceType, Session, SessionType, Week, WeekKind
+from ttg.model import Load, LongRun, Phase, PhaseKind, Plan, Race, RaceType, Session, SessionType, Week, WeekKind
 from ttg.sessions import RECOVERY_JOG_MINUTES, STRIDES_COUNT, STRIDES_SECONDS, half_easy_run_km, round_km
 
 # 2: `weeks[].phase` added, `gauge.km_per_box` dropped (D-037).
@@ -225,14 +225,10 @@ def _codes_used(plan: Plan) -> set[str]:
 def _legend(plan: Plan) -> list[dict[str, str]]:
     paces, load = plan.paces, plan.season.load
     recovery = f" + {RECOVERY_JOG_MINUTES}{MINUTES} jog"
-    strides_run = BEGINNER_STRIDES_TEXT if load.beginner else f"{half_easy_run_km(load.easy_run_km)} km"
-    total_beginner = load.beginner and beginner.is_total_beginner(load)
-    count = beginner.TOTAL_BEGINNER_STRIDES_COUNT if total_beginner else STRIDES_COUNT
-    strides = f"{strides_run} + {count}{TIMES}{STRIDES_SECONDS}{SECONDS}"
     easy = _easy_pace_text(plan)
     return [
         {"code": "ER", "pace": easy, "label": EASY_LABEL},
-        {"code": "S", "pace": strides, "label": STRIDES_LABEL},
+        {"code": "S", "pace": _strides_text(load), "label": STRIDES_LABEL},
         # Effort-based, no pace (D-015, D-054).
         {"code": "F", "pace": "", "label": FARTLEK_LABEL},
         {"code": "H", "pace": "", "label": BEGINNER_HILLS_LABEL if load.beginner else HILLS_LABEL},
@@ -241,6 +237,14 @@ def _legend(plan: Plan) -> list[dict[str, str]]:
         {"code": "MP", "pace": paces.mp.format(), "label": ""},
         {"code": "LR", "pace": easy, "label": BEGINNER_LONG_RUN_LABEL if load.beginner else EASY_LABEL},
     ]
+
+
+def _strides_text(load: Load) -> str:
+    """The strides run: its length and how many strides, fewer for a total beginner (D-065)."""
+    run = BEGINNER_STRIDES_TEXT if load.beginner else f"{half_easy_run_km(load.easy_run_km)} km"
+    total_beginner = load.beginner and beginner.is_total_beginner(load)
+    count = beginner.TOTAL_BEGINNER_STRIDES_COUNT if total_beginner else STRIDES_COUNT
+    return f"{run} + {count}{TIMES}{STRIDES_SECONDS}{SECONDS}"
 
 
 def _easy_pace_text(plan: Plan) -> str:
