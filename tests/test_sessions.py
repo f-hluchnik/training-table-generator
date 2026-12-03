@@ -16,6 +16,7 @@ from ttg.sessions import (
     marathon_pace_session,
     no_session,
     progression_session,
+    reduced_easy_runs,
     session_km,
     strides_session,
     taper_session,
@@ -190,6 +191,11 @@ def test_strides_run_is_half_an_easy_run_and_no_session_is_zero():
 )
 def test_easy_runs(runs, pattern, expected):
     assert easy_run_kms(12, runs, pattern) == expected
+
+
+def test_a_reduced_week_halves_only_the_last_easy_run():
+    assert reduced_easy_runs((12, 10, 9)) == (12, 10, 5)
+    assert reduced_easy_runs(()) == ()
 
 
 def test_reduced_easy_run_rounds_up_to_whole_km():

@@ -360,13 +360,26 @@ class Week:
     # A race replaces the long run: the A or B race of the week, or a C race from the half
     # marathon up (D-030). None: no long run.
     long_run: LongRun | Race | None
-    long_run_km: int  # a C race counts its distance, an A or B race does not (D-030)
     note: str | None = None  # override text for the last column (D-025)
+
+    @property
+    def long_run_km(self) -> int:
+        return counted_long_run_km(self.long_run)
 
     @property
     def planned_km(self) -> int:
         """The sum of all runs (D-006)."""
         return sum(self.easy) + self.quality_km + self.long_run_km
+
+
+def counted_long_run_km(long_run: LongRun | Race | None) -> int:
+    """The km a long-run cell adds to the week: a C race counts its distance, an A or B race does not
+    (owner, S5; D-030)."""
+    if isinstance(long_run, LongRun):
+        return long_run.km
+    if isinstance(long_run, Race) and not long_run.is_key:
+        return round_km(long_run.distance_km)
+    return 0
 
 
 class WarningCode(StrEnum):

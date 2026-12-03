@@ -32,9 +32,10 @@ from ttg.model import (
     WarningCode,
     Week,
     WeekKind,
+    counted_long_run_km,
     round_km,
 )
-from ttg.overrides import apply_overrides, counted_long_run_km
+from ttg.overrides import apply_overrides
 from ttg.paces import TrainingPaces
 from ttg.sessions import (
     BUILD_ROTATION,
@@ -120,6 +121,10 @@ class _Progress:
     mp_long_runs: int = 0  # marathon-specific long runs with MP km so far
     previous_kind: WeekKind | None = None  # a bridge week follows a recovery block (D-050)
 
+    def record_loading_long_run(self, km: int) -> None:
+        self.long_run_km = km
+        self.peak_km = max(km, self.peak_km or 0)
+
 
 class _Expander:
     def __init__(self, season: Season, layout: Layout, paces: TrainingPaces) -> None:
@@ -160,7 +165,6 @@ class _Expander:
             quality=quality,
             quality_km=self._quality_km(quality, number),
             long_run=long,
-            long_run_km=long_km,
         )
 
     def _easy_and_quality(
@@ -257,8 +261,7 @@ class _Expander:
             km = long_run.grow(progress.long_run_km, cap)
         else:
             km = self._first_long_run_km(target)
-        progress.long_run_km = km
-        progress.peak_km = max(km, progress.peak_km or 0)
+        progress.record_loading_long_run(km)
         return LongRun(km, self._long_run_mp_km(kind, target, km, tune_up_week))
 
     def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:
@@ -375,8 +378,7 @@ class _BeginnerExpander(_Expander):
         last_km = progress.long_run_km
         km = self._first_long_run_km(target) if last_km is None else self._step(kind, target, last_km)
         self._long_run_weeks_held = self._long_run_weeks_held + 1 if km == last_km else 1
-        progress.long_run_km = km
-        progress.peak_km = max(km, progress.peak_km or 0)
+        progress.record_loading_long_run(km)
         return LongRun(km)  # no marathon-pace km: a beginner has no MP work
 
     def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:

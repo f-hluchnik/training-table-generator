@@ -15,7 +15,7 @@ from dataclasses import replace
 from enum import Enum, auto
 from types import MappingProxyType
 
-from ttg.calendar import ONE_WEEK, monday_of, monday_on_or_after
+from ttg.calendar import Calendar, plan_start
 from ttg.model import Load, Race, RaceType, Season, Session, SessionType, WeekKind, round_km
 from ttg.paces import Pace
 
@@ -151,11 +151,9 @@ def with_a_goal(season: Season, today: dt.date) -> Season:
     """
     if season.races or season.load.maintenance:
         return season
-    first_monday = monday_of(season.start) if season.start is not None else monday_on_or_after(today)
-    weeks = season.weeks or NO_GOAL_WEEKS
-    goal_day = first_monday + weeks * ONE_WEEK - dt.timedelta(days=1)
-    goal = Race(NO_GOAL_NAME, goal_day, NO_GOAL_KM, goal=True)
-    return replace(season, races=(goal,), start=first_monday, weeks=None)
+    calendar = Calendar.of_weeks(plan_start(season.start, today), season.weeks or NO_GOAL_WEEKS)
+    goal = Race(NO_GOAL_NAME, calendar.last_day, NO_GOAL_KM, goal=True)
+    return replace(season, races=(goal,), start=calendar.first_monday, weeks=None)
 
 
 def long_run_cap(race: Race, easy: Pace) -> int:

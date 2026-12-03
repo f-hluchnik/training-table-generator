@@ -238,20 +238,21 @@ def half_easy_run_km(easy_run_km: int) -> int:
 
 def easy_run_kms(easy_run_km: int, runs_per_week: int, pattern: EasyRuns) -> tuple[int, ...]:
     """The easy runs of a week: all `easy_run_km`, the last halved in a reduced week (D-016, D-022)."""
-    runs = [easy_run_km] * (runs_per_week - RUNS_THAT_ARE_NOT_EASY)
-    if pattern is EasyRuns.REDUCED:
-        runs[-1] = half_easy_run_km(easy_run_km)
-    return tuple(runs)
+    runs = (easy_run_km,) * (runs_per_week - RUNS_THAT_ARE_NOT_EASY)
+    return reduced_easy_runs(runs) if pattern is EasyRuns.REDUCED else runs
 
 
 def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
     """`easy_run_kms` with the first `steps` easy runs grown (D-059); a run at the cap or above stays."""
     grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_GROWTH_CAP_KM))
-    runs = list(easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR))
-    runs[:steps] = [grown_km] * len(runs[:steps])
-    if pattern is EasyRuns.REDUCED:
-        runs[-1] = half_easy_run_km(runs[-1])
-    return tuple(runs)
+    runs = easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR)
+    grown = (grown_km,) * len(runs[:steps]) + runs[steps:]
+    return reduced_easy_runs(grown) if pattern is EasyRuns.REDUCED else grown
+
+
+def reduced_easy_runs(runs: tuple[int, ...]) -> tuple[int, ...]:
+    """A reduced week's easy runs: the last one halved (D-022)."""
+    return (*runs[:-1], half_easy_run_km(runs[-1])) if runs else ()
 
 
 def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_BALANCE_CAP_KM) -> tuple[int, ...]:

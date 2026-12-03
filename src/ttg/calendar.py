@@ -28,10 +28,20 @@ def monday_on_or_after(day: date) -> date:
     return monday_of(day + timedelta(days=DAYS_PER_WEEK - 1))
 
 
+def plan_start(start: date | None, today: date) -> date:
+    """The plan's first Monday: that of `start`'s week, or without a start the next Monday (D-004)."""
+    return monday_of(start) if start is not None else monday_on_or_after(today)
+
+
 @dataclass(frozen=True)
 class Calendar:
     first_monday: date
     last_day: date  # the plan's last day: the last race's last day (D-004)
+
+    @classmethod
+    def of_weeks(cls, first_monday: date, weeks: int) -> "Calendar":
+        """`weeks` whole weeks from `first_monday`: a plan that does not end with a race."""
+        return cls(first_monday, first_monday + weeks * ONE_WEEK - timedelta(days=1))
 
     @property
     def weeks(self) -> int:
@@ -66,18 +76,14 @@ def plan_calendar(season: Season, today: date) -> Calendar:
 
 def _maintenance_calendar(season: Season, today: date) -> Calendar:
     """No race to end at: `weeks` whole weeks from `start` or next Monday (D-075)."""
-    first_monday = monday_of(season.start) if season.start is not None else monday_on_or_after(today)
-    weeks = season.weeks or DEFAULT_MAINTENANCE_WEEKS
-    return Calendar(first_monday, first_monday + weeks * ONE_WEEK - timedelta(days=1))
+    return Calendar.of_weeks(plan_start(season.start, today), season.weeks or DEFAULT_MAINTENANCE_WEEKS)
 
 
 def _first_monday(season: Season, last_day: date, today: date) -> date:
     """From `start`, from `weeks` counted back from the last week, or next Monday (D-004)."""
-    if season.start is not None:
-        return monday_of(season.start)
-    if season.weeks is not None:
+    if season.start is None and season.weeks is not None:
         return monday_of(last_day) - (season.weeks - 1) * ONE_WEEK
-    return monday_on_or_after(today)
+    return plan_start(season.start, today)
 
 
 def _check_no_race_before_start(season: Season, calendar: Calendar) -> None:

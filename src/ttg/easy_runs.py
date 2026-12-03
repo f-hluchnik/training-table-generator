@@ -15,8 +15,8 @@ from ttg.sessions import (
     EASY_GROWTH_MIN_RUNS_PER_WEEK,
     EASY_RUNS_THAT_GROW,
     grown_easy_run_kms,
-    half_easy_run_km,
     halfway_km,
+    reduced_easy_runs,
     with_added_km,
 )
 
@@ -61,9 +61,7 @@ class EasyRunPlanner:
         """The easy runs of an already planned week, regular or reduced; also for overrides."""
         growth = self._growth_by_week[number]
         regular = with_added_km(self._load_runs(EasyRuns.REGULAR, growth), growth.added_km)
-        if pattern is EasyRuns.REGULAR:
-            return regular
-        return (*regular[:-1], half_easy_run_km(regular[-1]))
+        return regular if pattern is EasyRuns.REGULAR else reduced_easy_runs(regular)
 
     def finish_race(self) -> None:
         """The growth towards a marathon starts afresh after a race."""
