@@ -69,15 +69,14 @@ def test_threshold_holds_at_the_last_step_under_the_cap():
     assert threshold_session(5) == threshold_session(4) == threshold_session(30)
 
 
-def test_marathon_pace_repeats_add_a_rep_a_week_up_to_90_minutes_at_mp():
+def test_marathon_pace_repeats_add_a_rep_a_week_up_to_4_reps():
     sessions = [marathon_pace_session(n, PACES_2026.mp) for n in range(5)]
-    # 6 × 3 km at 4:58 is 89.4′; a 7th rep would pass Daniels' 90′.
-    assert [(s.reps, s.km) for s in sessions] == [(3, 3), (4, 3), (5, 3), (6, 3), (6, 3)]
+    assert [(s.reps, s.km) for s in sessions] == [(3, 3), (4, 3), (4, 3), (4, 3), (4, 3)]
     assert all(s.type is MP for s in sessions)
 
 
-def test_long_run_mp_km_grows_by_two_up_to_90_minutes_at_mp():
-    assert [marathon_long_run_mp_km(n, PACES_2026.mp) for n in range(8)] == [6, 8, 10, 12, 14, 16, 18, 18]
+def test_long_run_mp_km_grows_by_two_every_other_long_run_up_to_90_minutes_at_mp():
+    assert [marathon_long_run_mp_km(n, PACES_2026.mp) for n in range(0, 16, 2)] == [6, 8, 10, 12, 14, 16, 18, 18]
 
 
 def progression(session_type, occurrence, other_week_km=60):
@@ -123,7 +122,8 @@ def test_work_km_and_minutes_for_minute_and_km_repeats():
 
 
 def test_taper_session_is_short_threshold_work():
-    assert taper_session() == Session(T, reps=6, km=1)
+    assert taper_session(before_marathon_or_longer=True) == Session(T, reps=6, km=1)
+    assert taper_session(before_marathon_or_longer=False) == Session(T, reps=4, km=1)
 
 
 def test_round_km_rounds_halves_up():
@@ -173,7 +173,7 @@ def test_km_of_km_based_session_by_hand():
 
 
 def test_taper_threshold_in_km():
-    assert session_km(taper_session(), PACES_2026, EASY_RUN_KM_2026) == pytest.approx(6 + (20 + 5 * 2) / 5.5)
+    assert session_km(taper_session(True), PACES_2026, EASY_RUN_KM_2026) == pytest.approx(6 + (20 + 5 * 2) / 5.5)
 
 
 def test_strides_run_is_half_an_easy_run_and_no_session_is_zero():

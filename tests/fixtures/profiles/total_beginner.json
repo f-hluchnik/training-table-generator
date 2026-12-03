@@ -1,0 +1,613 @@
+{
+  "schema_version": 6,
+  "title": "training plan",
+  "paces": [
+    {
+      "code": "ER",
+      "pace": "conversational",
+      "label": "easy"
+    },
+    {
+      "code": "S",
+      "pace": "easy run + 4×20″",
+      "label": "fast, relaxed strides"
+    },
+    {
+      "code": "F",
+      "pace": "",
+      "label": "comfortably hard, then walk or jog as long"
+    },
+    {
+      "code": "H",
+      "pace": "",
+      "label": "strong uphill effort, walk or jog down"
+    },
+    {
+      "code": "LR",
+      "pace": "conversational",
+      "label": "easy, walk breaks fine"
+    }
+  ],
+  "gauge": {
+    "boxes": 10,
+    "label_every_km": 10
+  },
+  "weeks": [
+    {
+      "number": 1,
+      "days": [
+        {
+          "date": "2026-12-07",
+          "text": "7",
+          "race": false
+        },
+        {
+          "date": "2026-12-08",
+          "text": "8",
+          "race": false
+        },
+        {
+          "date": "2026-12-09",
+          "text": "9",
+          "race": false
+        },
+        {
+          "date": "2026-12-10",
+          "text": "10",
+          "race": false
+        },
+        {
+          "date": "2026-12-11",
+          "text": "11",
+          "race": false
+        },
+        {
+          "date": "2026-12-12",
+          "text": "12",
+          "race": false
+        },
+        {
+          "date": "2026-12-13",
+          "text": "13",
+          "race": false
+        }
+      ],
+      "month": "dec",
+      "kind": "build",
+      "phase": 1,
+      "phase_label": "build",
+      "phase_short": "bld.",
+      "easy": {
+        "km": [
+          1
+        ],
+        "text": "1"
+      },
+      "quality": {
+        "type": "none",
+        "km": 0,
+        "text": "–"
+      },
+      "long": {
+        "km": 1,
+        "mp_km": 0,
+        "text": "1 km"
+      },
+      "planned_km": 2,
+      "note": "2"
+    },
+    {
+      "number": 2,
+      "days": [
+        {
+          "date": "2026-12-14",
+          "text": "14",
+          "race": false
+        },
+        {
+          "date": "2026-12-15",
+          "text": "15",
+          "race": false
+        },
+        {
+          "date": "2026-12-16",
+          "text": "16",
+          "race": false
+        },
+        {
+          "date": "2026-12-17",
+          "text": "17",
+          "race": false
+        },
+        {
+          "date": "2026-12-18",
+          "text": "18",
+          "race": false
+        },
+        {
+          "date": "2026-12-19",
+          "text": "19",
+          "race": false
+        },
+        {
+          "date": "2026-12-20",
+          "text": "20",
+          "race": false
+        }
+      ],
+      "month": "dec",
+      "kind": "build",
+      "phase": 1,
+      "phase_label": "build",
+      "phase_short": "bld.",
+      "easy": {
+        "km": [
+          1
+        ],
+        "text": "1"
+      },
+      "quality": {
+        "type": "none",
+        "km": 0,
+        "text": "–"
+      },
+      "long": {
+        "km": 1,
+        "mp_km": 0,
+        "text": "1 km"
+      },
+      "planned_km": 2,
+      "note": "2"
+    },
+    {
+      "number": 3,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "text": "21",
+          "race": false
+        },
+        {
+          "date": "2026-12-22",
+          "text": "22",
+          "race": false
+        },
+        {
+          "date": "2026-12-23",
+          "text": "23",
+          "race": false
+        },
+        {
+          "date": "2026-12-24",
+          "text": "24",
+          "race": false
+        },
+        {
+          "date": "2026-12-25",
+          "text": "25",
+          "race": false
+        },
+        {
+          "date": "2026-12-26",
+          "text": "26",
+          "race": false
+        },
+        {
+          "date": "2026-12-27",
+          "text": "27",
+          "race": false
+        }
+      ],
+      "month": "dec",
+      "kind": "build",
+      "phase": 1,
+      "phase_label": "build",
+      "phase_short": "bld.",
+      "easy": {
+        "km": [
+          1
+        ],
+        "text": "1"
+      },
+      "quality": {
+        "type": "none",
+        "km": 0,
+        "text": "–"
+      },
+      "long": {
+        "km": 2,
+        "mp_km": 0,
+        "text": "2 km"
+      },
+      "planned_km": 3,
+      "note": "3"
+    },
+    {
+      "number": 4,
+      "days": [
+        {
+          "date": "2026-12-28",
+          "text": "28",
+          "race": false
+        },
+        {
+          "date": "2026-12-29",
+          "text": "29",
+          "race": false
+        },
+        {
+          "date": "2026-12-30",
+          "text": "30",
+          "race": false
+        },
+        {
+          "date": "2026-12-31",
+          "text": "31",
+          "race": false
+        },
+        {
+          "date": "2027-01-01",
+          "text": "1",
+          "race": false
+        },
+        {
+          "date": "2027-01-02",
+          "text": "2",
+          "race": false
+        },
+        {
+          "date": "2027-01-03",
+          "text": "3",
+          "race": false
+        }
+      ],
+      "month": "dec",
+      "kind": "deload",
+      "phase": 1,
+      "phase_label": "build",
+      "phase_short": "bld.",
+      "easy": {
+        "km": [
+          1
+        ],
+        "text": "1"
+      },
+      "quality": {
+        "type": "none",
+        "km": 0,
+        "text": "–"
+      },
+      "long": {
+        "km": 2,
+        "mp_km": 0,
+        "text": "2 km"
+      },
+      "planned_km": 3,
+      "note": "3"
+    },
+    {
+      "number": 5,
+      "days": [
+        {
+          "date": "2027-01-04",
+          "text": "4",
+          "race": false
+        },
+        {
+          "date": "2027-01-05",
+          "text": "5",
+          "race": false
+        },
+        {
+          "date": "2027-01-06",
+          "text": "6",
+          "race": false
+        },
+        {
+          "date": "2027-01-07",
+          "text": "7",
+          "race": false
+        },
+        {
+          "date": "2027-01-08",
+          "text": "8",
+          "race": false
+        },
+        {
+          "date": "2027-01-09",
+          "text": "9",
+          "race": false
+        },
+        {
+          "date": "2027-01-10",
+          "text": "10",
+          "race": false
+        }
+      ],
+      "month": "jan",
+      "kind": "build",
+      "phase": 1,
+      "phase_label": "build",
+      "phase_short": "bld.",
+      "easy": {
+        "km": [],
+        "text": "–"
+      },
+      "quality": {
+        "type": "S",
+        "km": 1,
+        "text": "S"
+      },
+      "long": {
+        "km": 2,
+        "mp_km": 0,
+        "text": "2 km"
+      },
+      "planned_km": 3,
+      "note": "3"
+    },
+    {
+      "number": 6,
+      "days": [
+        {
+          "date": "2027-01-11",
+          "text": "11",
+          "race": false
+        },
+        {
+          "date": "2027-01-12",
+          "text": "12",
+          "race": false
+        },
+        {
+          "date": "2027-01-13",
+          "text": "13",
+          "race": false
+        },
+        {
+          "date": "2027-01-14",
+          "text": "14",
+          "race": false
+        },
+        {
+          "date": "2027-01-15",
+          "text": "15",
+          "race": false
+        },
+        {
+          "date": "2027-01-16",
+          "text": "16",
+          "race": false
+        },
+        {
+          "date": "2027-01-17",
+          "text": "17",
+          "race": false
+        }
+      ],
+      "month": "jan",
+      "kind": "specific",
+      "phase": 2,
+      "phase_label": "specific",
+      "phase_short": "spec.",
+      "easy": {
+        "km": [],
+        "text": "–"
+      },
+      "quality": {
+        "type": "S",
+        "km": 1,
+        "text": "S"
+      },
+      "long": {
+        "km": 3,
+        "mp_km": 0,
+        "text": "3 km"
+      },
+      "planned_km": 4,
+      "note": "4"
+    },
+    {
+      "number": 7,
+      "days": [
+        {
+          "date": "2027-01-18",
+          "text": "18",
+          "race": false
+        },
+        {
+          "date": "2027-01-19",
+          "text": "19",
+          "race": false
+        },
+        {
+          "date": "2027-01-20",
+          "text": "20",
+          "race": false
+        },
+        {
+          "date": "2027-01-21",
+          "text": "21",
+          "race": false
+        },
+        {
+          "date": "2027-01-22",
+          "text": "22",
+          "race": false
+        },
+        {
+          "date": "2027-01-23",
+          "text": "23",
+          "race": false
+        },
+        {
+          "date": "2027-01-24",
+          "text": "24",
+          "race": false
+        }
+      ],
+      "month": "jan",
+      "kind": "specific",
+      "phase": 2,
+      "phase_label": "specific",
+      "phase_short": "spec.",
+      "easy": {
+        "km": [],
+        "text": "–"
+      },
+      "quality": {
+        "type": "S",
+        "km": 1,
+        "text": "S"
+      },
+      "long": {
+        "km": 4,
+        "mp_km": 0,
+        "text": "4 km"
+      },
+      "planned_km": 5,
+      "note": "5"
+    },
+    {
+      "number": 8,
+      "days": [
+        {
+          "date": "2027-01-25",
+          "text": "25",
+          "race": false
+        },
+        {
+          "date": "2027-01-26",
+          "text": "26",
+          "race": false
+        },
+        {
+          "date": "2027-01-27",
+          "text": "27",
+          "race": false
+        },
+        {
+          "date": "2027-01-28",
+          "text": "28",
+          "race": false
+        },
+        {
+          "date": "2027-01-29",
+          "text": "29",
+          "race": false
+        },
+        {
+          "date": "2027-01-30",
+          "text": "30",
+          "race": false
+        },
+        {
+          "date": "2027-01-31",
+          "text": "31",
+          "race": false
+        }
+      ],
+      "month": "jan",
+      "kind": "deload",
+      "phase": 2,
+      "phase_label": "specific",
+      "phase_short": "spec.",
+      "easy": {
+        "km": [],
+        "text": "–"
+      },
+      "quality": {
+        "type": "S",
+        "km": 1,
+        "text": "S"
+      },
+      "long": {
+        "km": 3,
+        "mp_km": 0,
+        "text": "3 km"
+      },
+      "planned_km": 4,
+      "note": "4"
+    },
+    {
+      "number": 9,
+      "days": [
+        {
+          "date": "2027-02-01",
+          "text": "1",
+          "race": false
+        },
+        {
+          "date": "2027-02-02",
+          "text": "2",
+          "race": false
+        },
+        {
+          "date": "2027-02-03",
+          "text": "3",
+          "race": false
+        },
+        {
+          "date": "2027-02-04",
+          "text": "4",
+          "race": false
+        },
+        {
+          "date": "2027-02-05",
+          "text": "5",
+          "race": false
+        },
+        {
+          "date": "2027-02-06",
+          "text": "6",
+          "race": false
+        },
+        {
+          "date": "2027-02-07",
+          "text": "7",
+          "race": true
+        }
+      ],
+      "month": "feb",
+      "kind": "race",
+      "phase": 3,
+      "phase_label": "taper",
+      "phase_short": "tap.",
+      "easy": {
+        "km": [
+          1
+        ],
+        "text": "1"
+      },
+      "quality": {
+        "type": "none",
+        "km": 0,
+        "text": "–"
+      },
+      "long": {
+        "km": 0,
+        "mp_km": 0,
+        "text": "GOAL 5 km"
+      },
+      "planned_km": 1,
+      "note": "race"
+    }
+  ],
+  "footer": {
+    "races": [
+      {
+        "dates": "7 feb",
+        "name": "5 km",
+        "details": "goal"
+      }
+    ],
+    "rules": [
+      "Can't run the whole way yet? Run and walk, and cover the distance: walk breaks are part of the plan.",
+      "F and H go inside a run. Start them once you can run it without walking; until then, your walk breaks are the intervals.",
+      "Easy means you can talk in full sentences. Slower is always fine.",
+      "Short on time: skip an easy run and keep the long run. Tired or sore: rest, it is part of training."
+    ],
+    "success": "A week counts as fully done at 80 % of its planned km."
+  },
+  "warnings": []
+}

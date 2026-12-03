@@ -206,11 +206,11 @@ def test_a_deload_hardly_changes_the_smallest_distances():
 
 
 def test_the_half_block_reaches_its_long_run_cap_in_2_km_steps():
-    """From 10 km the race-specific block steps 2 km, so a half reaches 16 km (coach S12)."""
+    """From 10 km the race-specific block steps 2 km, so a half reaches 16 km (coach S12), then 18 km (D-063)."""
     plan = beginner_plan(HALF, easy_run_km=3, long_run_km=7)
     specific = [week.long_run_km for week in plan.weeks if week.kind is WeekKind.SPECIFIC]
-    assert specific == [14, 16, 16]
-    assert max(loading_long_runs(plan)) == beginner.HALF_CAP_KM
+    assert specific == [14, 16, 18]
+    assert max(loading_long_runs(plan)) == beginner.HALF_MARATHON_PEAK_KM
 
 
 def test_a_2_km_step_stops_at_the_cap():
@@ -233,7 +233,8 @@ def test_fartlek_and_hills_only_in_a_run_of_2_km_or_more():
 
 def test_two_runs_a_week_are_the_quality_run_and_the_long_run():
     plan = beginner_plan(runs_per_week=2)
-    assert {len(week.easy) for week in plan.weeks[2:-1]} == {0}
+    # Besides the long run there is one run: either the quality run or an easy run (D-064).
+    assert all(len(week.easy) == (week.quality.type is SessionType.NONE) for week in plan.weeks[:-1])
     assert all(isinstance(week.long_run, LongRun) for week in plan.weeks[:-1])
     assert len(plan.weeks[-1].easy) == 1  # the race week keeps one short run
     assert export(plan)["weeks"][4]["easy"]["text"] == "–"
@@ -325,8 +326,9 @@ def test_without_a_race_result_the_easy_pace_is_conversational():
 
 
 def test_with_a_race_result_the_easy_pace_is_printed():
-    result = Paces(RaceResult(5.0, timedelta(minutes=35)))
-    assert legend(beginner_plan(paces=result))["ER"][0] == "8:38"
+    result = Paces(RaceResult(5.0, timedelta(minutes=25)))
+    plan = beginner_plan(paces=result)
+    assert legend(plan)["ER"][0] == plan.paces.easy.format()
 
 
 def test_an_override_puts_its_session_in_the_legend():

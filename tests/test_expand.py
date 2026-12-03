@@ -254,10 +254,10 @@ def test_long_run_reaches_the_full_cap_only_in_the_specific_block():
     assert long_run_kms(specific) == [26, 28, 30, 23, 32]
 
 
-def test_every_other_marathon_specific_long_run_ends_with_mp_km():
+def test_every_marathon_specific_long_run_except_deloads_ends_with_mp_km():
     weeks = [w for w in plan_of(MARATHON).weeks if w.number >= FIRST_SPECIFIC and w.kind in (SPECIFIC, DELOAD)]
-    # Weeks 17–21: MP, plain, MP, deload (no MP, not counted in the alternation), plain.
-    assert [w.long_run.mp_km for w in weeks] == [6, 0, 8, 0, 0]
+    # Weeks 17–21: each distance twice; the deload has none and does not count.
+    assert [w.long_run.mp_km for w in weeks] == [6, 6, 8, 0, 8]
 
 
 def test_no_mp_km_in_the_long_run_of_a_tune_up_race_week():
@@ -265,7 +265,7 @@ def test_no_mp_km_in_the_long_run_of_a_tune_up_race_week():
     weeks = plan_of(tune_up, MARATHON).weeks
     assert weeks[16].quality == tune_up
     assert weeks[16].long_run.mp_km == 0
-    assert weeks[17].long_run.mp_km == 6  # the alternation goes on: the next one has MP
+    assert weeks[17].long_run.mp_km == 6  # the next one starts the MP km
     assert all(w.long_run.mp_km == 0 for w in plan_of(MARATHON).weeks if w.kind is BUILD)
 
 

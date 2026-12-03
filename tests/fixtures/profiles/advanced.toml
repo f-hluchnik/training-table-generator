@@ -1,0 +1,22 @@
+[[race]]
+name = "Autumn marathon"
+date = 2027-10-17
+distance_km = 42
+priority = "A"
+
+[[race]]
+name = "Sprint trail"
+date = 2027-04-17
+distance_km = 18
+priority = "B"
+hilly = true
+
+[paces]
+race_result = { distance_km = 10, time = "45:00" }
+easy = "5:30"
+mp = "4:50"
+
+[load]
+easy_run_km = 10
+long_run_km = 18
+runs_per_week = 4

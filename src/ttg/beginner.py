@@ -16,7 +16,7 @@ from enum import Enum, auto
 from types import MappingProxyType
 
 from ttg.calendar import ONE_WEEK, monday_of, monday_on_or_after
-from ttg.model import Race, RaceType, Season, Session, SessionType, WeekKind
+from ttg.model import Load, Race, RaceType, Season, Session, SessionType, WeekKind
 from ttg.paces import Pace
 from ttg.sessions import round_km
 
@@ -72,6 +72,13 @@ REDUCED_KINDS = (WeekKind.DELOAD, WeekKind.TAPER, WeekKind.RACE, WeekKind.RECOVE
 SHORT_RACE_CAP_SHARE = 0.9
 # Higdon's novice half peaks at 10 mi [source 36].
 HALF_CAP_KM = 16
+# [owner, S13] For the half marathon itself, the race-specific block may go on to 18 km, when there are
+# at least 2 runs besides the long run and the longest has reached 8 km; those of 8 km then grow to
+# 9 km. The build weeks still stop at 75 % of 16 km (D-063).
+HALF_MARATHON_PEAK_KM = 18
+PEAK_NEEDS_SHORTER_RUNS = 2
+PEAK_NEEDS_EASY_KM = 8
+PEAK_EASY_KM = 9
 # A marathon or longer: 20 mi in Higdon's novice plan [source 37], and at most 3 h at easy pace
 # [default], looser than Daniels' 150 min for trained runners [source 25], since a beginner runs slower.
 LONG_RACE_CAP_KM = 32
@@ -87,6 +94,15 @@ LONG_RACE_CAP_MINUTES = 180
 # hills in turn in the loading weeks (fartlek first), strides in deload, taper and bridge weeks.
 STRIDES_FROM_WEEK = 3
 EFFORTS_FROM_WEEK = 5
+# [default, coach S13] A total beginner (an easy run of 1 km, a long run of at most 2 km) first has 4
+# weeks of easy run/walk: strides from week 5, 4 of them, and fartlek and hills from week 7 (D-065).
+TOTAL_BEGINNER_EASY_KM = 1
+TOTAL_BEGINNER_LONG_KM = 2
+TOTAL_BEGINNER_STRIDES_FROM_WEEK = 5
+TOTAL_BEGINNER_EFFORTS_FROM_WEEK = 7
+TOTAL_BEGINNER_STRIDES_COUNT = 4
+# [owner, S13] With 2 runs a week, at least half of the build weeks are all easy (D-064).
+ALTERNATING_RUNS_PER_WEEK = 2
 # [default, coach S11] Each type's steps as (reps, minutes each); the recovery lasts as long as the
 # effort (`sessions.EQUAL_RECOVERY_TYPES`). A type stays at its last step.
 EFFORT_STEPS: Mapping[SessionType, tuple[tuple[int, float], ...]] = MappingProxyType(
@@ -146,6 +162,27 @@ def long_run_cap(race: Race, easy: Pace) -> int:
     return min(LONG_RACE_CAP_KM, three_hours_km)
 
 
+def specific_long_run_cap(race: Race, easy: Pace, shorter_runs: tuple[int, ...]) -> int:
+    """The race-specific block's long-run cap; higher for a half marathon with enough other running."""
+    if (
+        race.type is RaceType.HALF
+        and race.is_its_types_distance
+        and len(shorter_runs) >= PEAK_NEEDS_SHORTER_RUNS
+        and max(shorter_runs) >= PEAK_NEEDS_EASY_KM
+    ):
+        return HALF_MARATHON_PEAK_KM
+    return long_run_cap(race, easy)
+
+
+def peak_easy_runs(easy_kms: tuple[int, ...]) -> tuple[int, ...]:
+    """The runs that have reached 8 km grow to 9 km, alongside a long run above 16 km."""
+    return tuple(max(km, PEAK_EASY_KM) if km >= PEAK_NEEDS_EASY_KM else km for km in easy_kms)
+
+
+def is_total_beginner(load: Load) -> bool:
+    return load.easy_run_km <= TOTAL_BEGINNER_EASY_KM and load.long_run_km <= TOTAL_BEGINNER_LONG_KM
+
+
 def long_run_step_km(long_run_km: int, specific: bool) -> int:
     """The long run's step: 2 km in the race-specific block from 10 km, else 1 km."""
     if specific and long_run_km >= SPECIFIC_LONG_STEP_FROM_KM:
@@ -189,11 +226,13 @@ class Quality(Enum):
     EFFORT = auto()  # fartlek or hills, in turn (`EFFORT_ROTATION`)
 
 
-def quality_of(kind: WeekKind, number: int, run_km: int) -> Quality:
+def quality_of(kind: WeekKind, number: int, run_km: int, total_beginner: bool) -> Quality:
     """The quality run of week `number`, done inside a run of `run_km`."""
-    if kind in (WeekKind.RACE, WeekKind.RECOVERY) or number < STRIDES_FROM_WEEK:
+    strides_from = TOTAL_BEGINNER_STRIDES_FROM_WEEK if total_beginner else STRIDES_FROM_WEEK
+    efforts_from = TOTAL_BEGINNER_EFFORTS_FROM_WEEK if total_beginner else EFFORTS_FROM_WEEK
+    if kind in (WeekKind.RACE, WeekKind.RECOVERY) or number < strides_from:
         return Quality.NONE
-    if kind.is_loading and number >= EFFORTS_FROM_WEEK and run_km >= MIN_EFFORT_RUN_KM:
+    if kind.is_loading and number >= efforts_from and run_km >= MIN_EFFORT_RUN_KM:
         return Quality.EFFORT
     return Quality.STRIDES
 

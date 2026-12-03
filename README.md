@@ -41,7 +41,7 @@ Session codes:
 | `I: 5×3′` | Intervals: 5 × 3 minutes at interval pace, 2′ jog between. |
 | `T: 3×8′`, `T: 6×1 km` | Threshold: repeats at threshold pace, 2′ jog between. |
 | `MP: 3×3 km` | Marathon-pace repeats, 2′ jog between. |
-| `S` | An easy run of half the easy-run length with 6 × 20″ fast, relaxed strides. |
+| `S` | An easy run of half the easy-run length with 6 × 20″ fast, relaxed strides (4 × 20″ for a total beginner). |
 | `RACE 21 km` | A race in place of the session. |
 | `–` | No session. |
 
@@ -145,7 +145,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race, 
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it. No race yet? Run 5 km as fast as you comfortably can and use that. |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
-| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), no warnings (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
+| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), no warnings. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; a total beginner starts strides in week 5 (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
 | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |
 | `[load] runs_per_week` | 3–6; a beginner 2–4 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
@@ -170,9 +170,9 @@ A quality session is `{ type, reps, minutes }` or `{ type, reps, km }` with `typ
 
 The rules follow established coaching guidance (Daniels, Pfitzinger, McMillan, Koop and others); each number in the code cites its source or says it is our own default. Details and sources: [`docs/TRAINING_MODEL.md`](docs/TRAINING_MODEL.md).
 
-**Paces.** Derived from your race result with Jack Daniels' VDOT formula: threshold at 88 % of VDOT, interval at 97.5 %, easy at 70 %, marathon pace at the race-equivalent marathon time. Hills go by effort. For example, a 3:30:02 marathon gives easy 5:37, MP 4:59, threshold 4:40 and interval 4:18 per km.
+**Paces.** Derived from your race result with Jack Daniels' VDOT formula: threshold at 88 % of VDOT, interval at 97.5 %, easy at 70 %, marathon pace at the race-equivalent marathon time. Hills go by effort. An easy pace slower than 7:00/km is not printed: the sheet says *conversational*. For example, a 3:30:02 marathon gives easy 5:37, MP 4:59, threshold 4:40 and interval 4:18 per km.
 
-**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km` and never grow. In lighter weeks (deload, taper, race and recovery) the last one is halved. The sheet prints them equal, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you. What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
+**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km`. They grow only towards an A race of 42 km or more with 4 or more runs a week: two of them by 2 km, one after each deload, up to 12 km. In lighter weeks (deload, taper, race and recovery) the last one is halved. The sheet prints them equal, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you. What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
 
 **Phases** are laid out backward from each A and B race: *build* (general preparation), then a *race-specific* block, then a *taper* ending with the race week, then *recovery*. The default lengths in weeks:
 
@@ -201,12 +201,12 @@ The long run grows by 2 km per loading week up to 75 % of the race's cap.
 |---|---|---|
 | up to 10 km | intervals and threshold alternating | H → I → H → T |
 | half marathon | threshold | H → T |
-| marathon | MP repeats, 3×3 km, one rep more each week; every other long run ends with MP km (6, 8, 10 …); at most 90′ at MP per session | H → T, no MP km in the long runs |
+| marathon | MP repeats, 3×3 km, one rep more each week up to 4×3 km; every long run but a deload's ends with MP km (6, 6, 8, 8 …) | H → T, no MP km in the long runs |
 | ultra | the build rotation, H → I → T | H → I → H → T |
 
-A hilly race keeps its type, phase lengths and caps, and the footer marks it `(A, hilly)`. Its block has hill repeats every other week, and a hilly course has no steady pace to rehearse, so threshold takes the place of marathon pace. Without hills nearby, an incline treadmill or any short rise works for the climbs. The descents are what flat training can't give: a few days in hilly terrain 4–6 weeks before the race helps most.
+A hilly race keeps its type, phase lengths and caps, and the footer marks it `(A, hilly)` and, with the default rules, adds a cue to keep the hill runs and take long runs over rolling terrain. Its block has hill repeats every other week, and a hilly course has no steady pace to rehearse, so threshold takes the place of marathon pace. Without hills nearby, an incline treadmill or any short rise works for the climbs. The descents are what flat training can't give: a few days in hilly terrain 4–6 weeks before the race helps most.
 
-**Taper.** In the weeks before the race week: threshold 6 × 1 km and a long run of 75 % of the peak since the last race, 60 % in the week just before the race week. **Race week:** strides; the race takes the long run's place and its km aren't counted. **Recovery:** easy runs only in the first week, then a long run of one easy-run length. **Bridge week:** the first week after the recovery, whatever its phase, eases back into training: full easy runs, the quality run the plan has for that week at half its reps (`T: 5×8′` becomes `T: 2×8′`), and the long run restarting at 75 % of the previous peak, without MP km. Then the 3:1 cycle starts afresh. Without a recovery block (`recovery_weeks = 0`) there is no bridge week. A shortened long run is never shorter than an easy run.
+**Taper.** In the weeks before the race week: threshold 6 × 1 km (4 × 1 km before a race shorter than 42 km) and a long run of 75 % of the peak since the last race, 60 % in the week just before the race week. **Race week:** strides; the race takes the long run's place and its km aren't counted. **Recovery:** easy runs only in the first week, then a long run of one easy-run length. **Bridge week:** the first week after the recovery, whatever its phase, eases back into training: full easy runs, the quality run the plan has for that week at half its reps (`T: 5×8′` becomes `T: 2×8′`), and the long run restarting at 75 % of the previous peak, without MP km. Then the 3:1 cycle starts afresh. Without a recovery block (`recovery_weeks = 0`) there is no bridge week. A shortened long run is never shorter than an easy run.
 
 **Paces over the season.** The paces come from one race result, so they don't follow your fitness by themselves. Re-check them after each A race and every 2–3 months: let the easy pace drift faster at the same heart rate, but change threshold and marathon pace only after a race or a test effort. Then update `race_result` (or `mp`) and rebuild: only the pace legend changes.
 
