@@ -12,7 +12,7 @@ from datetime import date
 from types import MappingProxyType
 
 from ttg import beginner, long_run
-from ttg.checks import check, check_beginner
+from ttg.checks import check, check_beginner, long_run_dominates
 from ttg.layout import Layout, lay_out
 from ttg.model import (
     EasyRuns,
@@ -40,6 +40,8 @@ from ttg.sessions import (
     EASY_RUNS_THAT_GROW,
     bridge_session,
     grown_easy_run_kms,
+    half_easy_run_km,
+    halfway_km,
     marathon_long_run_mp_km,
     no_session,
     progression_session,
@@ -47,6 +49,7 @@ from ttg.sessions import (
     session_km,
     strides_session,
     taper_session,
+    with_added_km,
 )
 
 # The 3:1 cycle: three loading weeks, then a deload [2026, source 6]. The count
@@ -117,6 +120,7 @@ class _Progress:
     previous_peak_km: int | None = None  # the peak before the last race
     mp_long_runs: int = 0  # marathon-specific long runs with MP km so far
     easy_growth_steps: int = 0  # easy runs grown towards the next marathon (D-059)
+    balance_km: int = 0  # km added to the easy runs to keep the long run within half the week (D-068)
     previous_kind: WeekKind | None = None  # a bridge week follows a recovery block (D-050)
 
 
@@ -128,7 +132,9 @@ class _Expander:
         self._progress = _Progress()
         self._race_weeks = _race_weeks(layout.phases)
         self._c_races = _c_races_by_week(season, layout)
-        self._grown_weeks: dict[int, int] = {}  # each week's easy-growth steps, for overrides
+        # Each week's easy-growth steps and added km, for overrides.
+        self._grown_weeks: dict[int, int] = {}
+        self._balanced_weeks: dict[int, int] = {}
 
     # --- weeks from the phase rules -------------------------------------------
 
@@ -165,12 +171,53 @@ class _Expander:
     def _easy_and_quality(
         self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, long_km: int
     ) -> tuple[tuple[int, ...], Session | Race]:
-        """The week's easy runs and quality run; advances the rotation."""
-        # Easy runs are reduced in every week that is not a loading or bridge week (D-022, D-050).
-        pattern = EasyRuns.REGULAR if kind.has_regular_easy_runs else EasyRuns.REDUCED
+        """The week's easy runs and quality run; advances the rotation and the easy runs' growth."""
         self._grown_weeks[number] = self._easy_growth_steps(kind, target)
-        easy = self._easy_runs(pattern, self._grown_weeks[number])
-        return easy, self._quality(kind, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        # The bridge's runs and the deload's follow from the added km; other lighter weeks have none.
+        keeps_added_km = kind.is_loading or kind in (WeekKind.BRIDGE, WeekKind.DELOAD)
+        self._balanced_weeks[number] = self._progress.balance_km if keeps_added_km else 0
+        easy = self._planned_easy_runs(kind, number)
+        quality = self._quality(kind, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        if c_race is not None and _replaces_long_run(c_race):
+            return easy, quality  # a race, not a long run: nothing to balance (D-039)
+        other_km = self._quality_km(quality, number)
+        if kind.is_loading and number > 1:  # week 1 is the runner's starting load
+            easy = self._with_next_km(number, easy, long_km, other_km)
+        elif kind is WeekKind.DELOAD:
+            easy = self._deload_within_share(number, easy, long_km, other_km)
+        return easy, quality
+
+    def _planned_easy_runs(self, kind: WeekKind, number: int) -> tuple[int, ...]:
+        """The week's easy runs before any growth of this week."""
+        if kind is WeekKind.BRIDGE:  # halfway from the recovery's runs back to the full ones (D-070)
+            full = self._easy_runs_of(number, EasyRuns.REGULAR)
+            reduced = self._easy_runs(EasyRuns.REDUCED, growth_steps=0)
+            return tuple(map(halfway_km, reduced, full))
+        # Easy runs are reduced in every week that is not a loading week (D-022).
+        return self._easy_runs_of(number, EasyRuns.REGULAR if kind.is_loading else EasyRuns.REDUCED)
+
+    def _with_next_km(self, number: int, easy: tuple[int, ...], long_km: int, quality_km: int) -> tuple[int, ...]:
+        """One more easy km if the long run is more than half the week; kept from then on (D-068)."""
+        if not long_run_dominates(long_km, sum(easy) + quality_km + long_km):
+            return easy
+        longer = with_added_km(easy, 1)
+        if longer != easy:
+            self._progress.balance_km += 1
+            self._balanced_weeks[number] = self._progress.balance_km
+        return longer
+
+    def _deload_within_share(
+        self, number: int, easy: tuple[int, ...], long_km: int, quality_km: int
+    ) -> tuple[int, ...]:
+        """A deload cuts its easy runs only as far as the long run's share allows (D-068)."""
+        full = self._easy_runs_of(number, EasyRuns.REGULAR)
+        runs = list(easy)
+        while long_run_dominates(long_km, sum(runs) + quality_km + long_km):
+            shorter = [index for index, km in enumerate(runs) if km < full[index]]
+            if not shorter:
+                break
+            runs[shorter[-1]] += 1
+        return tuple(runs)
 
     def _easy_growth_steps(self, kind: WeekKind, target: Race) -> int:
         """How many easy runs are grown this week; a deload earns the next step (D-059).
@@ -217,9 +264,10 @@ class _Expander:
             return c_race
         easy_run_km = self._easy_run_km()
         match kind:
-            case WeekKind.BUILD | WeekKind.SPECIFIC | WeekKind.BRIDGE:
-                # The bridge's long run is the restart after the race, without MP km (D-050).
+            case WeekKind.BUILD | WeekKind.SPECIFIC:
                 return self._loading_long_run(kind, target, tune_up_week=c_race is not None)
+            case WeekKind.BRIDGE:
+                return self._bridge_long_run(kind, target)
             case WeekKind.DELOAD:
                 # Long C races can have taken the place of every loading long run since the last race.
                 last_km = self._progress.long_run_km or self._first_long_run_km(target)
@@ -276,6 +324,10 @@ class _Expander:
         progress.peak_km = max(km, progress.peak_km or 0)
         return LongRun(km, self._long_run_mp_km(kind, target, km, tune_up_week))
 
+    def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:
+        """Halfway from the recovery's long run to the restart, which the next loading week runs (D-070)."""
+        return LongRun(halfway_km(self._easy_run_km(), self._first_long_run_km(target)))
+
     def _first_long_run_km(self, target: Race) -> int:
         """The first loading long run of the plan (the starting load) or after a race (a restart)."""
         previous_peak_km = self._progress.previous_peak_km
@@ -322,8 +374,17 @@ class _Expander:
         load = self.season.load
         return grown_easy_run_kms(load.easy_run_km, load.runs_per_week, growth_steps, pattern)
 
+    def _easy_runs_of(self, number: int, pattern: EasyRuns) -> tuple[int, ...]:
+        """Week `number`'s easy runs with its growth; a reduced week halves the last one after it."""
+        regular = with_added_km(
+            self._easy_runs(EasyRuns.REGULAR, self._grown_weeks[number]), self._balanced_weeks[number]
+        )
+        if pattern is EasyRuns.REGULAR:
+            return regular
+        return (*regular[:-1], half_easy_run_km(regular[-1]))
+
     def _overridden_easy_runs(self, week: Week, pattern: EasyRuns) -> tuple[int, ...]:
-        return self._easy_runs(pattern, self._grown_weeks[week.number])
+        return self._easy_runs_of(week.number, pattern)
 
     def _easy_run_km(self) -> int:
         """An easy run's length now: the floor of a reduced long run, and the recovery's long run."""
@@ -406,6 +467,7 @@ class _BeginnerExpander(_Expander):
         load = season.load
         self._slots = (load.easy_run_km,) * (load.runs_per_week - 1)
         self._long_run_weeks_held = 0  # loading weeks at the current long run's distance
+        self._total_beginner_steps = 0
         self._efforts = 0  # fartlek and hill sessions so far, for their rotation
         self._effort_steps: dict[SessionType, int] = {}  # each type's last step given
         self._alternating_weeks = 0  # 2 runs a week: build weeks so far that could have had efforts
@@ -422,8 +484,29 @@ class _BeginnerExpander(_Expander):
         progress.peak_km = max(km, progress.peak_km or 0)
         return LongRun(km)  # no marathon-pace km: a beginner has no MP work
 
+    def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:
+        return self._loading_long_run(kind, target, tune_up_week=False)  # a beginner's bridge steps (§11)
+
+    def _total_beginner_step(self, kind: WeekKind, target: Race, last_km: int) -> int:
+        """A step every loading week, to the long run and an easy run in turn (D-069)."""
+        cap = beginner.long_run_cap(target, self.paces.easy)
+        if kind is not WeekKind.SPECIFIC:
+            cap = round_km(long_run.BUILD_CAP_SHARE * cap)
+        longer_slots = beginner.grown(self._slots, min(beginner.TOTAL_BEGINNER_EASY_CAP_KM, last_km))
+        easy_turn = self._total_beginner_steps % 2 == 1
+        if longer_slots is not None and (easy_turn or last_km >= cap):
+            self._slots = longer_slots
+        elif last_km < cap:
+            last_km += beginner.STEP_KM
+        else:
+            return last_km
+        self._total_beginner_steps += 1
+        return last_km
+
     def _step(self, kind: WeekKind, target: Race, last_km: int) -> int:
         """One step of growth; returns the long run, which may stay as it was."""
+        if beginner.is_total_beginner(self.season.load) and target.distance_km <= beginner.TOTAL_BEGINNER_MAX_GOAL_KM:
+            return self._total_beginner_step(kind, target, last_km)
         standard_cap = beginner.long_run_cap(target, self.paces.easy)
         specific = kind is WeekKind.SPECIFIC
         if specific:
@@ -436,7 +519,9 @@ class _BeginnerExpander(_Expander):
         long_run_may_grow = specific or beginner.long_run_may_grow(last_km, self._long_run_weeks_held)
         # Only one easy run has to catch up, so with more runs the long run is not held back (T-29).
         easy_runs_first = not specific and beginner.easy_runs_catch_up(last_km, max(self._slots))
-        if longer_slots is not None and (easy_runs_first or not long_run_may_grow or longer_km is None):
+        # With 3 or more runs, an easy run takes a build step while the long run is more than half the week (D-068).
+        too_long = not specific and len(self._slots) > 1 and long_run_dominates(last_km, sum(self._slots) + last_km)
+        if longer_slots is not None and (too_long or easy_runs_first or not long_run_may_grow or longer_km is None):
             self._slots = longer_slots
             return last_km
         if longer_km is None or not long_run_may_grow:

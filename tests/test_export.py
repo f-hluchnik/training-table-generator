@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from ttg.expand import expand
-from ttg.export import PHASE_SHORT_LABELS, export, long_run_text, phase_label, quality_text, race_entry
+from ttg.export import BASE_LABEL, PHASE_SHORT_LABELS, export, long_run_text, phase_label, quality_text, race_entry
 from ttg.model import (
     LongRun,
     Phase,
@@ -77,12 +77,19 @@ def test_long_run_text(long_run, text):
     ],
 )
 def test_phase_labels_are_derived(phase, label):
-    assert phase_label(phase) == label
+    assert phase_label(phase, phase.first_week) == label
+
+
+@pytest.mark.parametrize(("weeks", "base_weeks"), [(8, 0), (9, 1), (24, 16)])
+def test_a_long_build_block_is_base_until_its_last_8_weeks(weeks, base_weeks):
+    phase = Phase(PhaseKind.BUILD, 1, weeks)
+    labels = [phase_label(phase, number) for number in range(1, weeks + 1)]
+    assert labels == ["base"] * base_weeks + ["build"] * (weeks - base_weeks)
 
 
 def test_every_phase_label_has_a_short_form():
     """D-044: a band too short for its word shows the short form, so every label needs one."""
-    labels = {str(kind) for kind in PhaseKind} | {str(race_type) for race_type in RaceType}
+    labels = {BASE_LABEL} | {str(kind) for kind in PhaseKind} | {str(race_type) for race_type in RaceType}
     assert set(PHASE_SHORT_LABELS) == labels
 
 
@@ -102,18 +109,18 @@ def test_weeks_carry_the_short_form_of_their_phase_label(document_2026):
 def test_a_specific_block_names_its_race_type_only_for_that_distance(distance_km, label):
     """D-042: a 30 km race trains as a marathon but is not labelled one."""
     race = replace(MARATHON, distance_km=distance_km)
-    assert phase_label(Phase(PhaseKind.SPECIFIC, 9, 6, race)) == label
+    assert phase_label(Phase(PhaseKind.SPECIFIC, 9, 6, race), 9) == label
 
 
 def test_a_deload_in_a_specific_block_keeps_the_blocks_label(document_2026):
     assert (week(document_2026, 12)["kind"], week(document_2026, 12)["phase_label"]) == ("deload", "ultra")
 
 
-def test_race_days_are_marked_and_days_after_the_last_race_are_null(document_2026):
+def test_race_days_are_marked_and_the_last_week_keeps_all_its_days(document_2026):
     ultra_week = [day["race"] for day in week(document_2026, 17)["days"]]
     assert ultra_week == [False, False, False, False, True, True, False]  # 28–29 Aug
     last = week(document_2026, 23)["days"]
-    assert [day and day["text"] for day in last] == ["5", "6", "7", "8", "9", "10", None]
+    assert [day["text"] for day in last] == ["5", "6", "7", "8", "9", "10", "11"]
     assert last[5]["race"]
 
 

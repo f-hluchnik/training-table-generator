@@ -129,11 +129,16 @@ DIFFERENCES = (
         "Notation: a colon after the type, as for every other session (D-018).",
     ),
     Difference(
+        "easy",
+        {20: "12+9"},
+        "The bridge's easy runs are halfway back from the recovery's (D-070).",
+    ),
+    Difference(
         "long",
-        {20: "24 km", 21: "26 km (6 MP)"},
+        {20: "18 km", 21: "24 km (6 MP)"},
         "After a race the long run restarts at 75 % of the previous peak, at most the next race's "
-        "build cap (24 km for a marathon), then +2 km (D-030). The bridge's long run has no MP km "
-        "(D-050); they come in every other marathon long run after it (D-033), printed per D-018.",
+        "build cap (24 km for a marathon), in the week after the bridge; the bridge runs halfway to it "
+        "from the recovery's long run, without MP km (D-030, D-070). MP km are printed per D-018.",
     ),
     Difference(
         "long",
@@ -142,8 +147,8 @@ DIFFERENCES = (
     ),
     Difference(
         "long",
-        {22: "16 km"},
-        "The last taper long run is 60 % of the peak (26 km) and has no MP km (D-030).",
+        {22: "14 km"},
+        "The last taper long run is 60 % of the peak (24 km) and has no MP km (D-030).",
     ),
 )
 # fmt: on

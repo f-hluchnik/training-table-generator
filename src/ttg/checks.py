@@ -6,13 +6,25 @@ Warnings never stop the build (D-001) and are not printed on the sheet (D-027).
 Pure (D-013).
 """
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import replace
+from fractions import Fraction
 from itertools import pairwise
 from types import MappingProxyType
 
 from ttg import long_run
-from ttg.model import LongRun, Plan, PlanWarning, RaceType, Session, SessionType, WarningCode, Week, WeekKind
+from ttg.model import (
+    MAX_RUNS_PER_WEEK,
+    LongRun,
+    Plan,
+    PlanWarning,
+    RaceType,
+    Session,
+    SessionType,
+    WarningCode,
+    Week,
+    WeekKind,
+)
 from ttg.paces import derive_paces
 from ttg.sessions import (
     MAX_HILL_MINUTES,
@@ -35,6 +47,9 @@ MAX_LONG_RUN_SHARE = 0.50
 # [owner, S13] What C4 suggests; not where the easy runs are meant to be short (D-067).
 LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
 NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
+# [owner, S14] A warning on a third or more of the plan's weeks points at the inputs: the plan then
+# also suggests, once, what to change in them (D-072).
+PLAN_ADVICE_SHARE = Fraction(1, 3)
 # C6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
 MAX_THRESHOLD_SESSION_MINUTES = MAX_THRESHOLD_MINUTES
 # C7: Daniels' limit for I pace in one session, the one the I progression holds within
@@ -65,7 +80,36 @@ def check(plan: Plan) -> tuple[PlanWarning, ...]:
         warnings += weekly_check(plan)
     warnings += pace_consistency(plan)
     warnings += below_starting_level(plan)
+    warnings += plan_advice(plan, warnings)
     return tuple(warnings)
+
+
+def long_run_dominates(long_run_km: int, week_km: int) -> bool:
+    """The long run is more than half the week's km: what C4 warns about and the easy runs avoid."""
+    return long_run_km > MAX_LONG_RUN_SHARE * week_km
+
+
+def plan_advice(plan: Plan, warnings: Sequence[PlanWarning]) -> Iterator[PlanWarning]:
+    """One warning about the whole plan for each frequent C4 or C10, saying what to change (D-072)."""
+    remedies = (
+        (WarningCode.LONG_RUN_SHARE, "a long run over half the week", _more_running(plan)),
+        (
+            WarningCode.QUALITY_LONGER_THAN_LONG_RUN,
+            "a quality run longer than the long run",
+            "consider a higher starting easy_run_km or long_run_km",
+        ),
+    )
+    for code, problem, remedy in remedies:
+        count = len({warning.week for warning in warnings if warning.code is code})
+        if count >= PLAN_ADVICE_SHARE * len(plan.weeks):
+            yield PlanWarning(code, None, f"{count} of {len(plan.weeks)} weeks have {problem}: {remedy}")
+
+
+def _more_running(plan: Plan) -> str:
+    runs = plan.season.load.runs_per_week
+    if runs < MAX_RUNS_PER_WEEK:
+        return f"consider {runs + 1} runs a week instead of {runs} (runs_per_week = {runs + 1})"
+    return "consider longer easy runs (easy_run_km)"
 
 
 def check_beginner(plan: Plan) -> tuple[PlanWarning, ...]:
@@ -91,7 +135,7 @@ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
 def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
     """C4: not for a race in the long run's place, which is not a long run (D-039)."""
     for week in _weeks_with_a_long_run(plan):
-        if week.long_run_km > MAX_LONG_RUN_SHARE * week.planned_km:
+        if long_run_dominates(week.long_run_km, week.planned_km):
             advice = "" if week.kind in NO_ADVICE_WEEKS else LONG_RUN_SHARE_ADVICE
             yield PlanWarning(
                 WarningCode.LONG_RUN_SHARE,

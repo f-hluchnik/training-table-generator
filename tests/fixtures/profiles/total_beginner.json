@@ -152,12 +152,12 @@
         "text": "–"
       },
       "long": {
-        "km": 1,
+        "km": 2,
         "mp_km": 0,
-        "text": "1 km"
+        "text": "2 km"
       },
-      "planned_km": 2,
-      "note": "2"
+      "planned_km": 3,
+      "note": "3"
     },
     {
       "number": 3,
@@ -205,9 +205,9 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          1
+          2
         ],
-        "text": "1"
+        "text": "2"
       },
       "quality": {
         "type": "none",
@@ -219,8 +219,8 @@
         "mp_km": 0,
         "text": "2 km"
       },
-      "planned_km": 3,
-      "note": "3"
+      "planned_km": 4,
+      "note": "4"
     },
     {
       "number": 4,
@@ -268,9 +268,9 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          1
+          2
         ],
-        "text": "1"
+        "text": "2"
       },
       "quality": {
         "type": "none",
@@ -282,8 +282,8 @@
         "mp_km": 0,
         "text": "2 km"
       },
-      "planned_km": 3,
-      "note": "3"
+      "planned_km": 4,
+      "note": "4"
     },
     {
       "number": 5,
@@ -335,16 +335,16 @@
       },
       "quality": {
         "type": "S",
-        "km": 1,
+        "km": 2,
         "text": "S"
       },
       "long": {
-        "km": 2,
+        "km": 3,
         "mp_km": 0,
-        "text": "2 km"
+        "text": "3 km"
       },
-      "planned_km": 3,
-      "note": "3"
+      "planned_km": 5,
+      "note": "5"
     },
     {
       "number": 6,
@@ -396,7 +396,7 @@
       },
       "quality": {
         "type": "S",
-        "km": 1,
+        "km": 3,
         "text": "S"
       },
       "long": {
@@ -404,8 +404,8 @@
         "mp_km": 0,
         "text": "3 km"
       },
-      "planned_km": 4,
-      "note": "4"
+      "planned_km": 6,
+      "note": "6"
     },
     {
       "number": 7,
@@ -457,7 +457,7 @@
       },
       "quality": {
         "type": "S",
-        "km": 1,
+        "km": 3,
         "text": "S"
       },
       "long": {
@@ -465,8 +465,8 @@
         "mp_km": 0,
         "text": "4 km"
       },
-      "planned_km": 5,
-      "note": "5"
+      "planned_km": 7,
+      "note": "7"
     },
     {
       "number": 8,
@@ -518,7 +518,7 @@
       },
       "quality": {
         "type": "S",
-        "km": 1,
+        "km": 2,
         "text": "S"
       },
       "long": {
@@ -526,8 +526,8 @@
         "mp_km": 0,
         "text": "3 km"
       },
-      "planned_km": 4,
-      "note": "4"
+      "planned_km": 5,
+      "note": "5"
     },
     {
       "number": 9,
@@ -575,9 +575,9 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          1
+          2
         ],
-        "text": "1"
+        "text": "2"
       },
       "quality": {
         "type": "none",
@@ -589,7 +589,7 @@
         "mp_km": 0,
         "text": "GOAL 5 km"
       },
-      "planned_km": 1,
+      "planned_km": 2,
       "note": "race"
     }
   ],

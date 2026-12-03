@@ -44,20 +44,12 @@ def test_days_are_a_monday_based_week(plan):
     for week in plan["weeks"]:
         days = week["days"]
         assert len(days) == DAYS_PER_WEEK
-        first_index, first = next((i, day) for i, day in enumerate(days) if day)
-        monday = date.fromisoformat(first["date"]) - timedelta(days=first_index)
+        monday = date.fromisoformat(days[0]["date"])
         assert monday.weekday() == 0
         for offset, day in enumerate(days):
-            if day is not None:
-                expected = monday + timedelta(days=offset)
-                assert day["date"] == expected.isoformat()
-                assert day["text"] == str(expected.day)
-
-
-def test_days_after_the_last_race_are_null(plan):
-    days = [day for week in plan["weeks"] for day in week["days"]]
-    first_null = days.index(None) if None in days else len(days)
-    assert all(day is None for day in days[first_null:])
+            expected = monday + timedelta(days=offset)
+            assert day["date"] == expected.isoformat()
+            assert day["text"] == str(expected.day)
 
 
 def test_planned_km_is_the_sum_of_the_sessions(plan):

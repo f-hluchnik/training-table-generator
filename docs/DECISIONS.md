@@ -253,6 +253,30 @@ ER and LR print *conversational*, an overridden pace too. 7:00 itself is printed
 ### D-067 C4 suggests longer easy runs — Agreed (owner, S13)
 Not in taper or recovery weeks (*assumed*): their easy runs are short on purpose.
 
+## Session S14 (3 Dec 2026): load distribution (T-37)
+
+The owner's second review of the five profiles. The owner approved the proposal and added: the season file's settings are always respected; where they cause frequent warnings, the plan says what the runner could change.
+
+### D-068 Easy runs grow while the long run is more than half the week — Agreed (owner, S14)
+Trained runners: one km a loading week from week 2, to the shortest easy run, up to 10 km, kept from then on; deloads cut less. Beginners with 3 or more runs: an easy run takes a build step instead of the long run (not in the specific block, so the long run still reaches its cap). The number of runs never changes. *Amends* D-022, D-054 (T-29: 3 and 4 runs can hold the long run a week longer than 2). *Not taken:* a 45 % target (several km more every week for a ratio); adding a run (overrides the input, D-001).
+
+### D-069 A total beginner steps every loading week — Agreed (owner, S14)
+Towards at most 5 km: the long run and an easy run in turn, easy runs up to 3 km. With 2 runs the peak week is 7 km (was 5).
+
+### D-070 The bridge is halfway in volume too — Agreed (owner, S14)
+Easy runs halfway from the recovery's to the full ones; the long run halfway from the recovery's to the restart, which moves to the next week. *Amends* D-050. *Consequences:* the long-run progression after a race is one week later; in a short specific block after a recovery it peaks 2 km lower (2026: 24 km, was 26). A beginner's bridge is unchanged.
+
+### D-071 Every week has 7 days — Agreed (owner, S14)
+The last week no longer ends on race day. *Amends* D-030. `plan.json` stays at 6: `days` entries are just never `null`.
+
+### D-072 Frequent warnings get one piece of advice — Agreed (owner, S14)
+C4 or C10 on a third or more of the plan's weeks adds one warning with the same code and `week: null`: for C4, one more run a week (at 6 runs, longer easy runs); for C10, a higher starting load. Each code is counted on its own, as each has its own remedy. Not for beginners, who get no warnings (D-054). Not printed on the sheet.
+
+### D-073 `base` early in a long build block — Agreed (owner, S14)
+A build block longer than 8 weeks is labelled *base* but for its last 8. Labels only. *Amends* D-026.
+
+*Not changed:* quality km (T 4 × 10′ is correctly 12 km: warm-up, jogs and cool-down are included); the gauge (owner: 1 km per box, labels every 10 km).
+
 ## Open questions (need the owner)
 
 - **Q-1** *Answered:* Python 3.11 and 3.12 available; work in a virtual environment → D-011.

@@ -75,8 +75,8 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           3,
@@ -139,8 +139,8 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           4,
@@ -203,8 +203,8 @@
       "month": "dec",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           3
@@ -266,8 +266,8 @@
       "month": "dec",
       "kind": "deload",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           2
@@ -329,13 +329,13 @@
       "month": "jan",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          3
+          4
         ],
-        "text": "3"
+        "text": "4"
       },
       "quality": {
         "type": "F",
@@ -343,9 +343,9 @@
         "text": "F: 6×1′"
       },
       "long": {
-        "km": 9,
+        "km": 8,
         "mp_km": 0,
-        "text": "9 km"
+        "text": "8 km"
       },
       "planned_km": 16,
       "note": "16"
@@ -392,8 +392,8 @@
       "month": "jan",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           4
@@ -455,8 +455,8 @@
       "month": "jan",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           4
@@ -518,8 +518,8 @@
       "month": "jan",
       "kind": "deload",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           3
@@ -581,8 +581,8 @@
       "month": "feb",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           4
@@ -644,13 +644,13 @@
       "month": "feb",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
-          4
+          5
         ],
-        "text": "4"
+        "text": "5"
       },
       "quality": {
         "type": "F",
@@ -658,9 +658,9 @@
         "text": "F: 6×1′30″"
       },
       "long": {
-        "km": 11,
+        "km": 10,
         "mp_km": 0,
-        "text": "11 km"
+        "text": "10 km"
       },
       "planned_km": 20,
       "note": "20"
@@ -707,8 +707,8 @@
       "month": "feb",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           5
@@ -770,8 +770,8 @@
       "month": "feb",
       "kind": "deload",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           4
@@ -833,8 +833,8 @@
       "month": "mar",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           5
@@ -896,8 +896,8 @@
       "month": "mar",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           5
@@ -959,8 +959,8 @@
       "month": "mar",
       "kind": "build",
       "phase": 1,
-      "phase_label": "build",
-      "phase_short": "bld.",
+      "phase_label": "base",
+      "phase_short": "base",
       "easy": {
         "km": [
           6
@@ -1021,7 +1021,7 @@
       ],
       "month": "mar",
       "kind": "deload",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1084,7 +1084,7 @@
       ],
       "month": "apr",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1147,7 +1147,7 @@
       ],
       "month": "apr",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1210,7 +1210,7 @@
       ],
       "month": "apr",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1273,7 +1273,7 @@
       ],
       "month": "apr",
       "kind": "deload",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1336,7 +1336,7 @@
       ],
       "month": "apr",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1399,7 +1399,7 @@
       ],
       "month": "may",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1462,7 +1462,7 @@
       ],
       "month": "may",
       "kind": "build",
-      "phase": 1,
+      "phase": 2,
       "phase_label": "build",
       "phase_short": "bld.",
       "easy": {
@@ -1525,7 +1525,7 @@
       ],
       "month": "may",
       "kind": "deload",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "half",
       "phase_short": "half",
       "easy": {
@@ -1588,7 +1588,7 @@
       ],
       "month": "may",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "half",
       "phase_short": "half",
       "easy": {
@@ -1651,7 +1651,7 @@
       ],
       "month": "jun",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "half",
       "phase_short": "half",
       "easy": {
@@ -1714,7 +1714,7 @@
       ],
       "month": "jun",
       "kind": "specific",
-      "phase": 2,
+      "phase": 3,
       "phase_label": "half",
       "phase_short": "half",
       "easy": {
@@ -1777,7 +1777,7 @@
       ],
       "month": "jun",
       "kind": "taper",
-      "phase": 3,
+      "phase": 4,
       "phase_label": "taper",
       "phase_short": "tap.",
       "easy": {
@@ -1840,7 +1840,7 @@
       ],
       "month": "jun",
       "kind": "race",
-      "phase": 3,
+      "phase": 4,
       "phase_label": "taper",
       "phase_short": "tap.",
       "easy": {
