@@ -26,6 +26,7 @@ GAUGE_LABEL_EVERY_KM = 10
 # D-006: a week counts at ≥ 80 % of its planned km; printed in the footer only (D-045).
 SUCCESS_SHARE = 0.8
 SUCCESS_TEXT = f"A week counts as fully done at {round(SUCCESS_SHARE * 100)} % of its planned km."
+MAINTENANCE_SUCCESS_TEXT = "Any week with some running in it counts."  # no target to hit (D-078)
 
 # [owner, S14] A build block longer than two 3:1 cycles is labelled `base` but for its last 8 weeks
 # (D-073). A label only: the training is the same.
@@ -41,6 +42,7 @@ PHASE_SHORT_LABELS: Mapping[str, str] = MappingProxyType(
         PhaseKind.SPECIFIC: "spec.",
         PhaseKind.TAPER: "tap.",
         PhaseKind.RECOVERY: "rec.",
+        PhaseKind.MAINTAIN: "mnt.",
         RaceType.TEN_K: "10k",
         RaceType.HALF: "half",
         RaceType.MARATHON: "42k",
@@ -100,7 +102,7 @@ def export(plan: Plan) -> dict[str, Any]:
         "footer": {
             "races": [race_entry(race) for race in plan.season.races],
             "rules": list(sheet.rules),
-            "success": SUCCESS_TEXT,
+            "success": MAINTENANCE_SUCCESS_TEXT if plan.season.load.maintenance else SUCCESS_TEXT,
         },
         "warnings": [{"code": str(w.code), "week": w.week, "message": w.message} for w in plan.warnings],
     }

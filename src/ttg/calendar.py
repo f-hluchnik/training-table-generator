@@ -1,14 +1,15 @@
 """Monday-based plan weeks (PLAN §3).
 
 Week 1 is the week the plan starts in. The plan ends on the last day of the
-last race (D-004), so its last week may be cut short. Pure (D-013): "today"
+last race (D-004), so its last week may be cut short; a maintenance plan has no
+race and ends after its number of weeks (D-075). Pure (D-013): "today"
 is passed in.
 """
 
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from ttg.model import Race, Season, SeasonError
+from ttg.model import DEFAULT_MAINTENANCE_WEEKS, Race, Season, SeasonError
 
 DAYS_PER_WEEK = 7
 ONE_WEEK = timedelta(weeks=1)
@@ -55,10 +56,19 @@ class Calendar:
 
 def plan_calendar(season: Season, today: date) -> Calendar:
     """The plan's calendar. Raises SeasonError if a race falls before week 1."""
+    if season.load.maintenance:
+        return _maintenance_calendar(season, today)
     last_day = max(race.last_day for race in season.races)
     calendar = Calendar(_first_monday(season, last_day, today), last_day)
     _check_no_race_before_start(season, calendar)
     return calendar
+
+
+def _maintenance_calendar(season: Season, today: date) -> Calendar:
+    """No race to end at: `weeks` whole weeks from `start` or next Monday (D-075)."""
+    first_monday = monday_of(season.start) if season.start is not None else monday_on_or_after(today)
+    weeks = season.weeks or DEFAULT_MAINTENANCE_WEEKS
+    return Calendar(first_monday, first_monday + weeks * ONE_WEEK - timedelta(days=1))
 
 
 def _first_monday(season: Season, last_day: date, today: date) -> date:

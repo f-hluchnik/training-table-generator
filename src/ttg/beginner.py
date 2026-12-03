@@ -146,8 +146,11 @@ def default_easy_run_km(long_run_km: int) -> int:
 
 
 def with_a_goal(season: Season, today: dt.date) -> Season:
-    """The season, with a goal of 5 km at the end of 9 weeks (or of `weeks`) when it has no race."""
-    if season.races:
+    """The season, with a goal of 5 km at the end of 9 weeks (or of `weeks`) when it has no race.
+
+    A maintenance plan has no race on purpose (D-075).
+    """
+    if season.races or season.load.maintenance:
         return season
     first_monday = monday_of(season.start) if season.start is not None else monday_on_or_after(today)
     weeks = season.weeks or NO_GOAL_WEEKS

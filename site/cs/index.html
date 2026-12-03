@@ -343,12 +343,21 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 běh týdne poloviční. Začátečníkovi lehké běhy rostou; bez zadané délky začínají na třech
                 čtvrtinách dlouhého běhu.
               </dd>
+              <dt><code>maintenance</code> <span>true nebo false, výchozí false</span></dt>
+              <dd>
+                <code>maintenance = true</code> bez <code>[[race]]</code> vytvoří udržovací plán: 12 týdnů, nebo
+                <code>weeks</code>, které tu smí být i&nbsp;spolu se <code>start</code>. Tři týdny a&nbsp;jeden
+                lehčí, jeden o&nbsp;něco rychlejší běh týdně a&nbsp;mírný růst: každé čtyři týdny přidají asi
+                1&nbsp;km k&nbsp;dlouhému běhu a&nbsp;1&nbsp;km k&nbsp;jednomu lehkému, nejvýš o&nbsp;čtvrtinu proti
+                začátku (dlouhý běh nepřes 21&nbsp;km). Obě úrovně mohou běhat 2 až 6krát týdně. Na listu stojí,
+                že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.
+              </dd>
               <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
               <dd>
                 Dlouhý běh prvního týdne. V&nbsp;každém zátěžovém týdnu se prodlouží o&nbsp;2&nbsp;km, až po hranici danou
                 závodem.
               </dd>
-              <dt><code>runs_per_week</code> <span>3 až 6, výchozí 4; začátečník 2 až 4, výchozí 3</span></dt>
+              <dt><code>runs_per_week</code> <span>3 až 6, výchozí 4; začátečník 2 až 4, výchozí 3; udržovací plán 2 až 6</span></dt>
               <dd>
                 Vždy jeden trénink intenzity a jeden dlouhý běh; ostatní jsou lehké běhy. Začátečník se dvěma
                 běhy týdně má kratší běh s&nbsp;mírnou intenzitou a dlouhý běh.

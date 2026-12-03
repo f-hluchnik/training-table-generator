@@ -313,6 +313,7 @@ Sources 33–49 were found and checked by the two coach reviews of S11 (§11).
 47. Nybo et al. (2010), *High-intensity training versus traditional exercise interventions for promoting health*, Med Sci Sports Exerc 42(10): in untrained men 5 × 2′ hard three times a week gave about twice the VO₂max gain of continuous running (+14 % vs +7 %), with 5 of 9 injured vs 2 of 9; summarised by A. Hutchinson: <https://runningmagazine.ca/?p=4372> (abstract not reached)
 48. *Run Clever* randomised trial (2018): progression of intensity or of volume, no difference in injuries (36 vs 44, confidence intervals crossing zero), recreational runners after 8 weeks of common base training: <https://bmjopensem.bmj.com/content/4/1/e000333.abstract>
 49. Muñoz et al. (2014), polarised training in recreational 10 km runners (about 77 % easy, 20 % hard): <https://abacus.universidadeuropea.com/entities/publication/e453045b-50fb-4586-89a8-a3d550db3ce1>
+50. Spiering et al. (2021), *Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time*, J Strength Cond Res (review): endurance held for up to 15 weeks with as few as 2 sessions a week, or 33–66 % less volume, when intensity is kept; general populations, not trained runners specifically: <https://pubmed.ncbi.nlm.nih.gov/33629972>
 
 Sources 1, 10, 11, 12, 16, 20 and 25 are secondary summaries of Daniels; prefer the book when implementing. Source 22 is a newspaper interview, weak; the +2 km step itself is from 2026.
 
@@ -368,3 +369,23 @@ A total beginner towards at most 5 km **[default, owner S14]** (D-069) instead t
 **Footer.** A hilly race adds a cue to the default rules, here and in a regular plan (D-061).
 
 **Choices left open:** no automatic move to the standard mode; Higdon's 3-week beginner marathon taper is not used (§5's 2 weeks).
+
+## 12. Maintenance plan (D-075–D-078)
+
+For a runner with nothing to train for (`maintenance = true`). The evidence is about keeping fitness: endurance holds for up to 15 weeks on 2 sessions a week or much less volume, **if intensity is kept** **[source 50]**. It gives no progression, so the numbers below are our own.
+
+**Weeks.** One phase, *maintain*, of 3:1 cycles (three loading weeks, a deload), 12 weeks unless `weeks` is given **[default]**. No taper, race week or bridge. A longer plan is built all the same (D-001).
+
+**Volume** **[default, owner S15]** (D-076). The first cycle is the starting load. Each later cycle adds 1 km to the long run and 1 km to the shortest easy run, until a run is a quarter longer than at the start (at least 1 km). The long run does not grow past 21 km; a longer starting one stays. An easy run stays at least 1 km shorter than the long run.
+
+**The faster run** **[default; intensity kept, source 50]** (D-077).
+- Trained: hills, intervals, threshold in turn (the build rotation), from 6 × 1′, 5 × 3′ and 3 × 8′. A type takes its next step every second time it comes round and stays at its third. The I limit of §3 applies.
+- Beginner: strides, fartlek, hills in turn, inside the longest of the shorter runs, with §11's steps, hard-minutes limit and minimum run length. A total beginner runs everything easy.
+
+**Deload.** Strides, the long run at 75 %, a trained runner's last easy run halved, a beginner's runs each 1 km shorter.
+
+**Runs a week** **[owner, S15]**: 2 to 6 at either level; default 4, a beginner 3. With 2, a trained runner has the faster run and the long run.
+
+**Checks:** those about races do not apply; C3, C4 and C6–C10 do. A beginner gets no warnings.
+
+**The sheet** **[owner, S15]** (D-078): titled *maintenance plan*; the first rule says it is one, to be taken lightly, with other things coming first; the success line is "any week with some running in it counts" instead of 80 %. No race list.

@@ -259,11 +259,11 @@ def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern
     return tuple(runs)
 
 
-def with_added_km(runs: tuple[int, ...], added_km: int) -> tuple[int, ...]:
+def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_BALANCE_CAP_KM) -> tuple[int, ...]:
     """The easy runs with `added_km` more, a km at a time to the shortest one below the cap (D-068)."""
     longer = list(runs)
     for _ in range(added_km):
-        below_cap = [index for index, km in enumerate(longer) if km < EASY_BALANCE_CAP_KM]
+        below_cap = [index for index, km in enumerate(longer) if km < cap_km]
         if not below_cap:
             break
         longer[min(below_cap, key=longer.__getitem__)] += EASY_BALANCE_STEP_KM

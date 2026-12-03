@@ -199,7 +199,8 @@ function footer(plan) {
     element("span", { class: "entry" }, element("b", { class: "data" }, race.dates), `: ${race.name} `, element("i", {}, `(${race.details})`))
   );
   const rules = [...plan.footer.rules, plan.footer.success].map((rule) => element("span", { class: "entry" }, rule));
-  return element("div", { class: "sheet-footer" }, line(paces), line(races), line(rules));
+  const lines = [paces, races, rules].filter((entries) => entries.length); // a maintenance plan has no races
+  return element("div", { class: "sheet-footer" }, ...lines.map(line));
 }
 
 // --- band labels ----------------------------------------------------------------

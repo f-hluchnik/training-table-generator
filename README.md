@@ -124,13 +124,13 @@ To change the plan, edit the season file and build again. Never edit the output:
 
 ## The season file
 
-The season file is a [TOML](https://toml.io) file. Required: at least one race, a race result and the load. Everything else is optional. A misspelled or unknown field is an error, so a typo can't be silently ignored.
+The season file is a [TOML](https://toml.io) file. Required: at least one race (none for a [maintenance plan](#maintenance-plan)), a race result and the load. Everything else is optional. A misspelled or unknown field is an error, so a typo can't be silently ignored.
 
 | Field | Value | Default | Meaning |
 |---|---|---|---|
 | `start` | date | – | Week 1 is the Monday–Sunday week containing this date. |
-| `weeks` | whole number ≥ 1 | – | Alternatively, the plan's length; it ends with the week of the last race. Give `start` or `weeks`, not both; with neither, the plan starts next Monday. |
-| `[sheet] title` | text | `"training plan"` | The title on the sheet. |
+| `weeks` | whole number ≥ 1 | – | Alternatively, the plan's length; it ends with the week of the last race. Give `start` or `weeks`, not both; with neither, the plan starts next Monday. In a maintenance plan it is simply the length (default 12) and may go with `start`. |
+| `[sheet] title` | text | `"training plan"`; maintenance: `"maintenance plan"` | The title on the sheet. |
 | `[sheet] rules` | list of texts | see [The sheet](#the-sheet) | The "life happens" rules in the footer. |
 | `[[race]]` | | | One section per race, any number, any dates. |
 | `name` | text | required | Unique; printed in the footer. |
@@ -146,9 +146,10 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race, 
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it. No race yet? Run 5 km as fast as you comfortably can and use that. |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
 | `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), no warnings. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
+| `[load] maintenance` | `true`, `false` | `false` | No race: a [plan for keeping fit](#maintenance-plan). Give no `[[race]]`. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
 | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |
-| `[load] runs_per_week` | 3–6; a beginner 2–4 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
+| `[load] runs_per_week` | 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
 
 The phase lengths and `hilly = true` are not allowed on a C race, because a C race has no phases of its own.
 
@@ -212,6 +213,26 @@ A hilly race keeps its type, phase lengths and caps, and the footer marks it `(A
 
 **C races** are tune-ups inside the training. A C race up to 10 km takes the quality run's place. A longer C race takes the long run's place, and that week has no quality run. Either way its km count, and the progressions continue the next week as if nothing happened.
 
+### Maintenance plan
+
+For the times with nothing to train for. `maintenance = true` in `[load]` and no `[[race]]`:
+
+```toml
+[paces]
+race_result = { distance_km = 10, time = "48:00" }
+
+[load]
+maintenance = true
+easy_run_km = 10
+long_run_km = 15
+```
+
+- 12 weeks unless `weeks` says otherwise, in cycles of three weeks and a lighter one. No taper, no race week.
+- The first four weeks are what you run now. Each later four add 1 km to the long run and 1 km to one easy run, until a run is a quarter longer than at the start (the long run never past 21 km).
+- One run a week is a little faster: hills, intervals and threshold in turn, each growing only every second time. A beginner gets strides, fartlek and hills inside a run.
+- 2 to 6 runs a week, beginner or not. With 2 these are the faster run and the long run (a beginner's faster work goes inside the shorter one).
+- The sheet says it is a maintenance plan, to be taken lightly, and that anything else you would rather do comes first.
+
 ## Warnings
 
 Warnings never stop the build; they go to the terminal, not on the sheet. When C4 or C10 hits a third or more of the weeks, one more warning about the whole plan says what to change, e.g. one more run a week.
@@ -248,10 +269,12 @@ All logic is in Python. The Typst template only lays out `plan.json`, which alre
 | `layout` | Phases placed backward from the races, shortened when needed (C1, C2). |
 | `sessions` | Session catalogue, progressions and km estimates. |
 | `long_run` | Long-run growth, caps, deload, taper and restart. |
-| `expand` | Phases → weeks, then the overrides; collects all warnings. |
+| `expand` | Phases → weeks; collects all warnings. |
 | `easy_runs` | A trained runner's easy runs from week to week: their growth and lighter weeks. |
 | `checks` | Warnings C3–C12. |
 | `beginner` | The beginner's rules (`docs/TRAINING_MODEL.md` §11). |
+| `maintenance` | The maintenance plan's weeks (`docs/TRAINING_MODEL.md` §12). |
+| `overrides` | `[overrides]` applied to the expanded weeks. |
 | `export` | Plan → `plan.json`, including the display strings. |
 | `render`, `plan.typ` | Write `plan.json`, compile the template to `plan.pdf`. |
 | `cli` | `ttg build`. |

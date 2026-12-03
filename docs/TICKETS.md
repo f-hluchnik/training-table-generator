@@ -221,6 +221,13 @@ Checked: tests (new ones for each rule, each failing without it), ruff, mypy; bo
 
 *Open:* the intermediate plan (3 runs) still has C4 in 10 of 19 weeks, as its inputs give; beginners with 2 runs still have weeks without a separate easy run.
 
+### T-38 Maintenance plan — in review
+*Owner, S15:* a plan without a race, with gentle progression, 2–6 runs for everyone and a note to take it lightly (D-075–D-078). Built: `[load] maintenance`; `ttg/maintenance.py`; overrides moved to `ttg/overrides.py` so both kinds of plan share them; the web form in both languages and the two reference pages.
+
+Checked: tests (`tests/test_maintenance.py`), ruff, mypy; the reference seasons and the five profiles build an unchanged `plan.json`; sheets inspected (trained and beginner); the generator page tried in Chrome with a local Pyodide, both languages. Own review only.
+
+*Follow-up:* `expand.py` still holds both race planners; splitting them as maintenance is split would make it easier to read.
+
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
 - **A deload just before a taper** (S12 review): the taper week can be no lighter than the deload before it (a 5-run half: 52 then 53 km).

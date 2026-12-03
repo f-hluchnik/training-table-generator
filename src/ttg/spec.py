@@ -16,15 +16,19 @@ from typing import Any, NoReturn, TypeGuard, TypeVar, overload
 
 from ttg.beginner import default_easy_run_km
 from ttg.model import (
+    BEGINNER_MAINTENANCE_RULES,
     BEGINNER_RULES,
     DEFAULT_BEGINNER_RUNS_PER_WEEK,
     DEFAULT_RULES,
     DEFAULT_RUNS_PER_WEEK,
     DEFAULT_TITLE,
     HILLY_RULE,
+    MAINTENANCE_RULES,
+    MAINTENANCE_TITLE,
     MAX_BEGINNER_RUNS_PER_WEEK,
     MAX_RUNS_PER_WEEK,
     MIN_BEGINNER_RUNS_PER_WEEK,
+    MIN_MAINTENANCE_RUNS_PER_WEEK,
     MIN_RUNS_PER_WEEK,
     EasyRuns,
     Load,
@@ -77,11 +81,17 @@ def parse_season(data: dict[str, Any]) -> Season:
     root = _Table(data, "")
     start = root.date("start")
     weeks = root.integer("weeks", minimum=1)
-    if start is not None and weeks is not None:
+    maintenance = _load_flag(data, "maintenance")
+    # Without a race, `weeks` is the plan's length, so it goes with `start` (D-075).
+    if start is not None and weeks is not None and not maintenance:
         _fail("weeks", "give either start or weeks, not both")
+    if maintenance and data.get("race"):
+        _fail("race", "a maintenance plan has no race: remove [[race]], or maintenance from [load]")
     # A beginner may give no race: "just start running" (D-054, `ttg.beginner.with_a_goal`). The flag
     # is looked up first, so the races are still checked before the load.
-    races = _parse_races(root.tables("race") if root.has("race") else [], required=not _is_beginner(data))
+    races = _parse_races(
+        root.tables("race") if root.has("race") else [], required=not (maintenance or _load_flag(data, "beginner"))
+    )
     load = _parse_load(root.table("load", REQUIRED))
     season = Season(
         races=races,
@@ -89,7 +99,7 @@ def parse_season(data: dict[str, Any]) -> Season:
         load=load,
         start=start,
         weeks=weeks,
-        sheet=_parse_sheet(root.table("sheet"), _default_rules(load, races)),
+        sheet=_parse_sheet(root.table("sheet"), load, races),
         overrides=_parse_overrides(root.table("overrides")),
     )
     root.close()
@@ -100,9 +110,10 @@ def parse_season(data: dict[str, Any]) -> Season:
 # --- sections ----------------------------------------------------------------
 
 
-def _is_beginner(data: dict[str, Any]) -> bool:
+def _load_flag(data: dict[str, Any], key: str) -> bool:
+    """A `[load]` flag that the file as a whole depends on, looked up before the load is read."""
     load = data.get("load")
-    return isinstance(load, dict) and load.get("beginner") is True
+    return isinstance(load, dict) and load.get(key) is True
 
 
 def _parse_races(tables: list["_Table"], required: bool) -> tuple[Race, ...]:
@@ -188,18 +199,23 @@ def _parse_race_result(table: "_Table") -> RaceResult:
 
 
 def _parse_load(table: "_Table") -> Load:
-    """A beginner runs 2–4 times a week, and the easy run follows from the long run (D-054)."""
+    """A beginner runs 2–4 times a week, and the easy run follows from the long run (D-054); a
+    maintenance plan allows 2–6 at either level (D-075)."""
     beginner = table.boolean("beginner", False)
+    maintenance = table.boolean("maintenance", False)
     easy_run_km = table.integer("easy_run_km", minimum=1)
     if easy_run_km is None and not beginner:
         _fail(table.path_of("easy_run_km"), "missing (required)")
     long_run_km = table.integer("long_run_km", REQUIRED, minimum=1)
     default_runs, min_runs, max_runs = _BEGINNER_RUNS_PER_WEEK if beginner else _RUNS_PER_WEEK
+    if maintenance:
+        min_runs, max_runs = MIN_MAINTENANCE_RUNS_PER_WEEK, MAX_RUNS_PER_WEEK
     load = Load(
         easy_run_km=default_easy_run_km(long_run_km) if easy_run_km is None else easy_run_km,
         long_run_km=long_run_km,
         runs_per_week=table.integer("runs_per_week", default_runs, minimum=min_runs, maximum=max_runs),
         beginner=beginner,
+        maintenance=maintenance,
     )
     table.close()
     return load
@@ -207,15 +223,19 @@ def _parse_load(table: "_Table") -> Load:
 
 def _default_rules(load: Load, races: tuple[Race, ...]) -> tuple[str, ...]:
     """The level's footer rules, with the hilly cue when a race is hilly (D-061)."""
+    if load.maintenance:
+        return BEGINNER_MAINTENANCE_RULES if load.beginner else MAINTENANCE_RULES
     rules = BEGINNER_RULES if load.beginner else DEFAULT_RULES
     return (*rules, HILLY_RULE) if any(race.hilly for race in races) else rules
 
 
-def _parse_sheet(table: "_Table | None", default_rules: tuple[str, ...]) -> Sheet:
+def _parse_sheet(table: "_Table | None", load: Load, races: tuple[Race, ...]) -> Sheet:
+    default_title = MAINTENANCE_TITLE if load.maintenance else DEFAULT_TITLE
+    default_rules = _default_rules(load, races)
     if table is None:
-        return Sheet(rules=default_rules)
+        return Sheet(title=default_title, rules=default_rules)
     sheet = Sheet(
-        title=table.text("title", DEFAULT_TITLE),
+        title=table.text("title", default_title),
         rules=table.texts("rules", default_rules),
     )
     table.close()

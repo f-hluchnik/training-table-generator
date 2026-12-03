@@ -22,6 +22,7 @@ const FIELDS = [
   "paces.threshold",
   "paces.interval",
   "load.beginner",
+  "load.maintenance",
   "load.easy_run_km",
   "load.long_run_km",
   "load.runs_per_week",
@@ -30,6 +31,7 @@ const FIELDS = [
 // decides it (`ttg.web`), so these are required only when "I train regularly" is chosen.
 const REQUIRED_WHEN_REGULAR = ["paces.race_result.distance_km", "paces.race_result.time", "load.easy_run_km"];
 const LEVEL = "load.beginner";
+const MAINTENANCE = "load.maintenance";
 const ROW_FIELDS = {
   race: [
     "name",
@@ -123,6 +125,7 @@ function restore(values) {
   // A new form starts with one race; a form saved without any stays so ("just start running").
   if (!values.race) addRow("race");
   syncLevel();
+  syncMaintenance();
   openFilledFolds();
 }
 
@@ -195,6 +198,12 @@ function syncLevel() {
   for (const name of REQUIRED_WHEN_REGULAR) control(form, name).required = regular;
 }
 
+// A maintenance plan has no race: the race rows are set aside, not required and not removed.
+function syncMaintenance() {
+  const part = document.getElementById("race-part");
+  part.disabled = part.hidden = read(control(form, MAINTENANCE));
+}
+
 // A race needs a name for the list under the table: an unnamed goal is called by its distance, an
 // unnamed race as its row is.
 function defaultName(entry, index) {
@@ -210,6 +219,7 @@ form.addEventListener("change", (event) => {
   const row = event.target.closest(".row");
   if (row) syncRow(row);
   syncLevel();
+  syncMaintenance();
 });
 
 form.addEventListener("click", (event) => {
