@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Generátor tréninkové tabulky: běžecká sezóna na jednom listu</title>
+    <title>Tréninková tabulka: běžecká sezóna na jednom listu</title>
     <meta
       name="description"
       content="Zapište své závody do krátkého textového souboru a získejte tréninkovou tabulku k vytištění: řádek na týden, políčko na každý den, k pověšení na zeď a vybarvování po každém běhu."
@@ -18,7 +18,7 @@
   <body>
     <div class="page">
       <header class="masthead">
-        <a class="name" href="./">Generátor tréninkové tabulky</a>
+        <a class="name" href="./">Tréninková tabulka</a>
         <a href="../" hreflang="en" lang="en">English</a>
       </header>
 
@@ -26,8 +26,8 @@
         <div class="hero">
           <h1>Celá běžecká sezóna na jednom listu papíru.</h1>
           <p class="lede">
-            Zapište své závody a to, kolik teď běháte. Generátor podle nich rozvrhne týdny až do dne závodu
-            a připraví tabulku k&nbsp;vytištění: jeden řádek na týden, políčko na každý den. Pověste si ji na zeď a po každém běhu
+            Zapište své závody a to, kolik teď běháte. Podle nich se týdny až do dne závodu rozvrhnou
+            do tabulky k&nbsp;vytištění: jeden řádek na týden, políčko na každý den. Pověste si ji na zeď a po každém běhu
             jedno políčko vybarvěte.
           </p>
           <p class="needs">
@@ -148,7 +148,7 @@
             vznikla z&nbsp;autorova vlastního plánu na sezónu 2026. Každé z&nbsp;nich pak autor porovnal
             s&nbsp;publikovanými doporučeními trenérů, a kde se od nich lišilo, upravil ho. Autorovo prahové tempo
             bylo například zhruba o&nbsp;10&nbsp;sekund na kilometr rychlejší, než odpovídalo jeho závodnímu
-            výsledku; generátor ho teď počítá podle vzorce Jacka Danielse. Všechna pravidla i jejich zdroje uvádí
+            výsledku; nástroj ho teď počítá podle vzorce Jacka Danielse. Všechna pravidla i jejich zdroje uvádí
             <a href="https://github.com/f-hluchnik/training-table-generator/blob/main/docs/TRAINING_MODEL.md">tréninkový
               model</a> (anglicky).
           </p>
@@ -157,7 +157,7 @@
         <section aria-labelledby="make">
           <h2 id="make">Sestavte si vlastní tabulku</h2>
           <p>
-            Nejrychlejší je <a href="generator/">generátor v&nbsp;prohlížeči</a>: formulář, nic se neinstaluje.
+            Nejrychlejší je <a href="generator/">online formulář</a>: nic se neinstaluje.
             Nástroj v&nbsp;příkazové řádce sestaví stejnou tabulku na vašem počítači, jako PDF, ze souboru sezóny,
             který si ponecháte. Programovat umět nemusíte, ale pár příkazů budete muset napsat. Poprvé to zabere
             asi deset minut.
@@ -176,7 +176,7 @@ python3 -m venv .venv
 pip install -e .</code></pre>
               <p class="aside">
                 Ve Windows má čtvrtý řádek podobu <code>.venv\Scripts\activate</code> a místo <code>python3</code>
-                napište <code>py -3</code>. V&nbsp;každém novém terminálu pak čtvrtý řádek před použitím generátoru
+                napište <code>py -3</code>. V&nbsp;každém novém terminálu pak čtvrtý řádek před použitím příkazu <code>ttg</code>
                 spusťte znovu.
               </p>
             </li>
@@ -200,13 +200,13 @@ race_result = { distance_km = 42.195, time = "3:30:02" }
 [load]
 easy_run_km = 12                <span class="comment"># délka jednoho lehkého běhu</span>
 long_run_km = 15                <span class="comment"># váš současný dlouhý běh</span></code></pre>
-              <p>Víc generátor nepotřebuje. Datum pište bez uvozovek.</p>
+              <p>Víc <code>ttg</code> nepotřebuje. Datum pište bez uvozovek.</p>
             </li>
             <li>
               <h3>Sestavte tabulku</h3>
               <pre><code>ttg build muj-plan.toml</code></pre>
               <p>
-                PDF se objeví ve složce <code>out</code> vedle vašeho souboru. Generátor plán nikdy neodmítne: když
+                PDF se objeví ve složce <code>out</code> vedle vašeho souboru. <code>ttg</code> plán nikdy neodmítne: když
                 jsou dva závody blízko sebe nebo sezóna začíná pozdě, tabulku stejně sestaví, zkrátí, co je nutné,
                 a v&nbsp;terminálu vypíše upozornění. Pokud je v&nbsp;souboru chyba, hlášení ukáže, ve kterém poli, a nic
                 se nezapíše.
@@ -250,7 +250,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
 
         <section class="reference" aria-labelledby="reference">
           <h2 id="reference">Podrobnosti</h2>
-          <p>Všechno ostatní, co generátor umí. Podívejte se sem, až to budete potřebovat.</p>
+          <p>Všechno ostatní, co můžete nastavit. Podívejte se sem, až to budete potřebovat.</p>
 
           <details id="fields">
             <summary><h3>Všechna pole v&nbsp;souboru sezóny</h3></summary>
@@ -429,7 +429,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
             <p>
               Když se všechno nevejde, ustoupí nejdřív zátěžové týdny, pak blok zaměřený na závod, pak zotavení po
               předchozím závodě až na jeden týden, pak vyladění až na závodní týden a nakonec i&nbsp;ten jeden týden
-              zotavení. Na každý zkrácený blok generátor upozorní.
+              zotavení. Každý zkrácený blok vyvolá upozornění.
             </p>
           </details>
 
@@ -468,9 +468,13 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
 
       <footer class="colophon">
         <p>
-          Generátor je zdarma a jeho otevřený zdrojový kód najdete
-          <a href="https://github.com/f-hluchnik/training-table-generator">na GitHubu</a>. Vznikl z&nbsp;ručně
-          psaného plánu jednoho běžce.
+          Zdrojový kód je otevřený a zdarma, najdete ho
+          <a href="https://github.com/f-hluchnik/training-table-generator">na GitHubu</a>.
+        </p>
+        <p>
+          Tento projekt vznikl s&nbsp;velkou pomocí AI, stejně jako tréninkový plán na sezónu 2026, ze kterého
+          vychází. Nápad s&nbsp;tabulkou k&nbsp;vybarvování pochází z&nbsp;autorova vlastního běhání a návrhy AI
+          autor průběžně prověřoval; kde nesedly, odmítl je.
         </p>
         <p>Tabulky jsou rámec pro zdravé běžce, nenahrazují radu lékaře ani trenéra.</p>
       </footer>

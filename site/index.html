@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Training table generator: your running season on one sheet</title>
+    <title>Training table: your running season on one sheet</title>
     <meta
       name="description"
       content="Describe your races in a short text file and get a printable training table: one row per week, a cell for every day, to put on the wall and colour in after each run."
@@ -18,7 +18,7 @@
   <body>
     <div class="page">
       <header class="masthead">
-        <a class="name" href="./">Training table generator</a>
+        <a class="name" href="./">Training table</a>
         <a href="cs/" hreflang="cs" lang="cs">Česky</a>
       </header>
 
@@ -26,7 +26,7 @@
         <div class="hero">
           <h1>Your running season on one sheet of paper.</h1>
           <p class="lede">
-            Write down your races and how much you run now. The generator lays out the weeks up to race day as a
+            Write down your races and how much you run now, and get the weeks up to race day laid out as a
             printable table: one row per week, a cell for every day. Put it on the wall and colour a cell after
             each run.
           </p>
@@ -147,7 +147,7 @@
             race, a block aimed at that race, then a taper; after it, recovery and an easier week back into
             training. These rules started as the author’s own plan for his 2026 season, and each one was then
             checked against published coaching guidance and changed where the two disagreed. His threshold pace,
-            for example, was about 10 seconds per km too fast for his race result; the generator now works it out
+            for example, was about 10 seconds per km too fast for his race result; the tool now works it out
             with Jack Daniels’ formula. Every rule and its source is listed in
             <a href="https://github.com/f-hluchnik/training-table-generator/blob/main/docs/TRAINING_MODEL.md">the
               training model</a>.
@@ -157,7 +157,7 @@
         <section aria-labelledby="make">
           <h2 id="make">Make your own</h2>
           <p>
-            The quickest way is the <a href="generator/">generator in your browser</a>: a form, no installing. The
+            The quickest way is the <a href="generator/">online form</a>: nothing to install. The
             command-line tool makes the same sheet on your own computer, as a PDF, from a season file you keep. You
             don’t need to know how to program, but you will type a few commands. It takes about ten minutes the
             first time.
@@ -176,7 +176,7 @@ python3 -m venv .venv
 pip install -e .</code></pre>
               <p class="aside">
                 On Windows, the fourth line is <code>.venv\Scripts\activate</code>, and <code>py -3</code> replaces
-                <code>python3</code>. Run the fourth line again in every new terminal before using the generator.
+                <code>python3</code>. Run the fourth line again in every new terminal before using <code>ttg</code>.
               </p>
             </li>
             <li>
@@ -199,13 +199,13 @@ race_result = { distance_km = 42.195, time = "3:30:02" }
 [load]
 easy_run_km = 12                <span class="comment"># the length of one easy run</span>
 long_run_km = 15                <span class="comment"># your long run now</span></code></pre>
-              <p>That is all the generator needs. Dates are written without quotes.</p>
+              <p>That is all <code>ttg</code> needs. Dates are written without quotes.</p>
             </li>
             <li>
               <h3>Build the sheet</h3>
               <pre><code>ttg build my-season.toml</code></pre>
               <p>
-                The PDF appears in a folder <code>out</code> next to your file. The generator never refuses a plan:
+                The PDF appears in a folder <code>out</code> next to your file. <code>ttg</code> never refuses a plan:
                 if two races are close together or the season starts late, it still builds the sheet, shortens what
                 has to give, and prints a warning in the terminal. If the file has a mistake, the message names the
                 field at fault and nothing is written.
@@ -249,7 +249,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
 
         <section class="reference" aria-labelledby="reference">
           <h2 id="reference">Reference</h2>
-          <p>Everything else the generator can do, for when you need it.</p>
+          <p>Everything else you can set, for when you need it.</p>
 
           <details id="fields">
             <summary><h3>Every field of the season file</h3></summary>
@@ -465,9 +465,13 @@ long_run_km = 15                <span class="comment"># your long run now</span>
 
       <footer class="colophon">
         <p>
-          The generator is free and open source,
-          <a href="https://github.com/f-hluchnik/training-table-generator">on GitHub</a>. It began as one runner’s
-          hand-made plan.
+          The code is free and open source,
+          <a href="https://github.com/f-hluchnik/training-table-generator">on GitHub</a>.
+        </p>
+        <p>
+          This project was made with a lot of help from AI, as was the 2026 training plan it grew from. The idea
+          of a sheet you colour in comes from the author’s own running, and he checked the AI’s suggestions along
+          the way, pushing back where they did not fit.
         </p>
         <p>The tables are an outline for healthy runners, not medical or coaching advice.</p>
       </footer>
