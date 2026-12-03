@@ -245,6 +245,9 @@ Changed, both languages (the README where it said the same): the sentence is gon
 
 Checked against the code: the example paces (3:30:02 → 5:37, 4:40, 4:18, 4:59), phase lengths and caps, the example season (two C races and a marathon), the 2026 threshold anecdote (TRAINING_MODEL §2), the beginner and maintenance rules, the warning thresholds, the form's behaviour with an empty result. Tests, HTML and JSON blocks parse; pages viewed in headless Chrome. Not verified: jsDelivr's actual compression of the Pyodide files (not reachable from the sandbox), offline use after the first load (the page no longer promises it).
 
+### T-41 AI disclosure in the footer — in review
+*Owner, S16:* say honestly, and briefly, that AI was used heavily for the project and for the 2026 plan it grew from, and what the author's own part is: the colouring-in sheet, a real season, and checking and pushing back on AI suggestions. Both landing pages' footers; "It began as one runner's hand-made plan" is dropped, since "hand-made" no longer told the whole story. The generator pages have no footer and are unchanged.
+
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
 - **A deload just before a taper** (S12 review): the taper week can be no lighter than the deload before it (a 5-run half: 52 then 53 km).
