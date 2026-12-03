@@ -226,7 +226,17 @@ Checked: tests (new ones for each rule, each failing without it), ruff, mypy; bo
 
 Checked: tests (`tests/test_maintenance.py`), ruff, mypy; the reference seasons and the five profiles build an unchanged `plan.json`; sheets inspected (trained and beginner); the generator page tried in Chrome with a local Pyodide, both languages. Own review only.
 
-*Follow-up:* `expand.py` still holds both race planners; splitting them as maintenance is split would make it easier to read.
+*Follow-up:* `expand.py` still holds both race planners; splitting them as maintenance is split would make it easier to read. *Done in T-39.*
+
+### T-39 Refactoring — in review
+*Owner, S16:* a senior engineer's pass over the Python core; no change in behaviour. The code was in good shape, so this fixes its structural problems rather than rewriting it.
+
+- **`expand.py` split** (T-38's follow-up): `expand` keeps the pipeline (pick the expander, merge the warnings) and an `Expander` Protocol for the three kinds of plan; a trained runner's weeks are in `race_plan` (`RaceExpander`), a beginner's in `beginner_plan` (`BeginnerExpander`, still a subclass: it overrides six hooks; composition would be a larger change for nothing on the sheet).
+- **One place per rule:** the plan's first Monday and a plan of whole weeks (`calendar.plan_start`, `Calendar.of_weeks`; were in three places); a reduced week's easy runs (`sessions.reduced_easy_runs`; four places); the loading long run's bookkeeping (`_Progress.record_loading_long_run`; copied in both race expanders).
+- **No derived data stored:** `Week.long_run_km` is a property of `Week.long_run`; `counted_long_run_km` moved from `overrides` to the model.
+- **Dependencies and magic numbers:** `round_km`, the sheet-wide whole-km rule (D-025), moved from `sessions` to the model, so `long_run`, `overrides`, `checks` and `export` no longer import the session catalogue for it; `Pace.km_per_minute` and `Pace.minutes_for` replace a second `SECONDS_PER_MINUTE` in `export` and raw 60s in `beginner`.
+
+Checked: tests (604, new ones for the new helpers), ruff, mypy; the `plan.json` of 176 season variants identical before and after (both reference seasons, the five profiles, and each with every runs-per-week, the other level, maintenance of 6/12/30 weeks, a beginner without a race, overrides, two other paces, on two dates); both reference PDFs build, the 2026 sheet inspected. Not touched: the site's JavaScript (reviewed, clean), the template, the season file, `plan.json`.
 
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).

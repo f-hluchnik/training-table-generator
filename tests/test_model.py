@@ -1,6 +1,6 @@
 import pytest
 
-from ttg.model import RaceType
+from ttg.model import RaceType, round_km
 
 
 @pytest.mark.parametrize(
@@ -19,3 +19,7 @@ from ttg.model import RaceType
 )
 def test_race_type_by_distance(distance_km, race_type):
     assert RaceType.of(distance_km) is race_type
+
+
+def test_round_km_rounds_halves_up():
+    assert [round_km(km) for km in (14.25, 14.5, 19.5, 20.49)] == [14, 15, 20, 20]

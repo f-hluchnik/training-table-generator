@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from ttg.calendar import Calendar, monday_of, monday_on_or_after, plan_calendar
+from ttg.calendar import Calendar, monday_of, monday_on_or_after, plan_calendar, plan_start
 from ttg.model import Race, SeasonError
 
 from support import TODAY, season
@@ -33,6 +33,17 @@ def test_monday_of(day, monday):
 )
 def test_monday_on_or_after(day, monday):
     assert monday_on_or_after(day) == monday
+
+
+def test_plan_start_is_the_week_of_start_or_the_next_monday():
+    assert plan_start(date(2027, 9, 2), TODAY) == date(2027, 8, 30)
+    assert plan_start(None, date(2027, 8, 31)) == date(2027, 9, 6)
+
+
+def test_whole_weeks_end_on_a_sunday():
+    calendar = Calendar.of_weeks(date(2027, 8, 30), 9)
+    assert calendar.last_day == date(2027, 10, 31)
+    assert calendar.weeks == 9
 
 
 def test_reference_2026_months_follow_the_thursday():

@@ -7,7 +7,6 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from ttg.model import EasyRuns, LongRun, Race, SeasonError, Session, Week, WeekOverride
-from ttg.sessions import round_km
 
 
 def apply_overrides(
@@ -36,20 +35,10 @@ def apply_overrides(
             quality=quality,
             quality_km=quality_km(quality, week.number),
             long_run=long,
-            long_run_km=counted_long_run_km(long),
             note=week.note if override.note is None else override.note,
         )
 
     return tuple(overridden(week, by_week[week.number]) if week.number in by_week else week for week in weeks)
-
-
-def counted_long_run_km(long: LongRun | Race | None) -> int:
-    """The km a long-run cell adds to the week."""
-    if isinstance(long, LongRun):
-        return long.km
-    if isinstance(long, Race) and not long.is_key:
-        return round_km(long.distance_km)  # a C race counts, an A or B race does not (owner, S5)
-    return 0
 
 
 def _check_no_race_overridden(week: Week, override: WeekOverride) -> None:

@@ -392,7 +392,7 @@ Proposed by the architect, agreed by the owner. Details and sources in `TRAINING
 ## Session S5 (13 Nov 2026)
 
 ### D-030 Week expansion rules (T-06)
-How `ttg.expand` turns phases into weeks. The numbers are named constants in `ttg.expand`, `ttg.long_run` and `ttg.sessions`; sources in `TRAINING_MODEL.md` §4 and §6.
+How `ttg.expand` turns phases into weeks. The numbers are named constants in `ttg.race_plan` (`ttg.expand` until T-39), `ttg.long_run` and `ttg.sessions`; sources in `TRAINING_MODEL.md` §4 and §6.
 
 *Agreed with the owner in S5:*
 - **No overrides only to copy the reference.** `seasons/2026.toml` keeps the overrides of S1; every other difference from the reference sheet is listed in `tests/test_golden_2026.py` with its reason (amends the plan in D-020 and `TRAINING_MODEL.md` §4 to override the 2026 deload depth).

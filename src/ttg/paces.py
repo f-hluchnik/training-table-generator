@@ -61,6 +61,14 @@ class Pace:
             raise ValueError("a pace must be greater than 0:00")
         return pace
 
+    @property
+    def km_per_minute(self) -> float:
+        return SECONDS_PER_MINUTE / self.seconds_per_km
+
+    def minutes_for(self, km: float) -> float:
+        """How long `km` take at this pace."""
+        return km * self.seconds_per_km / SECONDS_PER_MINUTE
+
     def format(self) -> str:
         """Format as "m:ss", rounded to whole seconds."""
         minutes, seconds = divmod(round(self.seconds_per_km), SECONDS_PER_MINUTE)

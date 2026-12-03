@@ -24,6 +24,7 @@ from ttg.model import (
     WarningCode,
     Week,
     WeekKind,
+    round_km,
 )
 from ttg.paces import derive_paces
 from ttg.sessions import (
@@ -33,7 +34,6 @@ from ttg.sessions import (
     MAX_INTERVAL_SHARE_OF_WEEK,
     MAX_THRESHOLD_MINUTES,
     interval_limit_km,
-    round_km,
     work_km,
     work_minutes,
 )

@@ -11,8 +11,22 @@ from types import MappingProxyType
 from typing import Any
 
 from ttg import beginner
-from ttg.model import Load, LongRun, Phase, PhaseKind, Plan, Race, RaceType, Session, SessionType, Week, WeekKind
-from ttg.sessions import RECOVERY_JOG_MINUTES, STRIDES_COUNT, STRIDES_SECONDS, half_easy_run_km, round_km
+from ttg.model import (
+    Load,
+    LongRun,
+    Phase,
+    PhaseKind,
+    Plan,
+    Race,
+    RaceType,
+    Session,
+    SessionType,
+    Week,
+    WeekKind,
+    round_km,
+)
+from ttg.paces import SECONDS_PER_MINUTE
+from ttg.sessions import RECOVERY_JOG_MINUTES, STRIDES_COUNT, STRIDES_SECONDS, half_easy_run_km
 
 # 2: `weeks[].phase` added, `gauge.km_per_box` dropped (D-037).
 # 3: `weeks[].phase_short` added (D-044).
@@ -61,7 +75,7 @@ HILLS_LABEL = "hard uphill effort, jog down"
 # when an override puts them on the sheet.
 CONVERSATIONAL_TEXT = "conversational"
 # [owner, S13] An easy pace slower than 7:00/km is not printed: run by the talk test instead (D-066).
-SLOWEST_PRINTED_EASY_SECONDS = 7 * 60
+SLOWEST_PRINTED_EASY_SECONDS = 7 * SECONDS_PER_MINUTE
 BEGINNER_STRIDES_TEXT = "easy run"
 BEGINNER_HILLS_LABEL = "strong uphill effort, walk or jog down"
 FARTLEK_LABEL = "comfortably hard, then walk or jog as long"
@@ -76,7 +90,6 @@ ONLY_WHEN_USED_CODES = frozenset({"F", "MP"})
 NO_SESSION = "–"
 # Typographic signs, in the table and the legend alike: `H: 6×1′`, `6×20″` (D-048).
 TIMES, MINUTES, SECONDS = "×", "′", "″"
-SECONDS_PER_MINUTE = 60
 RACE_TEXT = "RACE"
 GOAL_TEXT = "GOAL"  # a distance by a date, not an event (D-054)
 STRIDES_TEXT = "S"

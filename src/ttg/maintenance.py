@@ -6,7 +6,7 @@ faster. The deload's long run is the standard one. Pure (D-013).
 """
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import date
 
 from ttg import beginner, long_run
@@ -24,16 +24,16 @@ from ttg.model import (
     SessionType,
     Week,
     WeekKind,
+    round_km,
 )
-from ttg.overrides import apply_overrides, counted_long_run_km
+from ttg.overrides import apply_overrides
 from ttg.paces import TrainingPaces
 from ttg.sessions import (
     BUILD_ROTATION,
     RUNS_THAT_ARE_NOT_EASY,
-    half_easy_run_km,
     no_session,
     progression_session,
-    round_km,
+    reduced_easy_runs,
     session_km,
     strides_session,
     with_added_km,
@@ -95,7 +95,6 @@ class MaintenanceExpander:
             runs = self._reduced(runs)
         self._built_runs[number], self._week_runs[number] = self._runs, runs
         easy, quality = self._easy_and_quality(kind, runs, long_km)
-        long = LongRun(long_km)
         return Week(
             number=number,
             days=self._calendar.days(number),
@@ -106,8 +105,7 @@ class MaintenanceExpander:
             easy=easy,
             quality=quality,
             quality_km=self._quality_km(quality, number),
-            long_run=long,
-            long_run_km=counted_long_run_km(long),
+            long_run=LongRun(long_km),
         )
 
     # --- progression --------------------------------------------------------------
@@ -123,9 +121,7 @@ class MaintenanceExpander:
 
     def _reduced(self, runs: tuple[int, ...]) -> tuple[int, ...]:
         """A deload's runs: a beginner's each a little shorter, otherwise the last one halved (D-022)."""
-        if self.season.load.beginner:
-            return beginner.reduced(runs)
-        return (*runs[:-1], half_easy_run_km(runs[-1])) if runs else ()
+        return beginner.reduced(runs) if self.season.load.beginner else reduced_easy_runs(runs)
 
     # --- the faster run -----------------------------------------------------------
 
@@ -174,7 +170,7 @@ class MaintenanceExpander:
 
     # --- the rest of an expander --------------------------------------------------
 
-    def warnings(self, weeks: tuple[Week, ...]) -> tuple[PlanWarning, ...]:
+    def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
         return ()  # without races, nothing but the checks of `ttg.checks` applies
 
     def with_overrides(self, weeks: tuple[Week, ...]) -> tuple[Week, ...]:

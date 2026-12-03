@@ -22,6 +22,12 @@ def test_format_rounds_to_whole_seconds(seconds, text):
     assert Pace(seconds).format() == text
 
 
+def test_time_and_distance_at_a_pace():
+    pace = Pace.parse("5:00")
+    assert pace.km_per_minute == pytest.approx(0.2)
+    assert pace.minutes_for(10) == pytest.approx(50)
+
+
 def test_paces_order_by_speed():
     assert Pace.parse("4:15") < Pace.parse("4:30")
 

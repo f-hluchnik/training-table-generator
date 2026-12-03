@@ -16,7 +16,7 @@ from ttg.sessions import (
     marathon_pace_session,
     no_session,
     progression_session,
-    round_km,
+    reduced_easy_runs,
     session_km,
     strides_session,
     taper_session,
@@ -126,10 +126,6 @@ def test_taper_session_is_short_threshold_work():
     assert taper_session(before_marathon_or_longer=False) == Session(T, reps=4, km=1)
 
 
-def test_round_km_rounds_halves_up():
-    assert [round_km(km) for km in (14.25, 14.5, 19.5, 20.49)] == [14, 15, 20, 20]
-
-
 # (type, reps, minutes) of the quality runs of the 2026 plan, weeks 1–3, 5–7, 9–11, 13–15
 # (the build rotation H → I → T, so occurrence = index // 3; the rotation itself is tested in
 # tests/test_expand.py),
@@ -195,6 +191,11 @@ def test_strides_run_is_half_an_easy_run_and_no_session_is_zero():
 )
 def test_easy_runs(runs, pattern, expected):
     assert easy_run_kms(12, runs, pattern) == expected
+
+
+def test_a_reduced_week_halves_only_the_last_easy_run():
+    assert reduced_easy_runs((12, 10, 9)) == (12, 10, 5)
+    assert reduced_easy_runs(()) == ()
 
 
 def test_reduced_easy_run_rounds_up_to_whole_km():
