@@ -2,7 +2,7 @@
 
 The phase layout and the long run's deload, taper and restart are the standard ones; what differs is
 here: how a week's runs grow, the long-run caps, the easy runs, which quality run a week gets, and a plan
-without a race. `ttg.expand` applies them. Pure (D-013).
+without a race. `ttg.beginner_plan` applies them. Pure (D-013).
 
 Studies give novices no progression numbers: a 10 % rule did not prevent injuries [source 21], and
 the evidence on load changes is very limited [source 42]. The numbers follow established beginner

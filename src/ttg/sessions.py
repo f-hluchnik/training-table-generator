@@ -3,7 +3,7 @@
 Salvaged from the prototype (D-014): the H/I/T progressions and the quality-km
 estimate, which reproduce the 2026 sessions (docs/TRAINING_MODEL.md §1, §3, §4).
 Everything here is a pure function of an occurrence index; which week gets which
-session is decided by `expand` (T-06).
+session is decided by the expanders (`ttg.expand`).
 """
 
 import math

@@ -6,7 +6,7 @@ faster. The deload's long run is the standard one. Pure (D-013).
 """
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import date
 
 from ttg import beginner, long_run
@@ -170,7 +170,7 @@ class MaintenanceExpander:
 
     # --- the rest of an expander --------------------------------------------------
 
-    def warnings(self, weeks: tuple[Week, ...]) -> tuple[PlanWarning, ...]:
+    def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
         return ()  # without races, nothing but the checks of `ttg.checks` applies
 
     def with_overrides(self, weeks: tuple[Week, ...]) -> tuple[Week, ...]:

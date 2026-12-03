@@ -39,7 +39,12 @@ Modules of the package `ttg`. Everything marked *pure* follows D-013.
 | `layout` | backward phase layout, compression, layout warnings (`TRAINING_MODEL.md` §5) | yes |
 | `sessions` | session catalogue, progressions, km estimate (§1, §3, §4) | yes |
 | `long_run` | long-run growth, caps, deload, taper and restart (§4, §6) | yes |
-| `expand` | phase rules → weeks; applies `[overrides]` (D-030); collects every warning (D-037) | yes |
+| `expand` | season → plan: picks the expander for the kind of plan (`Expander`), collects every warning (D-037) | yes |
+| `race_plan` | a trained runner's phase rules → weeks (D-030) | yes |
+| `beginner_plan` | a beginner's weeks: `race_plan` with the rules of `beginner` (D-054) | yes |
+| `beginner` | the beginner's rules and numbers (`TRAINING_MODEL.md` §11) | yes |
+| `maintenance` | a plan without a race: its weeks (D-075) | yes |
+| `overrides` | applies `[overrides]` to the expanded weeks (D-030) | yes |
 | `easy_runs` | a trained runner's easy runs from week to week (D-059, D-068) | yes |
 | `checks` | warnings C3–C12 (§7); C1 and C2 come from the layout and the expansion | yes |
 | `export` | `Plan` → JSON-ready dict including display strings (D-012) | yes |
@@ -116,7 +121,7 @@ A quality session is `{ type, reps, minutes | km }`. `type` is `"H"`, `"I"`, `"T
 20 = { quality = { type = "MP", reps = 3, km = 3 }, note = "check" }
 ```
 
-**Errors** (nothing is built; the message names the field, e.g. `race[2].date: …`): unknown field, wrong type, value out of range, missing required field, `start` together with `weeks` (except in a maintenance plan), a race in a maintenance plan, a race ending before `start`, duplicate race names, `end` before `date`, a phase length on a C race, a race before week 1 when the start comes from `weeks` or defaults to next Monday (checked when the calendar is built, `ttg.calendar`), an override for a week past the end of the plan (`overrides.N`, checked by `ttg.expand`), an override that would replace a race in its cell (D-038).
+**Errors** (nothing is built; the message names the field, e.g. `race[2].date: …`): unknown field, wrong type, value out of range, missing required field, `start` together with `weeks` (except in a maintenance plan), a race in a maintenance plan, a race ending before `start`, duplicate race names, `end` before `date`, a phase length on a C race, a race before week 1 when the start comes from `weeks` or defaults to next Monday (checked when the calendar is built, `ttg.calendar`), an override for a week past the end of the plan (`overrides.N`, checked by `ttg.overrides`), an override that would replace a race in its cell (D-038).
 
 An override changes only its own week; the progressions of the following weeks ignore it (D-030).
 
