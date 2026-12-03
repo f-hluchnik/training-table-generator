@@ -24,6 +24,7 @@ from ttg.model import (
     SessionType,
     Week,
     WeekKind,
+    round_km,
 )
 from ttg.overrides import apply_overrides, counted_long_run_km
 from ttg.paces import TrainingPaces
@@ -33,7 +34,6 @@ from ttg.sessions import (
     half_easy_run_km,
     no_session,
     progression_session,
-    round_km,
     session_km,
     strides_session,
     with_added_km,

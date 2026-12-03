@@ -16,9 +16,8 @@ from enum import Enum, auto
 from types import MappingProxyType
 
 from ttg.calendar import ONE_WEEK, monday_of, monday_on_or_after
-from ttg.model import Load, Race, RaceType, Season, Session, SessionType, WeekKind
+from ttg.model import Load, Race, RaceType, Season, Session, SessionType, WeekKind, round_km
 from ttg.paces import Pace
-from ttg.sessions import round_km
 
 # --- the runs of a week -----------------------------------------------------
 
@@ -166,7 +165,7 @@ def long_run_cap(race: Race, easy: Pace) -> int:
             return round_km(SHORT_RACE_CAP_SHARE * race.distance_km)
         case RaceType.HALF:
             return HALF_CAP_KM
-    three_hours_km = round_km(LONG_RACE_CAP_MINUTES * 60 / easy.seconds_per_km)
+    three_hours_km = round_km(LONG_RACE_CAP_MINUTES * easy.km_per_minute)
     return min(LONG_RACE_CAP_KM, three_hours_km)
 
 
@@ -251,8 +250,7 @@ def quality_of(kind: WeekKind, number: int, run_km: int, total_beginner: bool) -
 
 
 def hard_minutes_limit(week_km: int, easy: Pace) -> float:
-    week_minutes = week_km * easy.seconds_per_km / 60
-    return min(MAX_HARD_MINUTES, MAX_HARD_SHARE_OF_WEEK * week_minutes)
+    return min(MAX_HARD_MINUTES, MAX_HARD_SHARE_OF_WEEK * easy.minutes_for(week_km))
 
 
 def effort_step(session_type: SessionType, highest: int, limit_minutes: float) -> int | None:

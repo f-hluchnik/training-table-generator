@@ -6,8 +6,7 @@ Applied after the weeks are expanded, so they never change the progressions. Pur
 from collections.abc import Callable
 from dataclasses import replace
 
-from ttg.model import EasyRuns, LongRun, Race, SeasonError, Session, Week, WeekOverride
-from ttg.sessions import round_km
+from ttg.model import EasyRuns, LongRun, Race, SeasonError, Session, Week, WeekOverride, round_km
 
 
 def apply_overrides(

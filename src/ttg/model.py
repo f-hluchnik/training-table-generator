@@ -7,6 +7,7 @@ hold already-validated data. The plan side (phases, weeks, the plan) is built by
 """
 
 import datetime as dt  # not `from datetime import date`: `Race.date` would shadow the type
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -68,6 +69,12 @@ HALF_MARATHON_KM = 21.0975
 RACE_DISTANCE_SLACK_KM = 0.1
 # [owner, S13] "Marathon distance or longer", counted from a round 42 km (D-059, D-062).
 MARATHON_OR_LONGER_FROM_KM = 42.0
+
+
+def round_km(km: float) -> int:
+    """Whole km as printed on the sheet (D-025), halves rounded up."""
+    return math.floor(km + 0.5)
+
 
 # D-078: the note a maintenance plan carries, and its rules [owner]: take it lightly, other things first.
 # Keeping the faster run matters most for keeping fitness [source 50].

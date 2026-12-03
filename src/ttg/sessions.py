@@ -10,8 +10,8 @@ import math
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 
-from ttg.model import EasyRuns, Session, SessionType
-from ttg.paces import SECONDS_PER_MINUTE, Pace, TrainingPaces
+from ttg.model import EasyRuns, Session, SessionType, round_km
+from ttg.paces import Pace, TrainingPaces
 
 # A week has one quality run and one long run; the rest are easy runs (D-016).
 RUNS_THAT_ARE_NOT_EASY = 2
@@ -188,7 +188,7 @@ def marathon_long_run_mp_km(occurrence: int, mp: Pace) -> int:
 
 def _max_marathon_pace_km(mp: Pace) -> int:
     """Whole km that fit into the MP cap."""
-    return math.floor(MAX_MARATHON_PACE_MINUTES * _km_per_minute(mp))
+    return math.floor(MAX_MARATHON_PACE_MINUTES * mp.km_per_minute)
 
 
 def taper_session(before_marathon_or_longer: bool) -> Session:
@@ -229,11 +229,6 @@ def progression_session(
         case SessionType.MARATHON_PACE:
             return marathon_pace_session(occurrence, paces.mp)
     raise ValueError(f"{session_type} has no progression")
-
-
-def round_km(km: float) -> int:
-    """Whole km as printed on the sheet (D-025), halves rounded up."""
-    return math.floor(km + 0.5)
 
 
 def half_easy_run_km(easy_run_km: int) -> int:
@@ -281,25 +276,24 @@ def session_km(session: Session, paces: TrainingPaces, easy_run_km: int) -> floa
         return 0.0
     if session.type is SessionType.STRIDES:
         return float(half_easy_run_km(easy_run_km))
-    easy_km_per_minute = _km_per_minute(paces.easy)
     # Hill and fartlek efforts count at easy pace.
     work = work_km(session, _effort_pace(session.type, paces))
     recoveries = (_reps(session) - 1) * _recovery_minutes(session)
     easy_minutes = WARMUP_MINUTES + COOLDOWN_MINUTES + recoveries
-    return work + easy_minutes * easy_km_per_minute
+    return work + easy_minutes * paces.easy.km_per_minute
 
 
 def work_km(session: Session, pace: Pace) -> float:
     """Km of work (recoveries excluded) at `pace`, for repetitions given in minutes or in km."""
     if session.km is not None:
         return _reps(session) * session.km
-    return _reps(session) * _rep_minutes(session) * _km_per_minute(pace)
+    return _reps(session) * _rep_minutes(session) * pace.km_per_minute
 
 
 def work_minutes(session: Session, pace: Pace) -> float:
     """Minutes of work (recoveries excluded) at `pace`, for repetitions given in minutes or in km."""
     if session.km is not None:
-        return _reps(session) * session.km / _km_per_minute(pace)
+        return _reps(session) * session.km / pace.km_per_minute
     return _reps(session) * _rep_minutes(session)
 
 
@@ -334,7 +328,3 @@ def _recovery_minutes(session: Session) -> float:
     if session.type in EQUAL_RECOVERY_TYPES and session.minutes:
         return session.minutes
     return RECOVERY_JOG_MINUTES
-
-
-def _km_per_minute(pace: Pace) -> float:
-    return SECONDS_PER_MINUTE / pace.seconds_per_km

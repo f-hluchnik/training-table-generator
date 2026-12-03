@@ -7,8 +7,7 @@ printed (D-025). Pure (D-013).
 from collections.abc import Mapping
 from types import MappingProxyType
 
-from ttg.model import RaceType
-from ttg.sessions import round_km
+from ttg.model import RaceType, round_km
 
 # +2 km per loading week [2026: +2–3 km]. Long-run guidance is usually an absolute
 # step of 1–2 miles a week [source 22]; the 10 % rule is about weekly volume and has

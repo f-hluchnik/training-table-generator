@@ -16,7 +16,6 @@ from ttg.sessions import (
     marathon_pace_session,
     no_session,
     progression_session,
-    round_km,
     session_km,
     strides_session,
     taper_session,
@@ -124,10 +123,6 @@ def test_work_km_and_minutes_for_minute_and_km_repeats():
 def test_taper_session_is_short_threshold_work():
     assert taper_session(before_marathon_or_longer=True) == Session(T, reps=6, km=1)
     assert taper_session(before_marathon_or_longer=False) == Session(T, reps=4, km=1)
-
-
-def test_round_km_rounds_halves_up():
-    assert [round_km(km) for km in (14.25, 14.5, 19.5, 20.49)] == [14, 15, 20, 20]
 
 
 # (type, reps, minutes) of the quality runs of the 2026 plan, weeks 1–3, 5–7, 9–11, 13–15

@@ -23,8 +23,9 @@ from ttg.model import (
     Week,
     WeekKind,
     WeekOverride,
+    round_km,
 )
-from ttg.sessions import capped_interval_session, interval_limit_km, interval_session, round_km, work_km
+from ttg.sessions import capped_interval_session, interval_limit_km, interval_session, work_km
 from ttg.spec import load_season
 
 import support
