@@ -245,8 +245,12 @@ Changed, both languages (the README where it said the same): the sentence is gon
 
 Checked against the code: the example paces (3:30:02 → 5:37, 4:40, 4:18, 4:59), phase lengths and caps, the example season (two C races and a marathon), the 2026 threshold anecdote (TRAINING_MODEL §2), the beginner and maintenance rules, the warning thresholds, the form's behaviour with an empty result. Tests, HTML and JSON blocks parse; pages viewed in headless Chrome. Not verified: jsDelivr's actual compression of the Pyodide files (not reachable from the sandbox), offline use after the first load (the page no longer promises it).
 
-### T-41 AI disclosure in the footer — in review
-*Owner, S16:* say honestly, and briefly, that AI was used heavily for the project and for the 2026 plan it grew from, and what the author's own part is: the colouring-in sheet, a real season, and checking and pushing back on AI suggestions. Both landing pages' footers; "It began as one runner's hand-made plan" is dropped, since "hand-made" no longer told the whole story. The generator pages have no footer and are unchanged.
+### T-41 AI disclosure; "Training table" instead of "generator" — in review
+*Owner, S16:* say honestly, briefly and without making it sound like AI slop, that AI was used heavily for the project and for the 2026 plan it grew from, and what the author's own part is (the colouring-in sheet from his own running, checking and pushing back on AI suggestions); in the README too, and in a footer on the form's pages. Then: drop "generator", which sounds like generative AI.
+
+Built: the note ("This project was made with a lot of help from AI, …") in the footer of all four pages, both languages, and in the README's introduction; the form's pages gain the landing pages' footer, hidden in print (`no-print`) so it never lands on the sheet. "It began as one runner's hand-made plan" is dropped. The site is called *Training table* / *Tréninková tabulka*; the browser page is "the online form", the command line `ttg`. Unchanged, so no link breaks: the paths (`/generator/`), the repository's name, file names and code identifiers; internal docs (PLAN, DECISIONS) keep "generator page" as history.
+
+Checked: tests, HTML and JSON blocks parse, no visible "generator" left on the site; the footers viewed in headless Chrome, and the form page's footer is hidden under print media.
 
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
