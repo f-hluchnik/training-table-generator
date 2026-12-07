@@ -43,7 +43,7 @@ EFFORTS = {SessionType.FARTLEK, SessionType.HILLS}
 
 
 def beginner_plan(*races: Race, paces: Paces = NO_RESULT, **load: int):
-    fields = {"easy_run_km": 1, "long_run_km": 3, "runs_per_week": 3} | load
+    fields = {"easy_run_km": 1, "long_run_km": 3, "runs_per_week": 3, "grow_easy_runs": True} | load
     load_ = Load(beginner=True, **fields)
     return expand(season(*(races or (TEN_K,)), paces=paces, load=load_, start=START), TODAY)
 

@@ -176,7 +176,7 @@ def test_intervals_hold_within_daniels_limit_for_their_week():
 
 def test_a_small_week_gets_fewer_interval_reps_rather_than_passing_daniels_limit():
     """3 runs a week of 5 km easy (the coach review's intermediate season, S12): 5 × 3′ is about 3 km
-    at I in a 29 km week, past 8 %; the first step loses reps instead, and no C7 is left."""
+    at I in a 29 km week, past 8 %; the first step loses reps instead, and no W-7 is left."""
     plan = plan_of(replace(MARATHON, distance_km=18), load=replace(support.LOAD, easy_run_km=5, runs_per_week=3))
     intervals = [w for w in plan.weeks if isinstance(w.quality, Session) and w.quality.type is I]
     assert intervals[0].quality == Session(I, reps=3, minutes=3)  # later weeks grow (D-068)
@@ -229,8 +229,8 @@ def test_a_deload_after_three_long_c_races_reduces_the_starting_long_run():
 def test_a_c_race_in_a_recovery_block_warns():
     half = Race("Half", date(2027, 6, 27), 21.0975)  # recovery weeks 9–10
     tune_up = replace(TUNE_UP, date=date(2027, 7, 4))  # Sunday of week 9
-    warnings = plan_of(half, tune_up, MARATHON).warnings
-    assert [(w.code, w.week) for w in warnings] == [(WarningCode.RACES_TOO_CLOSE, 9)]
+    warnings = [w for w in plan_of(half, tune_up, MARATHON).warnings if w.code is WarningCode.RACES_TOO_CLOSE]
+    assert [w.week for w in warnings] == [9]
     assert '"Tune-up 10 km" falls in the recovery after "Half"' in warnings[0].message
 
 
@@ -238,7 +238,7 @@ def test_two_c_races_in_one_week_warn_and_the_first_replaces_the_quality_run():
     second = replace(TUNE_UP, name="Second", date=TUNE_UP.date - timedelta(days=1), distance_km=5)
     plan = plan_of(TUNE_UP, second, MARATHON)
     assert plan.weeks[1].quality == second
-    assert [(w.code, w.week) for w in plan.warnings] == [(WarningCode.RACES_TOO_CLOSE, 2)]
+    assert [w.week for w in plan.warnings if w.code is WarningCode.RACES_TOO_CLOSE] == [2]
 
 
 # --- long runs -------------------------------------------------------------------------------

@@ -261,7 +261,7 @@ def test_a_chosen_level_is_kept():
         ({}, False),
         ({"paces": {"race_result": {"distance_km": "", "time": ""}}}, True),  # no race time
         ({"race": []}, True),  # just start running
-        ({"load": {"easy_run_km": "3", "long_run_km": "8"}}, True),  # below a marathon's 10 km (C11)
+        ({"load": {"easy_run_km": "3", "long_run_km": "8"}}, True),  # below a marathon's 10 km (W-11)
         ({"load": {"easy_run_km": "3", "long_run_km": "10"}}, False),
     ],
 )

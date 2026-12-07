@@ -18,7 +18,7 @@ from ttg.spec import load_season
 from support import SEASONS, TODAY, season
 
 BUILD, SPECIFIC, TAPER, RECOVERY = PhaseKind.BUILD, PhaseKind.SPECIFIC, PhaseKind.TAPER, PhaseKind.RECOVERY
-C1, C2 = WarningCode.RACES_TOO_CLOSE, WarningCode.PLAN_TOO_SHORT
+W1, W2 = WarningCode.RACES_TOO_CLOSE, WarningCode.PLAN_TOO_SHORT
 
 MARATHON = Race("Marathon", date(2027, 10, 10), 42.195)
 
@@ -51,7 +51,7 @@ def test_reference_2026_matches_the_reference_phases():
     ]
     assert warnings(layout) == [
         (
-            C1,
+            W1,
             23,
             '"Běhej Lesy Lednice": specific block shortened from 6 to 2 weeks '
             '("Beskydská sedmička" and "Běhej Lesy Lednice" are too close)',
@@ -71,7 +71,7 @@ def test_2026_with_default_lengths_compresses_the_marathon_block_to_one_week():
         (SPECIFIC, 21, 21, "Běhej Lesy Lednice"),
         (TAPER, 22, 23, "Běhej Lesy Lednice"),
     ]
-    assert [warning.code for warning in layout.warnings] == [C1]
+    assert [warning.code for warning in layout.warnings] == [W1]
 
 
 def test_one_race():
@@ -92,8 +92,8 @@ def test_two_a_races_three_weeks_apart_keep_the_taper():
         (TAPER, 12, 13, "Marathon"),
     ]
     assert warnings(layout) == [
-        (C1, 13, '"Half": recovery shortened from 2 to 1 week ("Half" and "Marathon" are too close)'),
-        (C1, 13, '"Marathon": specific block shortened from 6 to 0 weeks ("Half" and "Marathon" are too close)'),
+        (W1, 13, '"Half": recovery shortened from 2 to 1 week ("Half" and "Marathon" are too close)'),
+        (W1, 13, '"Marathon": specific block shortened from 6 to 0 weeks ("Half" and "Marathon" are too close)'),
     ]
 
 
@@ -109,7 +109,7 @@ def test_six_week_plan_for_a_marathon_keeps_the_taper_and_warns():
     layout = lay_out(season(MARATHON, weeks=6), TODAY)
     assert phases(layout) == [(SPECIFIC, 1, 4, "Marathon"), (TAPER, 5, 6, "Marathon")]
     assert warnings(layout) == [
-        (C2, 6, '"Marathon": specific block shortened from 6 to 4 weeks (the plan starts too late)'),
+        (W2, 6, '"Marathon": specific block shortened from 6 to 4 weeks (the plan starts too late)'),
     ]
 
 
@@ -147,9 +147,9 @@ def test_races_in_consecutive_weeks():
         (TAPER, 11, 11, "Half"),
     ]
     assert [(code, message.split(" (")[0]) for code, _, message in warnings(layout)] == [
-        (C1, '"Marathon": recovery shortened from 2 to 0 weeks'),
-        (C1, '"Half": specific block shortened from 4 to 0 weeks'),
-        (C1, '"Half": taper shortened from 2 to 1 week'),
+        (W1, '"Marathon": recovery shortened from 2 to 0 weeks'),
+        (W1, '"Half": specific block shortened from 4 to 0 weeks'),
+        (W1, '"Half": taper shortened from 2 to 1 week'),
     ]
 
 
@@ -158,7 +158,7 @@ def test_two_races_in_the_same_week_share_one_race_week():
     layout = lay_out(season(saturday, MARATHON, start=date(2027, 5, 3)), TODAY)
     assert phases(layout) == [(BUILD, 1, 15, None), (SPECIFIC, 16, 21, "Marathon"), (TAPER, 22, 23, "Marathon")]
     assert warnings(layout) == [
-        (C1, 23, '"10 km" and "Marathon" are in the same week: one race week, no recovery after "10 km"'),
+        (W1, 23, '"10 km" and "Marathon" are in the same week: one race week, no recovery after "10 km"'),
     ]
 
 

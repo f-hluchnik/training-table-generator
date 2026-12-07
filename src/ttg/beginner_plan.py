@@ -59,7 +59,7 @@ class BeginnerExpander(RaceExpander):
     def _total_beginner_step(self, kind: WeekKind, target: Race, last_km: int) -> int:
         """A step every loading week, to the long run and an easy run in turn (D-069)."""
         cap = self._beginner_long_run_cap(kind, target)
-        longer_slots = beginner.grown(self._slots, min(beginner.TOTAL_BEGINNER_EASY_CAP_KM, last_km))
+        longer_slots = self._grown_slots(min(beginner.TOTAL_BEGINNER_EASY_CAP_KM, last_km))
         easy_turn = self._total_beginner_steps % 2 == 1
         takes_easy_run = longer_slots is not None and (easy_turn or last_km >= cap)
         if not takes_easy_run and last_km >= cap:
@@ -69,6 +69,10 @@ class BeginnerExpander(RaceExpander):
             self._slots = longer_slots
             return last_km
         return last_km + beginner.STEP_KM
+
+    def _grown_slots(self, cap_km: int) -> tuple[int, ...] | None:
+        """The slots with the shortest one longer; None when it may not grow (at its cap, or not asked for, D-079)."""
+        return beginner.grown(self._slots, cap_km) if self.season.load.grow_easy_runs else None
 
     def _beginner_long_run_cap(self, kind: WeekKind, target: Race) -> int:
         """This week's long-run cap: a share of the race's cap until the race-specific block."""
@@ -89,7 +93,7 @@ class BeginnerExpander(RaceExpander):
         cap = self._beginner_long_run_cap(kind, target)
         step_km = beginner.long_run_step_km(last_km, specific)
         longer_km = min(last_km + step_km, cap) if last_km < cap else None
-        longer_slots = beginner.grown(self._slots, beginner.easy_run_cap(target, last_km))
+        longer_slots = self._grown_slots(beginner.easy_run_cap(target, last_km))
         long_run_may_grow = specific or beginner.long_run_may_grow(last_km, self._long_run_weeks_held)
         # Only one easy run has to catch up, so with more runs the long run is not held back (T-29).
         easy_runs_first = not specific and beginner.easy_runs_catch_up(last_km, max(self._slots))
@@ -99,7 +103,7 @@ class BeginnerExpander(RaceExpander):
             return last_km
         if longer_km is None or not long_run_may_grow:
             return last_km
-        if specific and longer_km > standard_cap:
+        if specific and longer_km > standard_cap and self.season.load.grow_easy_runs:
             self._slots = beginner.peak_easy_runs(self._slots)  # the easy runs grow with the peak (D-063)
         return longer_km
 

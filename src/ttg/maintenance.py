@@ -1,8 +1,8 @@
 """A maintenance plan: no race, keep fit (TRAINING_MODEL.md §12, D-075–D-077).
 
 One phase of 3:1 cycles. The first cycle is what the runner runs now; each later cycle adds a
-kilometre to the long run and one to an easy run, up to a modest ceiling. One run a week is a little
-faster. The deload's long run is the standard one. Pure (D-013).
+kilometre to the long run and, if the easy runs may grow (D-079), one to an easy run, up to a modest
+ceiling. One run a week is a little faster. The deload's long run is the standard one. Pure (D-013).
 """
 
 from collections import Counter
@@ -30,6 +30,7 @@ from ttg.overrides import apply_overrides
 from ttg.paces import TrainingPaces
 from ttg.sessions import (
     BUILD_ROTATION,
+    EASY_RUN_CAP_KM,
     RUNS_THAT_ARE_NOT_EASY,
     no_session,
     progression_session,
@@ -111,12 +112,19 @@ class MaintenanceExpander:
     # --- progression --------------------------------------------------------------
 
     def _grow(self) -> None:
-        """The next cycle's step: the long run, then the shortest easy run, each up to its ceiling."""
+        """The next cycle's step: the long run, then the shortest easy run, each up to its ceiling.
+
+        The easy runs grow only when the runner asked for it (D-079); the long run always grows.
+        """
         load = self.season.load
         ceiling = min(_ceiling_km(load.long_run_km), MAX_LONG_RUN_KM)
         self._long_km = max(self._long_km, min(self._long_km + GROWTH_STEP_KM, ceiling))
+        if not load.grow_easy_runs:
+            return
         # An easy run stays shorter than the long run.
-        easy_ceiling = min(_ceiling_km(load.easy_run_km), self._long_km - beginner.EASY_RUN_BELOW_LONG_RUN_KM)
+        easy_ceiling = min(
+            _ceiling_km(load.easy_run_km), self._long_km - beginner.EASY_RUN_BELOW_LONG_RUN_KM, EASY_RUN_CAP_KM
+        )
         self._runs = with_added_km(self._runs, GROWTH_STEP_KM, easy_ceiling)
 
     def _reduced(self, runs: tuple[int, ...]) -> tuple[int, ...]:

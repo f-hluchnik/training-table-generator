@@ -52,7 +52,7 @@ def generate(form: Mapping[str, Any], today: dt.date) -> Generated:
 
 def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
     """The form with its level: the visitor's choice, or the beginner's when the visitor left it open
-    and gave no race, no race time, or a first long run below where plans for the race start (C11, D-054).
+    and gave no race, no race time, or a first long run below where plans for the race start (W-11, D-054).
     A maintenance plan has no race to judge by, so only a missing race time suggests it."""
     load = form.get("load", {})
     if load.get("beginner") in (True, False):
@@ -161,7 +161,7 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
 
 def _load(form: Mapping[str, Any]) -> dict[str, Any]:
     load = _convert(form, "load", {"easy_run_km": _integer, "long_run_km": _integer, "runs_per_week": _integer})
-    flags = {flag: True for flag in ("beginner", "maintenance") if form.get(flag) is True}
+    flags = {flag: True for flag in ("beginner", "maintenance", "grow_easy_runs") if form.get(flag) is True}
     return {**flags, **load}
 
 

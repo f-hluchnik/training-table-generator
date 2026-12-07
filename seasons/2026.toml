@@ -26,7 +26,7 @@ distance_km = 42.195   # its specific block is compressed to 2 weeks, with a war
 race_result = { distance_km = 42.195, time = "3:30:02" }
 easy = "5:30"
 mp = "4:58"
-threshold = "4:30"     # about 10 s/km faster than derived: expected warning C8
+threshold = "4:30"     # about 10 s/km faster than derived: expected warning W-8
 interval = "4:15"
 
 [load]

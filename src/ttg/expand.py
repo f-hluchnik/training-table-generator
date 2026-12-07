@@ -38,7 +38,7 @@ class Expander(Protocol):
 def expand(season: Season, today: date) -> Plan:
     """The season's plan, overrides applied, with every warning. Raises SeasonError for invalid overrides.
 
-    A beginner's plan has only the encouraging C12; its sheet is meant to motivate (owner, S11, D-054).
+    A beginner's plan has only the encouraging W-12; its sheet is meant to motivate (owner, S11, D-054).
     """
     paces = season.paces.resolve()
     if season.load.maintenance:

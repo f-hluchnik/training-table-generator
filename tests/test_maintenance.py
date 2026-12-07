@@ -24,7 +24,7 @@ PACES = {"race_result": {"distance_km": 10, "time": "48:00"}}
 
 
 def data(beginner: bool = False, paces: Any = PACES, **load: Any) -> dict[str, Any]:
-    load = {"maintenance": True, "easy_run_km": 10, "long_run_km": 15, **load}
+    load = {"maintenance": True, "easy_run_km": 10, "long_run_km": 15, "grow_easy_runs": True, **load}
     if beginner:
         return {"load": {"beginner": True, **load}}
     return {"paces": paces, "load": load}
@@ -55,11 +55,11 @@ def test_the_first_cycle_is_what_the_runner_runs_now():
 
 
 def test_each_cycle_adds_a_km_to_the_long_run_and_to_one_easy_run():
-    weeks = plan_of(data()).weeks
+    weeks = plan_of(data(easy_run_km=8)).weeks
     assert [(weeks[n].easy, weeks[n].long_run_km) for n in (0, 4, 8)] == [
-        ((10, 10), 15),
-        ((11, 10), 16),
-        ((11, 11), 17),
+        ((8, 8), 15),
+        ((9, 8), 16),
+        ((9, 9), 17),
     ]
 
 
@@ -145,8 +145,8 @@ def test_an_override_changes_only_its_week():
 
 def test_checks_still_warn_but_none_is_about_a_race():
     codes = {str(warning.code) for warning in plan_of(data(runs_per_week=2)).warnings}
-    assert "C4" in codes
-    assert not codes & {"C1", "C2", "C5", "C11", "C12"}
+    assert "W-4" in codes
+    assert not codes & {"W-1", "W-2", "W-5", "W-11", "W-12"}
 
 
 @pytest.mark.parametrize("beginner", [False, True])

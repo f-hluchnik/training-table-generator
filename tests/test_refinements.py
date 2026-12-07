@@ -1,5 +1,6 @@
 """The coaching refinements of S13 (D-059–D-067), on the five runner profiles and at their edges."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -68,13 +69,27 @@ def test_a_35_minute_5_km_prints_no_easy_pace():
 # --- marathon: easy runs, marathon pace ------------------------------------------------
 
 
-def test_easy_runs_grow_one_after_each_deload_towards_the_marathon(advanced):
-    easy = {week.number: week.easy for week in advanced.weeks}
-    assert easy[25] == (10, 10)
-    assert easy[27] == (12, 10)
-    assert easy[31] == easy[43] == (12, 12)
-    assert easy[42] == (12, 6)  # the deload
-    assert easy[44] == (12, 6)  # the taper halves the grown run (D-074)
+def marathon_plan(**load):
+    data = {
+        "race": [{"name": "Marathon", "date": date(2027, 10, 17), "distance_km": 42.2}],
+        "paces": {"race_result": {"distance_km": 10, "time": "45:00"}},
+        "load": {"easy_run_km": 8, "long_run_km": 18, "grow_easy_runs": True, **load},
+        "start": START,
+    }
+    return expand(parse_season(data), TODAY)
+
+
+def test_easy_runs_grow_one_after_each_deload_towards_the_marathon():
+    easy = {week.number: week.easy for week in marathon_plan().weeks}
+    assert easy[3] == (8, 8)
+    assert easy[5] == (10, 8)
+    assert easy[9] == easy[38] == (10, 10)
+    assert easy[40] == (10, 5)  # the taper halves the grown run (D-074)
+
+
+def test_easy_runs_do_not_grow_past_10_km(advanced):
+    assert max(max(week.easy) for week in marathon_plan(easy_run_km=10).weeks) == 10
+    assert max(max(week.easy) for week in advanced.weeks) == 10
 
 
 def test_easy_runs_do_not_grow_towards_the_shorter_b_race(advanced):
@@ -91,7 +106,7 @@ def test_easy_runs_do_not_grow_towards_the_shorter_b_race(advanced):
     ],
 )
 def test_easy_runs_stay_without_a_marathon_a_race_4_runs_and_room_to_grow(race, load):
-    plan = expand(season(race, load=load, start=START), TODAY)
+    plan = expand(season(race, load=replace(load, grow_easy_runs=True), start=START), TODAY)
     assert {week.easy[0] for week in plan.weeks if week.kind.is_loading} == {load.easy_run_km}
 
 
@@ -99,11 +114,11 @@ def test_an_easy_override_keeps_the_weeks_grown_runs():
     data = {
         "race": [{"name": "Marathon", "date": date(2027, 10, 17), "distance_km": 42.2}],
         "paces": {"race_result": {"distance_km": 10, "time": "45:00"}},
-        "load": {"easy_run_km": 10, "long_run_km": 18},
+        "load": {"easy_run_km": 8, "long_run_km": 18, "grow_easy_runs": True},
         "start": START,
         "overrides": {"39": {"easy": "reduced"}},
     }
-    assert expand(parse_season(data), TODAY).weeks[38].easy == (12, 6)
+    assert expand(parse_season(data), TODAY).weeks[38].easy == (10, 5)
 
 
 def test_the_marathon_block(advanced):
@@ -111,7 +126,7 @@ def test_the_marathon_block(advanced):
     assert [w.long_run.mp_km for w in weeks] == [6, 6, 8, 0, 8]  # week 42 is the deload
     assert [w.quality.reps for w in weeks if w.quality.type is SessionType.MARATHON_PACE] == [3, 4, 4, 4]
     assert max(w.quality_km for w in weeks) == 17
-    assert max(w.planned_km for w in advanced.weeks) == 73
+    assert max(w.planned_km for w in advanced.weeks) == 69
 
 
 def test_the_late_deload_no_longer_passes_half_the_week(advanced):
@@ -140,7 +155,7 @@ def test_the_long_run_share_warning_gives_advice_except_in_the_taper():
     plan = expand(season(HALF, load=Load(2, 25, runs_per_week=3), start=START), TODAY)
     messages = {w.week: w.message for w in plan.warnings if w.code is WarningCode.LONG_RUN_SHARE}
     taper = next(week.number for week in plan.weeks if week.kind is WeekKind.TAPER)
-    assert messages[1].endswith("— consider extending easy runs by 1–2 km if schedule allows to balance load")
+    assert messages[1].endswith("— consider letting the easy runs grow (grow_easy_runs = true)")
     assert messages[taper].endswith("(more than 50 %)")
 
 

@@ -46,7 +46,7 @@ Modules of the package `ttg`. Everything marked *pure* follows D-013.
 | `maintenance` | a plan without a race: its weeks (D-075) | yes |
 | `overrides` | applies `[overrides]` to the expanded weeks (D-030) | yes |
 | `easy_runs` | a trained runner's easy runs from week to week (D-059, D-068) | yes |
-| `checks` | warnings C3–C12 (§7); C1 and C2 come from the layout and the expansion | yes |
+| `checks` | warnings W-3 to W-13 (§7); W-1 and W-2 come from the layout and the expansion | yes |
 | `export` | `Plan` → JSON-ready dict including display strings (D-012) | yes |
 | `spec` | read and validate `season.toml` → `Season` (errors for invalid input) | no |
 | `render` | write `plan.json`, call Typst with the template `src/ttg/plan.typ` (D-035) | no |
@@ -105,6 +105,7 @@ All fields:
 | `[load] maintenance` | `true`, `false` | `false` | A plan without a race, TRAINING_MODEL §12 (D-075). |
 | `[load] easy_run_km` | integer ≥ 1 | required; a beginner: ¾ of `long_run_km` | Length of an easy run (D-022). |
 | `[load] long_run_km` | integer ≥ 1 | required | Long run of the first week. |
+| `[load] grow_easy_runs` | `true`, `false` | `false` | The easy runs may grow, in any plan (D-079); by default only the long run does. |
 | `[load] runs_per_week` | integer 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | D-016, D-054, D-075. |
 | `[overrides] N` | table | — | Changes to week N (D-012); fields below. |
 | `… easy` | `"regular"`, `"reduced"` | computed | Easy-run pattern (D-022). |
@@ -155,7 +156,7 @@ Everything the sheet shows, computed in Python, including the display strings. T
     "rules": ["Short on time: …", "Tired or ill: …"],
     "success": "A week counts as fully done at 80 % of its planned km."
   },
-  "warnings": [{"code": "C4", "week": 14, "message": "…"}]
+  "warnings": [{"code": "W-4", "week": 14, "message": "…"}]
 }
 ```
 

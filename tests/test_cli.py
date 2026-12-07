@@ -28,8 +28,8 @@ def test_build_prints_the_warnings_and_still_succeeds(tmp_path, capsys):
     assert main(["build", str(ROOT / "seasons" / "2026.toml"), "-o", str(tmp_path)]) == 0
 
     stderr = capsys.readouterr().err
-    assert "warning C4 (week 13):" in stderr
-    assert "warning C8:" in stderr  # a warning without a week names no week
+    assert "warning W-4 (week 13):" in stderr
+    assert "warning W-8:" in stderr  # a warning without a week names no week
 
 
 def test_build_creates_the_output_folder(tmp_path):

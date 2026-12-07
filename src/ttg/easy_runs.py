@@ -1,9 +1,10 @@
 """A trained runner's easy runs, week by week (TRAINING_MODEL.md §4).
 
 The load's runs, grown towards a marathon (D-059) and while the long run is more than half the week
-(D-068); a lighter week halves the last one (D-022), a taper or race week the grown one (D-074).
-The numbers and the arithmetic of single weeks are in `ttg.sessions`; here is what carries over from
-week to week. A beginner's easy runs follow other rules (`ttg.beginner`). Pure (D-013).
+(D-068), if the runner asks for it (D-079); a lighter week halves the last one (D-022),
+a taper or race week the grown one (D-074). The numbers and the arithmetic of single weeks are in
+`ttg.sessions`; here is what carries over from week to week. A beginner's easy runs follow other
+rules (`ttg.beginner`). Pure (D-013).
 """
 
 from dataclasses import dataclass
@@ -34,6 +35,7 @@ class EasyRunPlanner:
 
     def __init__(self, load: Load) -> None:
         self._load = load
+        self._grows = load.grow_easy_runs  # D-079
         self._marathon_steps = 0  # towards the next marathon
         self._added_km = 0  # kept for the rest of the plan
         self._reached_marathon_steps = 0  # the last loading week's, which a taper keeps (D-074)
@@ -89,7 +91,8 @@ class EasyRunPlanner:
         Only build, specific and deload weeks take a step.
         """
         grows = (
-            target.priority is Priority.A
+            self._grows
+            and target.priority is Priority.A
             and target.is_marathon_or_longer
             and self._load.runs_per_week >= EASY_GROWTH_MIN_RUNS_PER_WEEK
         )
@@ -102,7 +105,7 @@ class EasyRunPlanner:
 
     def _with_next_km(self, number: int, runs: tuple[int, ...], long_km: int, quality_km: int) -> tuple[int, ...]:
         """One more easy step if the long run dominates; kept from then on."""
-        if not long_run.dominates(long_km, sum(runs) + quality_km + long_km):
+        if not self._grows or not long_run.dominates(long_km, sum(runs) + quality_km + long_km):
             return runs
         longer = with_added_km(runs, EASY_BALANCE_STEP_KM)
         if longer != runs:

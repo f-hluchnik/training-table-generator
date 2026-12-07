@@ -11,7 +11,7 @@ from ttg.model import RaceType, round_km
 
 # +2 km per loading week [2026: +2–3 km]. Long-run guidance is usually an absolute
 # step of 1–2 miles a week [source 22]; the 10 % rule is about weekly volume and has
-# weak evidence [source 21], so it is only a warning (C3).
+# weak evidence [source 21], so it is only a warning (W-3).
 GROWTH_KM = 2
 
 # TRAINING_MODEL.md §6: the long run of the race-specific block grows up to this cap.
@@ -37,7 +37,7 @@ EARLY_TAPER_SHARE = DELOAD_SHARE
 # previous peak, but never above the next race's build cap: after a big race
 # (an ultra before a marathon) the restart follows the smaller next race.
 RESTART_SHARE = DELOAD_SHARE
-# [default] A long run of more than half the week dominates it: C4 warns, and the easy runs grow
+# [default] A long run of more than half the week dominates it: W-4 warns, and the easy runs grow
 # (D-068). 40–50 % is normal with 4 runs a week; 2026 peaked at 54 %.
 MAX_SHARE_OF_WEEK = 0.50
 

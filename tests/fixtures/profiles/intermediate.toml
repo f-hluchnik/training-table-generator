@@ -12,3 +12,4 @@ race_result = { distance_km = 10, time = "50:00" }
 easy_run_km = 5
 long_run_km = 15
 runs_per_week = 3
+grow_easy_runs = true

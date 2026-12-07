@@ -39,7 +39,7 @@
     }
   ],
   "gauge": {
-    "boxes": 80,
+    "boxes": 70,
     "label_every_km": 10
   },
   "weeks": [
@@ -1753,10 +1753,10 @@
       "phase_short": "base",
       "easy": {
         "km": [
-          12,
+          10,
           10
         ],
-        "text": "12+10"
+        "text": "10+10"
       },
       "quality": {
         "type": "H",
@@ -1768,8 +1768,8 @@
         "mp_km": 0,
         "text": "22 km"
       },
-      "planned_km": 53,
-      "note": "53"
+      "planned_km": 51,
+      "note": "51"
     },
     {
       "number": 28,
@@ -1817,10 +1817,10 @@
       "phase_short": "base",
       "easy": {
         "km": [
-          12,
+          10,
           10
         ],
-        "text": "12+10"
+        "text": "10+10"
       },
       "quality": {
         "type": "I",
@@ -1832,8 +1832,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 56,
-      "note": "56"
+      "planned_km": 54,
+      "note": "54"
     },
     {
       "number": 29,
@@ -1881,10 +1881,10 @@
       "phase_short": "base",
       "easy": {
         "km": [
-          12,
+          10,
           10
         ],
-        "text": "12+10"
+        "text": "10+10"
       },
       "quality": {
         "type": "T",
@@ -1896,8 +1896,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 60,
-      "note": "60"
+      "planned_km": 58,
+      "note": "58"
     },
     {
       "number": 30,
@@ -1945,10 +1945,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
+          10,
           5
         ],
-        "text": "12+5"
+        "text": "10+5"
       },
       "quality": {
         "type": "S",
@@ -1960,8 +1960,8 @@
         "mp_km": 0,
         "text": "18 km"
       },
-      "planned_km": 40,
-      "note": "40"
+      "planned_km": 38,
+      "note": "38"
     },
     {
       "number": 31,
@@ -2009,10 +2009,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "H",
@@ -2024,8 +2024,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 58,
-      "note": "58"
+      "planned_km": 54,
+      "note": "54"
     },
     {
       "number": 32,
@@ -2073,23 +2073,23 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "I",
         "km": 10,
-        "text": "I: 5×4′"
+        "text": "I: 6×3′"
       },
       "long": {
         "km": 24,
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 58,
-      "note": "58"
+      "planned_km": 54,
+      "note": "54"
     },
     {
       "number": 33,
@@ -2137,10 +2137,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "T",
@@ -2152,8 +2152,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 62,
-      "note": "62"
+      "planned_km": 58,
+      "note": "58"
     },
     {
       "number": 34,
@@ -2201,10 +2201,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          6
+          10,
+          5
         ],
-        "text": "12+6"
+        "text": "10+5"
       },
       "quality": {
         "type": "S",
@@ -2216,8 +2216,8 @@
         "mp_km": 0,
         "text": "18 km"
       },
-      "planned_km": 41,
-      "note": "41"
+      "planned_km": 38,
+      "note": "38"
     },
     {
       "number": 35,
@@ -2265,10 +2265,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "H",
@@ -2280,8 +2280,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 58,
-      "note": "58"
+      "planned_km": 54,
+      "note": "54"
     },
     {
       "number": 36,
@@ -2329,23 +2329,23 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "I",
         "km": 10,
-        "text": "I: 5×4′"
+        "text": "I: 6×3′"
       },
       "long": {
         "km": 24,
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 58,
-      "note": "58"
+      "planned_km": 54,
+      "note": "54"
     },
     {
       "number": 37,
@@ -2393,10 +2393,10 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "T",
@@ -2408,8 +2408,8 @@
         "mp_km": 0,
         "text": "24 km"
       },
-      "planned_km": 62,
-      "note": "62"
+      "planned_km": 58,
+      "note": "58"
     },
     {
       "number": 38,
@@ -2457,10 +2457,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          6
+          10,
+          5
         ],
-        "text": "12+6"
+        "text": "10+5"
       },
       "quality": {
         "type": "S",
@@ -2472,8 +2472,8 @@
         "mp_km": 0,
         "text": "18 km"
       },
-      "planned_km": 41,
-      "note": "41"
+      "planned_km": 38,
+      "note": "38"
     },
     {
       "number": 39,
@@ -2521,10 +2521,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "MP",
@@ -2536,8 +2536,8 @@
         "mp_km": 6,
         "text": "26 km (6 MP)"
       },
-      "planned_km": 63,
-      "note": "63"
+      "planned_km": 59,
+      "note": "59"
     },
     {
       "number": 40,
@@ -2585,10 +2585,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "MP",
@@ -2600,8 +2600,8 @@
         "mp_km": 6,
         "text": "28 km (6 MP)"
       },
-      "planned_km": 69,
-      "note": "69"
+      "planned_km": 65,
+      "note": "65"
     },
     {
       "number": 41,
@@ -2649,10 +2649,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "MP",
@@ -2664,8 +2664,8 @@
         "mp_km": 8,
         "text": "30 km (8 MP)"
       },
-      "planned_km": 71,
-      "note": "71"
+      "planned_km": 67,
+      "note": "67"
     },
     {
       "number": 42,
@@ -2713,10 +2713,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          6
+          10,
+          8
         ],
-        "text": "12+6"
+        "text": "10+8"
       },
       "quality": {
         "type": "S",
@@ -2777,10 +2777,10 @@
       "phase_short": "spec.",
       "easy": {
         "km": [
-          12,
-          12
+          10,
+          10
         ],
-        "text": "12+12"
+        "text": "10+10"
       },
       "quality": {
         "type": "MP",
@@ -2792,8 +2792,8 @@
         "mp_km": 8,
         "text": "32 km (8 MP)"
       },
-      "planned_km": 73,
-      "note": "73"
+      "planned_km": 69,
+      "note": "69"
     },
     {
       "number": 44,
@@ -2841,10 +2841,10 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          12,
-          6
+          10,
+          5
         ],
-        "text": "12+6"
+        "text": "10+5"
       },
       "quality": {
         "type": "T",
@@ -2856,7 +2856,7 @@
         "mp_km": 0,
         "text": "19 km"
       },
-      "planned_km": 48,
+      "planned_km": 45,
       "note": "taper"
     },
     {
@@ -2905,10 +2905,10 @@
       "phase_short": "tap.",
       "easy": {
         "km": [
-          12,
-          6
+          10,
+          5
         ],
-        "text": "12+6"
+        "text": "10+5"
       },
       "quality": {
         "type": "S",
@@ -2920,7 +2920,7 @@
         "mp_km": 0,
         "text": "RACE 42 km"
       },
-      "planned_km": 23,
+      "planned_km": 20,
       "note": "race"
     }
   ],

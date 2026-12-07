@@ -23,6 +23,7 @@ const FIELDS = [
   "paces.interval",
   "load.beginner",
   "load.maintenance",
+  "load.grow_easy_runs",
   "load.easy_run_km",
   "load.long_run_km",
   "load.runs_per_week",

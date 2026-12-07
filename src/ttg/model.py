@@ -249,6 +249,7 @@ class Load:
     runs_per_week: int = DEFAULT_RUNS_PER_WEEK
     beginner: bool = False  # the gentle rules of TRAINING_MODEL.md §11 (D-054)
     maintenance: bool = False  # no race: keep fit, TRAINING_MODEL.md §12 (D-075)
+    grow_easy_runs: bool = False  # the easy runs may grow, as a mitigation (D-079)
 
 
 @dataclass(frozen=True)
@@ -385,18 +386,19 @@ def counted_long_run_km(long_run: LongRun | Race | None) -> int:
 class WarningCode(StrEnum):
     """Check codes (TRAINING_MODEL.md §7)."""
 
-    RACES_TOO_CLOSE = "C1"
-    PLAN_TOO_SHORT = "C2"
-    WEEKLY_RAMP = "C3"
-    LONG_RUN_SHARE = "C4"
-    LONG_RUN_ABOVE_CAP = "C5"
-    THRESHOLD_VOLUME = "C6"
-    INTERVAL_VOLUME = "C7"
-    PACE_CONSISTENCY = "C8"
-    HILL_VOLUME = "C9"
-    QUALITY_LONGER_THAN_LONG_RUN = "C10"
-    BELOW_STARTING_LEVEL = "C11"
-    MARATHON_BASE = "C12"
+    RACES_TOO_CLOSE = "W-1"
+    PLAN_TOO_SHORT = "W-2"
+    WEEKLY_RAMP = "W-3"
+    LONG_RUN_SHARE = "W-4"
+    LONG_RUN_ABOVE_CAP = "W-5"
+    THRESHOLD_VOLUME = "W-6"
+    INTERVAL_VOLUME = "W-7"
+    PACE_CONSISTENCY = "W-8"
+    HILL_VOLUME = "W-9"
+    QUALITY_LONGER_THAN_LONG_RUN = "W-10"
+    BELOW_STARTING_LEVEL = "W-11"
+    MARATHON_BASE = "W-12"
+    LONG_EASY_RUNS = "W-13"
 
 
 @dataclass(frozen=True)
