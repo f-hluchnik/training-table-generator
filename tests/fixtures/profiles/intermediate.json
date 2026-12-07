@@ -1255,54 +1255,54 @@
   },
   "warnings": [
     {
-      "code": "C4",
+      "code": "W-4",
       "week": null,
       "message": "9 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 1,
       "message": "the long run is 60 % of the week's 25 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 2,
       "message": "the long run is 57 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 4,
       "message": "the long run is 55 % of the week's 22 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 5,
       "message": "the long run is 55 % of the week's 29 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 8,
       "message": "the long run is 52 % of the week's 23 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 9,
       "message": "the long run is 52 % of the week's 31 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 14,
-      "message": "the long run is 53 % of the week's 34 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 53 % of the week's 34 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 16,
-      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
     },
     {
-      "code": "C4",
+      "code": "W-4",
       "week": 17,
-      "message": "the long run is 55 % of the week's 38 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 55 % of the week's 38 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
     }
   ]
 }

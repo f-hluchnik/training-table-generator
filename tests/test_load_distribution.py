@@ -9,14 +9,14 @@ import pytest
 from ttg import beginner, checks, long_run
 from ttg.expand import expand
 from ttg.model import Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
-from ttg.sessions import EASY_BALANCE_CAP_KM, session_km, threshold_session, with_added_km
+from ttg.sessions import EASY_RUN_CAP_KM, session_km, threshold_session, with_added_km
 from ttg.spec import load_season
 
 from support import FIXTURES, PACES, TODAY, season
 
 PROFILE_TODAY = date(2026, 12, 3)
 TRAIL = Race("Trail", date(2027, 4, 18), 18, hilly=True)
-C4, C10 = WarningCode.LONG_RUN_SHARE, WarningCode.QUALITY_LONGER_THAN_LONG_RUN
+W4, W10 = WarningCode.LONG_RUN_SHARE, WarningCode.QUALITY_LONGER_THAN_LONG_RUN
 
 
 def profile(name):
@@ -29,7 +29,7 @@ def intermediate():
 
 
 def trail_plan(**load):
-    return expand(season(TRAIL, load=Load(**load), start=date(2027, 1, 4)), TODAY)
+    return expand(season(TRAIL, load=Load(grow_easy_runs=True, **load), start=date(2027, 1, 4)), TODAY)
 
 
 def plan_advice(plan):
@@ -51,7 +51,7 @@ def test_the_easy_run_grows_a_km_a_loading_week_from_the_runners_starting_load(i
     loading = [week.easy for week in intermediate.weeks[:7] if week.kind.is_loading]
     # It holds at 8 km in weeks 6 and 7, where the long run is half the week or less.
     assert loading == [(5,), (6,), (7,), (8,), (8,), (8,)]
-    assert all(max(week.easy) <= EASY_BALANCE_CAP_KM for week in intermediate.weeks)
+    assert all(max(week.easy) <= EASY_RUN_CAP_KM for week in intermediate.weeks)
 
 
 def test_a_deload_keeps_only_as_much_easy_running_as_the_share_needs(intermediate):
@@ -78,7 +78,7 @@ def test_a_beginners_half_still_peaks_at_18_km():
     assert max(week.long_run_km for week in profile("beginner_half").weeks) == beginner.HALF_MARATHON_PEAK_KM
 
 
-@pytest.mark.parametrize(("name", "tapered"), [("intermediate", (5,)), ("advanced", (12, 6))])
+@pytest.mark.parametrize(("name", "tapered"), [("intermediate", (5,)), ("advanced", (10, 5))])
 def test_a_taper_and_race_week_halve_the_grown_easy_run(name, tapered):
     weeks = profile(name).weeks
     assert [week.easy for week in weeks[-2:]] == [tapered, tapered]
@@ -111,22 +111,22 @@ def test_volume_returns_in_two_steps_after_a_b_race():
 
 
 def test_a_frequent_long_run_warning_suggests_one_more_run(intermediate):
-    assert plan_advice(intermediate)[C4].endswith("consider 4 runs a week instead of 3 (runs_per_week = 4)")
+    assert plan_advice(intermediate)[W4].endswith("consider 4 runs a week instead of 3 (runs_per_week = 4)")
     assert intermediate.warnings[0].week is None  # about the whole plan: first
 
 
 def test_at_the_most_runs_it_suggests_longer_easy_runs():
     plan = trail_plan(easy_run_km=1, long_run_km=30, runs_per_week=6)
-    assert plan_advice(plan)[C4].endswith("consider longer easy runs (easy_run_km)")
+    assert plan_advice(plan)[W4].endswith("consider longer easy runs (easy_run_km)")
 
 
 @pytest.mark.parametrize(("count", "advised"), [(2, False), (3, True)])
 def test_advice_from_a_third_of_the_weeks_on(count, advised):
     plan = trail_plan(easy_run_km=8, long_run_km=10)
     nine_weeks = replace(plan, weeks=plan.weeks[:9])
-    warnings = [PlanWarning(C10, week, "message") for week in range(1, count + 1)]
+    warnings = [PlanWarning(W10, week, "message") for week in range(1, count + 1)]
     advice = list(checks.plan_advice(nine_weeks, warnings))
-    assert [(warning.code, warning.week) for warning in advice] == ([(C10, None)] if advised else [])
+    assert [(warning.code, warning.week) for warning in advice] == ([(W10, None)] if advised else [])
     assert all("starting easy_run_km or long_run_km" in warning.message for warning in advice)
 
 

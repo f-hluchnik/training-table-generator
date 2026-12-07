@@ -203,6 +203,7 @@ def _parse_load(table: "_Table") -> Load:
     maintenance plan allows 2–6 at either level (D-075)."""
     beginner = table.boolean("beginner", False)
     maintenance = table.boolean("maintenance", False)
+    grow_easy_runs = table.boolean("grow_easy_runs", False)
     easy_run_km = table.integer("easy_run_km", minimum=1)
     if easy_run_km is None and not beginner:
         _fail(table.path_of("easy_run_km"), "missing (required)")
@@ -216,6 +217,7 @@ def _parse_load(table: "_Table") -> Load:
         runs_per_week=table.integer("runs_per_week", default_runs, minimum=min_runs, maximum=max_runs),
         beginner=beginner,
         maintenance=maintenance,
+        grow_easy_runs=grow_easy_runs,
     )
     table.close()
     return load

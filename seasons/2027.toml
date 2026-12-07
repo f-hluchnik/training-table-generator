@@ -1,0 +1,29 @@
+# The 2027 season.
+
+start = 2027-01-01
+
+[sheet]
+title = "2027 training plan"
+
+[[race]]
+name = "Vokolo Trail"
+date = 2027-04-17
+distance_km = 18
+hilly = true
+priority = "A"
+
+[[race]]
+name = "Běhej Lesy Lednice"
+date = 2027-10-09
+distance_km = 42.195
+priority = "A"
+
+[paces]
+race_result = { distance_km = 42.195, time = "3:30:02" }
+easy = "5:20"
+mp = "4:45"
+
+[load]
+easy_run_km = 12
+long_run_km = 18
+runs_per_week = 4

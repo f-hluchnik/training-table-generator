@@ -291,7 +291,7 @@ class RaceExpander:
         return round_km(session_km(quality, self.paces, self.season.load.easy_run_km))
 
     def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
-        """C1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""
+        """W-1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""
         shared = (
             PlanWarning(
                 WarningCode.RACES_TOO_CLOSE,

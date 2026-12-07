@@ -120,7 +120,7 @@ Only the macOS/Linux commands have been run by the author; the Windows lines are
 
 3. **Print `plan.pdf` on A4, landscape, at 100 % scale** (not "fit to page"), so the cells keep their size for colouring.
 
-**Warnings** about the plan are printed in the terminal as, e.g., `warning C4 (week 13): …` (see [Warnings](#warnings)). They don't stop the build. **An invalid season file** prints the field at fault, e.g. `ttg: error: my-season.toml: race[1].date: expected a date like 2026-05-04 (without quotes), got "2027-10-10"`. In that case nothing is written and the exit code is 1. `plan.json` holds the same plan as data; you don't need it for printing.
+**Warnings** about the plan are printed in the terminal as, e.g., `warning W-4 (week 13): …` (see [Warnings](#warnings)). They don't stop the build. **An invalid season file** prints the field at fault, e.g. `ttg: error: my-season.toml: race[1].date: expected a date like 2026-05-04 (without quotes), got "2027-10-10"`. In that case nothing is written and the exit code is 1. `plan.json` holds the same plan as data; you don't need it for printing.
 
 To change the plan, edit the season file and build again. Never edit the output: rebuilding always starts from the season file.
 
@@ -147,10 +147,11 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race or timed run; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it, as from a race. No race yet? Run 5 km on your own as fast as you can hold to the end and use that. |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
-| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), only warning C12. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
+| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), only warning W-12. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
 | `[load] maintenance` | `true`, `false` | `false` | No race: a [plan for keeping fit](#maintenance-plan). Give no `[[race]]`. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
 | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |
+| `[load] grow_easy_runs` | `true`, `false` | `false` | Let the easy runs grow (towards a marathon, while the long run is more than half of the week, in a maintenance plan, in a beginner's plan), never past 10 km a run: for more, add a third easy run. By default they keep their length through the whole plan and only the long run grows; a lighter week still shortens them. |
 | `[load] runs_per_week` | 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
 
 The phase lengths and `hilly = true` are not allowed on a C race, because a C race has no phases of its own.
@@ -175,7 +176,7 @@ The rules follow established coaching guidance (Daniels, Pfitzinger, McMillan, K
 
 **Paces.** Derived from your race result with Jack Daniels' VDOT formula: threshold at 88 % of VDOT, interval at 97.5 %, easy at 70 %, marathon pace at the race-equivalent marathon time. Hills go by effort. An easy pace slower than 7:00/km is not printed: the sheet says *conversational*. For example, a 3:30:02 marathon gives easy 5:37, MP 4:59, threshold 4:40 and interval 4:18 per km.
 
-**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km`. Towards an A race of 42 km or more with 4 or more runs a week, two of them grow by 2 km, one after each deload, up to 12 km. While the long run is more than half the week, one easy km is also added each loading week, up to 10 km a run; a deload keeps as much of it as that limit needs. In lighter weeks (deload, taper, race and recovery) the last one is halved; taper and race weeks halve the grown run, recovery weeks the one from the season file. The sheet gives each a length, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you (not in the taper). What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
+**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km`. With `grow_easy_runs = true`, towards an A race of 42 km or more with 4 or more runs a week, two of them grow by 2 km, one after each deload, and while the long run is more than half the week one easy km is added each loading week, never past 10 km a run (an easy run has to be easy; add a third run instead); a deload keeps as much of it as that limit needs. In lighter weeks (deload, taper, race and recovery) the last one is halved; taper and race weeks halve the grown run, recovery weeks the one from the season file. The sheet gives each a length, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you (not in the taper). What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
 
 **Phases** are laid out backward from each A and B race: *build* (general preparation), then a *race-specific* block, then a *taper* ending with the race week, then *recovery*. The default lengths in weeks:
 
@@ -237,22 +238,23 @@ long_run_km = 15
 
 ## Warnings
 
-Warnings never stop the build; they go to the terminal, not on the sheet. When C4 or C10 hits a third or more of the weeks, one more warning about the whole plan says what to change, e.g. one more run a week.
+Warnings never stop the build; they go to the terminal, not on the sheet. When W-4 or W-10 hits a third or more of the weeks, one more warning about the whole plan says what to change, e.g. one more run a week.
 
 | Code | Warns when |
 |---|---|
-| C1 | Races are too close: a block was shortened because of the previous race, two races fall in one week, or a C race falls in a recovery block. |
-| C2 | The plan is too short: a block before the first A or B race was shortened. |
-| C3 | Easy runs + long run grow by more than 10 % from one loading week to the next. |
-| C4 | The long run is more than half of the week's planned km. |
-| C5 | The long run is above the race's cap: an override, or a starting `long_run_km` above it. |
-| C6 | More than 40′ at threshold pace in one session. |
-| C7 | More than 10 km, or 8 % of the week, at interval pace in one session. |
-| C8 | An overridden threshold pace is more than 10 s/km off the one derived from the race result. |
-| C9 | Hill reps longer than 2′, or more than 20′ of hill effort in one session. |
-| C10 | A quality run (with warm-up and cool-down) longer than the long run in a building week. |
-| C11 | A first long run shorter than plans for the race usually start from: try `beginner = true`. |
-| C12 | A beginner's marathon plan whose biggest week stays under 30 km (the only warning a beginner gets). |
+| W-1 | Races are too close: a block was shortened because of the previous race, two races fall in one week, or a C race falls in a recovery block. |
+| W-2 | The plan is too short: a block before the first A or B race was shortened. |
+| W-3 | Easy runs + long run grow by more than 10 % from one loading week to the next. |
+| W-4 | The long run is more than half of the week's planned km. Outside taper and recovery weeks it advises growing the easy runs (`grow_easy_runs = true`), or, with easy runs at 10 km, a third easy run. |
+| W-5 | The long run is above the race's cap: an override, or a starting `long_run_km` above it. |
+| W-6 | More than 40′ at threshold pace in one session. |
+| W-7 | More than 10 km, or 8 % of the week, at interval pace in one session. |
+| W-8 | An overridden threshold pace is more than 10 s/km off the one derived from the race result. |
+| W-9 | Hill reps longer than 2′, or more than 20′ of hill effort in one session. |
+| W-10 | A quality run (with warm-up and cool-down) longer than the long run in a building week. |
+| W-11 | A first long run shorter than plans for the race usually start from: try `beginner = true`. |
+| W-12 | A beginner's marathon plan whose biggest week stays under 30 km (the only warning a beginner gets). |
+| W-13 | Fewer than 3 easy runs a week, each longer than 10 km: consider 3 easy runs (`runs_per_week = 5`). |
 
 ## How it works inside
 
@@ -268,14 +270,14 @@ All logic is in Python. The Typst template only lays out `plan.json`, which alre
 | `model` | Immutable data classes: season, races, phases, weeks, plan. |
 | `paces` | The `Pace` type and the VDOT derivation. |
 | `calendar` | Monday-based weeks, dates and months. |
-| `layout` | Phases placed backward from the races, shortened when needed (C1, C2). |
+| `layout` | Phases placed backward from the races, shortened when needed (W-1, W-2). |
 | `sessions` | Session catalogue, progressions and km estimates. |
 | `long_run` | Long-run growth, caps, deload, taper and restart. |
 | `expand` | Season → plan: picks the expander for the kind of plan, collects all warnings. |
 | `race_plan` | A trained runner's weeks towards races: phases → weeks. |
 | `beginner_plan` | A beginner's weeks: the race plan with the beginner's rules. |
 | `easy_runs` | A trained runner's easy runs from week to week: their growth and lighter weeks. |
-| `checks` | Warnings C3–C12. |
+| `checks` | Warnings W-3 to W-13. |
 | `beginner` | The beginner's rules (`docs/TRAINING_MODEL.md` §11). |
 | `maintenance` | The maintenance plan's weeks (`docs/TRAINING_MODEL.md` §12). |
 | `overrides` | `[overrides]` applied to the expanded weeks. |

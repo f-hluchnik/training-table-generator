@@ -336,7 +336,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 tratí začínají: zhruba o&nbsp;1&nbsp;km týdně, dlouhý běh pod 5&nbsp;km drží každou délku dva týdny,
                 lehčí týdny s&nbsp;kratším dlouhým během, mírná intenzita podle pocitu (od 3. týdne rovinky, od
                 5. týdne fartlek a krátké kopce, vždy v&nbsp;běhu o&nbsp;délce aspoň 2&nbsp;km; kdo začíná na
-                1 a 2&nbsp;km, tak vždy o&nbsp;dva týdny později) a jediné upozornění, C12. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné a stačí 2 až 4
+                1 a 2&nbsp;km, tak vždy o&nbsp;dva týdny později) a jediné upozornění, W-12. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné a stačí 2 až 4
                 běhy týdně.
               </dd>
               <dt><code>easy_run_km</code> <span>číslo, povinné, kromě začátečníka</span></dt>
@@ -355,6 +355,12 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 1&nbsp;km k&nbsp;dlouhému běhu a&nbsp;1&nbsp;km k&nbsp;jednomu lehkému, nejvýš o&nbsp;čtvrtinu proti
                 začátku (dlouhý běh nepřes 21&nbsp;km). Obě úrovně mohou běhat 2 až 6krát týdně. Na listu stojí,
                 že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.
+              </dd>
+              <dt><code>grow_easy_runs</code> <span>true nebo false, výchozí false</span></dt>
+              <dd>
+                Ve výchozím nastavení si každý lehký běh drží po celý plán výchozí délku a přibývá jen dlouhý běh.
+                <code>grow_easy_runs = true</code> nechá lehké běhy růst, například když je dlouhý běh víc než
+                polovina týdne.
               </dd>
               <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
               <dd>
@@ -435,32 +441,34 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
 
           <details id="warnings">
             <summary><h3>Co znamenají upozornění</h3></summary>
-            <p>Tabulka se sestaví vždy, i s&nbsp;upozorněními. Každé začíná kódem. Když se <code>C4</code> nebo <code>C10</code> týká aspoň třetiny týdnů, přibude jedno upozornění pro celý plán s&nbsp;tím, co můžete změnit.</p>
+            <p>Tabulka se sestaví vždy, i s&nbsp;upozorněními. Každé začíná kódem. Když se <code>W-4</code> nebo <code>W-10</code> týká aspoň třetiny týdnů, přibude jedno upozornění pro celý plán s&nbsp;tím, co můžete změnit.</p>
             <dl class="fields compact">
-              <dt id="c1"><code>C1</code></dt>
+              <dt id="w-1"><code>W-1</code></dt>
               <dd>Závody jsou blízko sebe: blok se zkrátil kvůli předchozímu závodu, dva závody připadly na jeden týden, nebo přípravný závod spadl do zotavení.</dd>
-              <dt id="c2"><code>C2</code></dt>
+              <dt id="w-2"><code>W-2</code></dt>
               <dd>Plán začíná pro první hlavní závod příliš pozdě.</dd>
-              <dt id="c3"><code>C3</code></dt>
+              <dt id="w-3"><code>W-3</code></dt>
               <dd>Lehké běhy a dlouhý běh narostou mezi dvěma zátěžovými týdny o&nbsp;víc než 10&nbsp;%.</dd>
-              <dt id="c4"><code>C4</code></dt>
+              <dt id="w-4"><code>W-4</code></dt>
               <dd>Dlouhý běh tvoří víc než polovinu týdenního objemu.</dd>
-              <dt id="c5"><code>C5</code></dt>
+              <dt id="w-5"><code>W-5</code></dt>
               <dd>Dlouhý běh je nad hranicí pro daný závod.</dd>
-              <dt id="c6"><code>C6</code></dt>
+              <dt id="w-6"><code>W-6</code></dt>
               <dd>Víc než 40&nbsp;minut v&nbsp;prahovém tempu v&nbsp;jednom tréninku.</dd>
-              <dt id="c7"><code>C7</code></dt>
+              <dt id="w-7"><code>W-7</code></dt>
               <dd>Víc než 10&nbsp;km nebo 8&nbsp;% týdenního objemu v&nbsp;intervalovém tempu v&nbsp;jednom tréninku.</dd>
-              <dt id="c8"><code>C8</code></dt>
+              <dt id="w-8"><code>W-8</code></dt>
               <dd>Vámi nastavené prahové tempo se od spočítaného liší o&nbsp;víc než 10&nbsp;sekund na kilometr.</dd>
-              <dt id="c9"><code>C9</code></dt>
+              <dt id="w-9"><code>W-9</code></dt>
               <dd>Úseky do kopce delší než 2&nbsp;minuty nebo víc než 20&nbsp;minut běhu do kopce v&nbsp;jednom tréninku.</dd>
-              <dt id="c10"><code>C10</code></dt>
+              <dt id="w-10"><code>W-10</code></dt>
               <dd>Trénink intenzity je i&nbsp;s&nbsp;rozklusáním a vyklusáním delší než dlouhý běh téhož týdne.</dd>
-              <dt id="c11"><code>C11</code></dt>
+              <dt id="w-11"><code>W-11</code></dt>
               <dd>První dlouhý běh je kratší, než od čeho tréninkové plány na daný závod obvykle začínají. Zkuste režim pro začátečníky.</dd>
-              <dt id="c12"><code>C12</code></dt>
+              <dt id="w-12"><code>W-12</code></dt>
               <dd>Začátečnický plán na maraton nebo delší závod, ve kterém ani nejnáročnější týden nedosáhne 30&nbsp;km.</dd>
+              <dt id="w-13"><code>W-13</code></dt>
+              <dd>Méně než tři lehké běhy týdně, každý delší než 10&nbsp;km. Zvažte tři lehké běhy.</dd>
             </dl>
           </details>
         </section>

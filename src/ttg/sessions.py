@@ -28,7 +28,7 @@ HILL_REPS_BEFORE_SPLIT = 10  # at this many reps: halve the reps, double the dur
 # route; sustained hard climbing is threshold work, which the T session covers (D-043).
 MAX_HILL_REP_MINUTES = 2
 # Hard effort in one session tops out around 15–20′ [source 31, 32]. The progression stays below it
-# (9 × 2′ = 18′); it bounds overrides (C9, D-043).
+# (9 × 2′ = 18′); it bounds overrides (W-9, D-043).
 MAX_HILL_MINUTES = 20
 INTERVAL_START_REPS, INTERVAL_START_MINUTES = 5, 3
 THRESHOLD_START_REPS, THRESHOLD_START_MINUTES = 3, 8
@@ -50,7 +50,7 @@ MAX_INTERVAL_KM = 10
 MAX_INTERVAL_SHARE_OF_WEEK = 0.08
 # [default, coach S12] A week too small even for the first step (5 × 3′ is about 3 km at I) gets
 # fewer reps of it, down to 3 × 3′; 9′ at I is still a VO₂max session [source 31: 2–4′ reps]. Below
-# that the session stays at 3 × 3′ and C7 says it is past the limit.
+# that the session stays at 3 × 3′ and W-7 says it is past the limit.
 MIN_INTERVAL_REPS = 3
 # Daniels: one session holds at most the lesser of 90 min or 16 miles at M pace [source 20].
 # The 16 miles (25.7 km) only binds below 3:21/km, so the minutes are the cap here.
@@ -61,17 +61,19 @@ MAX_MARATHON_PACE_MINUTES = 90
 TAPER_THRESHOLD_REPS, SHORT_RACE_TAPER_THRESHOLD_REPS = 6, 4
 TAPER_THRESHOLD_REP_KM = 1
 
+# [owner, S15] An easy run has to stay easy: no easy run grows past 10 km; a third easy run is the
+# remedy for more mileage (W-13, D-079).
+EASY_RUN_CAP_KM = 10
+
 # [owner, S13] Towards an A race of a marathon or longer, with 4 or more runs a week, two easy runs
-# grow by 2 km each, one after each deload, but not past 12 km (D-059).
+# grow by 2 km each, one after each deload, but not past the cap (D-059).
 EASY_GROWTH_MIN_RUNS_PER_WEEK = 4
 EASY_GROWTH_KM = 2
-EASY_GROWTH_CAP_KM = 12
 EASY_RUNS_THAT_GROW = 2
 
 # [owner, S14] While a trained runner's long run is more than half the week, one km a loading week is
-# added to the shortest easy run, up to 10 km each (D-068).
+# added to the shortest easy run, up to the cap (D-068).
 EASY_BALANCE_STEP_KM = 1
-EASY_BALANCE_CAP_KM = 10
 
 # The bridge week after a recovery block brings intensity back at half the volume: the session
 # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
@@ -244,7 +246,7 @@ def easy_run_kms(easy_run_km: int, runs_per_week: int, pattern: EasyRuns) -> tup
 
 def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
     """`easy_run_kms` with the first `steps` easy runs grown (D-059); a run at the cap or above stays."""
-    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_GROWTH_CAP_KM))
+    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_RUN_CAP_KM))
     runs = easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR)
     grown = (grown_km,) * len(runs[:steps]) + runs[steps:]
     return reduced_easy_runs(grown) if pattern is EasyRuns.REDUCED else grown
@@ -255,7 +257,7 @@ def reduced_easy_runs(runs: tuple[int, ...]) -> tuple[int, ...]:
     return (*runs[:-1], half_easy_run_km(runs[-1])) if runs else ()
 
 
-def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_BALANCE_CAP_KM) -> tuple[int, ...]:
+def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_RUN_CAP_KM) -> tuple[int, ...]:
     """The easy runs with `added_km` more, a km at a time to the shortest one below the cap (D-068)."""
     longer = list(runs)
     for _ in range(added_km):

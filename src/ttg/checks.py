@@ -1,6 +1,6 @@
-"""Warnings C3–C12 (TRAINING_MODEL.md §7, D-031, D-043, D-054).
+"""Warnings W-3 to W-13 (TRAINING_MODEL.md §7, D-031, D-043, D-054, D-079).
 
-Each check is a small function of the plan with a named threshold. C1 and C2
+Each check is a small function of the plan with a named threshold. W-1 and W-2
 come from the layout (D-029) and the expansion; `ttg.expand` merges them with these.
 Warnings never stop the build (D-001) and are not printed on the sheet (D-027).
 Pure (D-013).
@@ -28,62 +28,73 @@ from ttg.model import (
 )
 from ttg.paces import derive_paces
 from ttg.sessions import (
+    EASY_RUN_CAP_KM,
     MAX_HILL_MINUTES,
     MAX_HILL_REP_MINUTES,
     MAX_INTERVAL_KM,
     MAX_INTERVAL_SHARE_OF_WEEK,
     MAX_THRESHOLD_MINUTES,
+    RUNS_THAT_ARE_NOT_EASY,
     interval_limit_km,
     work_km,
     work_minutes,
 )
 
-# C3: planned km more than 10 % above the previous loading week. A common heuristic
+# W-3: planned km more than 10 % above the previous loading week. A common heuristic
 # with weak evidence [source 21]. It compares the easy runs and the long run only: the
 # quality km are an estimate that swings with the session type (owner, S5, D-031).
 MAX_WEEKLY_RAMP = 0.10
-# [owner, S13] What C4 suggests; not where the easy runs are meant to be short (D-067).
+# [owner, S13] What W-4 suggests; not where the easy runs are meant to be short (D-067). Easy runs
+# grow only on request, and not past the cap: from there a third easy run is the advice (D-079).
 LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
+LET_EASY_RUNS_GROW_ADVICE = " — consider letting the easy runs grow (grow_easy_runs = true)"
 NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
 # [owner, S14] A warning on a third or more of the plan's weeks points at the inputs: the plan then
 # also suggests, once, what to change in them (D-072).
 PLAN_ADVICE_SHARE = Fraction(1, 3)
-# C6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
+# W-6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
 MAX_THRESHOLD_SESSION_MINUTES = MAX_THRESHOLD_MINUTES
-# C7: Daniels' limit for I pace in one session, the one the I progression holds within
+# W-7: Daniels' limit for I pace in one session, the one the I progression holds within
 # (`ttg.sessions`, D-030); only an override can pass it. Compared in whole km (D-031).
-# C8 [default]: an overridden threshold pace this far from the derived one.
+# W-8 [default]: an overridden threshold pace this far from the derived one.
 MAX_THRESHOLD_DEVIATION_SECONDS = 10
-# C9: the hill limits the H progression keeps (`ttg.sessions`, D-043): reps of at most 2′ [owner],
+# W-9: the hill limits the H progression keeps (`ttg.sessions`, D-043): reps of at most 2′ [owner],
 # at most 20′ of effort [source 31, 32]. Only an override can pass them. Reps given in km are timed
 # at easy pace, as the km estimate counts hill efforts (TRAINING_MODEL.md §3).
-# C10 [default, coach S11]: in a loading or bridge week, a quality run longer than the long run means
+# W-10 [default, coach S11]: in a loading or bridge week, a quality run longer than the long run means
 # the starting load is too small for the session; a taper's short threshold run may be longer.
 QUALITY_CHECKED_WEEKS = (WeekKind.BUILD, WeekKind.SPECIFIC, WeekKind.BRIDGE)
-# C11: the first long run that novice plans start from, below which the beginner mode fits better
+# W-11: the first long run that novice plans start from, below which the beginner mode fits better
 # (D-054): Higdon's novice 10K about 4.8 km [source 35], novice half 6.4 km [source 36], and a
 # comfortable 10 km before a marathon plan [source 39]; the ultra as the marathon [default].
 STARTING_LONG_RUN_KM: Mapping[RaceType, int] = MappingProxyType(
     {RaceType.TEN_K: 5, RaceType.HALF: 6, RaceType.MARATHON: 10, RaceType.ULTRA: 10}
 )
-# C12: marathoners who ran under 30 km a week had about twice the injury risk, a retrospective
+# W-12: marathoners who ran under 30 km a week had about twice the injury risk, a retrospective
 # association [source 43]. The beginner's only warning, worded to encourage (owner, S11).
 MARATHON_BASE_WEEK_KM = 30
+# W-13 [owner, S15]: easy runs longer than the cap each are better shared among 3 easy runs (D-079).
+SUGGESTED_EASY_RUNS = 3
+THIRD_EASY_RUN_ADVICE = (
+    f"consider {SUGGESTED_EASY_RUNS} easy runs a week "
+    f"(runs_per_week = {SUGGESTED_EASY_RUNS + RUNS_THAT_ARE_NOT_EASY}) rather than longer ones"
+)
 
 
 def check(plan: Plan) -> tuple[PlanWarning, ...]:
-    """Warnings C3–C11 of the plan's weeks and paces (not C1 and C2, which come with the plan)."""
+    """Warnings W-3 to W-11 of the plan's weeks and paces (not W-1 and W-2, which come with the plan)."""
     warnings: list[PlanWarning] = []
     for weekly_check in _WEEKLY_CHECKS:
         warnings += weekly_check(plan)
     warnings += pace_consistency(plan)
     warnings += below_starting_level(plan)
+    warnings += long_easy_runs(plan)
     warnings += plan_advice(plan, warnings)
     return tuple(warnings)
 
 
 def plan_advice(plan: Plan, warnings: Sequence[PlanWarning]) -> Iterator[PlanWarning]:
-    """One warning about the whole plan for each frequent C4 or C10, saying what to change (D-072)."""
+    """One warning about the whole plan for each frequent W-4 or W-10, saying what to change (D-072)."""
     remedies = (
         (WarningCode.LONG_RUN_SHARE, "a long run over half the week", _more_running(plan)),
         (
@@ -106,12 +117,12 @@ def _more_running(plan: Plan) -> str:
 
 
 def check_beginner(plan: Plan) -> tuple[PlanWarning, ...]:
-    """A beginner's plan gets only C12, an encouragement rather than a correction (owner, S11, D-054)."""
+    """A beginner's plan gets only W-12, an encouragement rather than a correction (owner, S11, D-054)."""
     return tuple(marathon_base(plan))
 
 
 def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
-    """C3: not after a deload, taper, race or recovery week, which are meant to be lower."""
+    """W-3: not after a deload, taper, race or recovery week, which are meant to be lower."""
     for previous, week in pairwise(plan.weeks):
         if not (previous.kind.is_loading and week.kind.is_loading):
             continue
@@ -126,10 +137,10 @@ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
-    """C4: not for a race in the long run's place, which is not a long run (D-039)."""
+    """W-4: not for a race in the long run's place, which is not a long run (D-039)."""
     for week in _weeks_with_a_long_run(plan):
         if long_run.dominates(week.long_run_km, week.planned_km):
-            advice = "" if week.kind in NO_ADVICE_WEEKS else LONG_RUN_SHARE_ADVICE
+            advice = _share_advice(plan, week)
             yield PlanWarning(
                 WarningCode.LONG_RUN_SHARE,
                 week.number,
@@ -139,7 +150,7 @@ def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
-    """C5: only an override or a long starting long run can pass the cap of the target race.
+    """W-5: only an override or a long starting long run can pass the cap of the target race.
 
     Not for a race in the long run's place: a long C race is not a long run (D-039).
     """
@@ -157,7 +168,7 @@ def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def quality_longer_than_long_run(plan: Plan) -> Iterator[PlanWarning]:
-    """C10: the quality run's estimate includes its warm-up and cool-down (TRAINING_MODEL.md §3)."""
+    """W-10: the quality run's estimate includes its warm-up and cool-down (TRAINING_MODEL.md §3)."""
     for week in _weeks_with_a_long_run(plan):
         if week.kind in QUALITY_CHECKED_WEEKS and week.quality_km > week.long_run_km:
             yield PlanWarning(
@@ -169,7 +180,7 @@ def quality_longer_than_long_run(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
-    """C11: compared with the first week's target race; the beginner mode builds up more gently."""
+    """W-11: compared with the first week's target race; the beginner mode builds up more gently."""
     first_long_run_km = plan.season.load.long_run_km
     target = plan.weeks[0].target
     if target is None:
@@ -186,7 +197,7 @@ def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def marathon_base(plan: Plan) -> Iterator[PlanWarning]:
-    """C12: for a marathon or longer, the plan's biggest week."""
+    """W-12: for a marathon or longer, the plan's biggest week."""
     long_races = [race for race in plan.season.races if race.is_key and race.type in _LONG_RACES]
     biggest_km = max(week.planned_km for week in plan.weeks)
     if long_races and biggest_km < MARATHON_BASE_WEEK_KM:
@@ -199,8 +210,23 @@ def marathon_base(plan: Plan) -> Iterator[PlanWarning]:
         )
 
 
+def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
+    """W-13: once, from the first week whose easy runs are each longer than the cap, if there are fewer than 3."""
+    if not _fewer_than_suggested_easy_runs(plan):
+        return
+    for week in plan.weeks:
+        if week.easy and min(week.easy) > EASY_RUN_CAP_KM:
+            yield PlanWarning(
+                WarningCode.LONG_EASY_RUNS,
+                None,
+                f"from week {week.number} the easy runs are each longer than {EASY_RUN_CAP_KM} km: "
+                f"{THIRD_EASY_RUN_ADVICE}",
+            )
+            return
+
+
 def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
-    """C6."""
+    """W-6."""
     for week, session in _sessions_of(plan, SessionType.THRESHOLD):
         minutes = work_minutes(session, plan.paces.threshold)
         if minutes > MAX_THRESHOLD_SESSION_MINUTES:
@@ -212,7 +238,7 @@ def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
-    """C7."""
+    """W-7."""
     for week, session in _sessions_of(plan, SessionType.INTERVALS):
         km = round_km(work_km(session, plan.paces.interval))
         limit = interval_limit_km(week.planned_km)
@@ -226,7 +252,7 @@ def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def hill_volume(plan: Plan) -> Iterator[PlanWarning]:
-    """C9: one warning per session, naming each limit it passes."""
+    """W-9: one warning per session, naming each limit it passes."""
     for week, session in _sessions_of(plan, SessionType.HILLS):
         rep_minutes = work_minutes(replace(session, reps=1), plan.paces.easy)
         total_minutes = work_minutes(session, plan.paces.easy)
@@ -240,7 +266,7 @@ def hill_volume(plan: Plan) -> Iterator[PlanWarning]:
 
 
 def pace_consistency(plan: Plan) -> Iterator[PlanWarning]:
-    """C8: compares an overridden threshold pace with the one derived from the race result."""
+    """W-8: compares an overridden threshold pace with the one derived from the race result."""
     paces = plan.season.paces
     if paces.threshold is None or paces.race_result is None:
         return
@@ -271,6 +297,20 @@ _LONG_RACES = (RaceType.MARATHON, RaceType.ULTRA)
 def _percent(share: float, sign: bool = False) -> str:
     """0.12 → "12 %" (or "+12 %"), as the sheet writes percentages."""
     return f"{'+' if sign else ''}{round(share * 100)} %"
+
+
+def _share_advice(plan: Plan, week: Week) -> str:
+    """What W-4 suggests: longer easy runs, up to the cap; at the cap, a third easy run instead (D-079)."""
+    if week.kind in NO_ADVICE_WEEKS:
+        return ""
+    if week.easy and min(week.easy) >= EASY_RUN_CAP_KM:
+        advice = f" — the easy runs are at {EASY_RUN_CAP_KM} km: {THIRD_EASY_RUN_ADVICE}"
+        return advice if _fewer_than_suggested_easy_runs(plan) else ""
+    return LONG_RUN_SHARE_ADVICE if plan.season.load.grow_easy_runs else LET_EASY_RUNS_GROW_ADVICE
+
+
+def _fewer_than_suggested_easy_runs(plan: Plan) -> bool:
+    return plan.season.load.runs_per_week - RUNS_THAT_ARE_NOT_EASY < SUGGESTED_EASY_RUNS
 
 
 def _easy_and_long_km(week: Week) -> int:

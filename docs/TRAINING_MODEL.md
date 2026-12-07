@@ -82,12 +82,13 @@ The test allows 3 km and pins the estimate itself. The hill km are low because t
 - **3:1 cycle:** three loading weeks (build or specific), then one deload week **[2026, source 6]**. Any taper, race or recovery week restarts the count, so the cycle runs on from the build into the specific block and starts afresh after a race (D-030).
 - **Quality rotation:** H → I → T **[2026]**. Each type progresses each time it occurs **[2026]**:
   - H: 6×1′ → +1 rep each time; at 10 reps, halve the reps and double the duration; held at 9×2′: reps of at most **2′** **[owner, S8]** and at most **20′ of effort** in one session **[source 31, 32]** (D-043). In 2026 the owner wrote 10×1′ for the 4th occurrence, where this rule gives 9×1′; that week is an override in the reference season.
-  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030). A week too small even for the first step (3 runs of 5 km easy: 5 × 3′ is about 3 km at I in a 29 km week, past 8 %) gets fewer reps of it, down to 3 × 3′, still a VO₂max session **[default, coach S12; source 31]** (D-057); below that, C7 warns.
+  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030). A week too small even for the first step (3 runs of 5 km easy: 5 × 3′ is about 3 km at I in a 29 km week, past 8 %) gets fewer reps of it, down to 3 × 3′, still a VO₂max session **[default, coach S12; source 31]** (D-057); below that, W-7 warns.
   - T: 3×8′ → 3×10′ → 4×8′ → 4×10′ → 5×8′, held there by the cap of **40′ total at T** (tempo work is 15–40 min) **[source 5]**.
-- **LR:** +2 km per loading week **[2026: +2–3 km]**, up to the build cap (§6); the cap stops growth but never cuts a longer starting long run. Coaches usually add 1–2 miles a week to the long run **[source 22]**; the "10 % rule" is about weekly volume and has weak evidence **[source 21]**, so it is only a warning (C3). After a race the LR restarts at 75 % of the previous peak, at most the next race's build cap **[default, owner S5]**. A reduced LR (deload, taper, restart) is never shorter than an easy run **[default]**.
+- **LR:** +2 km per loading week **[2026: +2–3 km]**, up to the build cap (§6); the cap stops growth but never cuts a longer starting long run. Coaches usually add 1–2 miles a week to the long run **[source 22]**; the "10 % rule" is about weekly volume and has weak evidence **[source 21]**, so it is only a warning (W-3). After a race the LR restarts at 75 % of the previous peak, at most the next race's build cap **[default, owner S5]**. A reduced LR (deload, taper, restart) is never shorter than an easy run **[default]**.
 - **Easy runs:** regular (D-022).
-- **Easy runs towards a marathon** **[owner, S13]** (D-059): for an A race of 42 km or more with 4 or more runs a week, two easy runs grow by 2 km, one after each deload, up to 12 km (10+10 → 12+10 → 12+12). Steps are taken in build, specific and deload weeks only; taper and race weeks keep what was reached (D-074).
-- **Easy runs while the long run dominates** **[owner, S14]** (D-068): in a loading week after week 1 whose long run is more than half the planned km, one km is added to the shortest easy run, up to 10 km a run, and kept from then on. A deload cuts its easy runs only as far as that share allows, never above a loading week's. Recovery weeks start from the season file again. Taper and race weeks keep the runs reached, grown towards a marathon (D-059) or here, and halve the last one **[owner, S14]** (D-074). The number of runs is the runner's; where it is too few, C4 stays.
+- **Easy runs towards a marathon** **[owner, S13]** (D-059): for an A race of 42 km or more with 4 or more runs a week, two easy runs grow by 2 km, one after each deload, up to 10 km (8+8 → 10+8 → 10+10), only with `grow_easy_runs = true` (D-079). Steps are taken in build, specific and deload weeks only; taper and race weeks keep what was reached (D-074).
+- **Easy runs while the long run dominates** **[owner, S14]** (D-068): in a loading week after week 1 whose long run is more than half the planned km, one km is added to the shortest easy run, up to 10 km a run, and kept from then on. A deload cuts its easy runs only as far as that share allows, never above a loading week's. Recovery weeks start from the season file again. Taper and race weeks keep the runs reached, grown towards a marathon (D-059) or here, and halve the last one **[owner, S14]** (D-074). The number of runs is the runner's; where it is too few, W-4 stays.
+- **Easy runs do not grow by default** **[owner]** (D-079): growing the easy runs is only a mitigation of a long run that takes too much of the week, so it is opt-in with `grow_easy_runs = true`. Only then do the easy runs grow towards a marathon, while the long run dominates, in a beginner's plan (§11) and in a maintenance plan (§12). The long run grows as usual, so W-4 fires more often; a beginner's cap that depends on the easy runs (D-063) stays lower. Lighter weeks still shorten the runs, and W-13 suggests 3 easy runs once each is longer than 10 km. No easy run grows past 10 km: an easy run has to be easy, and a third run is the remedy for more mileage.
 - **Label:** *build*, for deloads too (D-026); a build block longer than 8 weeks is *base* but for its last 8 (D-073).
 
 ### deload (every 4th build week)
@@ -142,14 +143,14 @@ A C race up to 10 km replaces the week's quality run. From the half marathon up 
 - **Week 1:** easy runs only, no LR.
 - **Week 2 and later:** easy runs plus a LR of one easy run's length ("flush" in 2026, 12 km) **[2026]**.
 - After that, the next phase starts with a bridge week (below).
-- Pfitzinger uses a 5-week return-to-running schedule after a marathon **[source 9]**. Our recovery block is shorter because the next phase starts gently anyway. The rules put no quality run into a recovery block; a C race inside it warns (C1). An override that adds quality is taken as is (D-030).
+- Pfitzinger uses a 5-week return-to-running schedule after a marathon **[source 9]**. Our recovery block is shorter because the next phase starts gently anyway. The rules put no quality run into a recovery block; a C race inside it warns (W-1). An override that adds quality is taken as is (D-030).
 
 ### bridge (the first week after a recovery block, D-050)
 Going from recovery straight to full load (2027 test plan: 30 km → 54 km with T 5 × 8′, the top of the threshold progression) asks a lot of legs still recovering from the race, above all after a trail race's downhills. The first week of the next phase, build or specific, is a bridge **[default, owner and coach S9]**:
 - **Easy runs** halfway from the recovery's to the full ones (10 + 5 → 10 + 8) **[owner, S14]** (D-070).
 - **Quality run:** the session the progression gives that week, at **half its reps, rounded down** (T 5 × 8′ → 2 × 8′, MP 3 × 3 km → 1 × 3 km). The rotation and progressions advance as in any week of the phase. A gradual return after a race is standard (Pfitzinger's post-marathon schedule takes 5 weeks **[source 9]**); the bridge week itself and its 50 % are our default (owner's choice over strides).
 - **Long run:** halfway from the recovery's long run to the restart (75 % of the previous peak, §4 build), without MP km; the next loading week runs the restart, and the MP finishes start after the bridge (D-070).
-- **Not a loading week:** the 3:1 count starts after it, and C3 does not compare it.
+- **Not a loading week:** the 3:1 count starts after it, and W-3 does not compare it.
 - With `recovery_weeks = 0` there is no bridge. A bridge between two close races takes a week of the next race's specific block (owner, S9: kept over the specific week; 2026 week 20).
 
 ## 5. Phase layout (D-009, D-029)
@@ -177,9 +178,9 @@ Placing the phases:
 2. Before the taper comes the race's specific block; after the race week, its recovery.
 3. Between two races: recovery → build (if room) → specific → taper. Before the first race: build → specific → taper.
 4. After the last A or B race (only when C races or a multi-day race extend the plan): recovery, then build.
-5. Two A or B races in the same week share one race week: the later race's taper and specific block apply, the earlier race gets no recovery, and C1 warns.
+5. Two A or B races in the same week share one race week: the later race's taper and specific block apply, the earlier race gets no recovery, and W-1 warns.
 
-**When the weeks are too few**, blocks give way in this order (owner, S3). Each block is shortened only as far as needed, and each shortened block gives one warning: C1 when the cause is the previous race, C2 when the plan starts too late.
+**When the weeks are too few**, blocks give way in this order (owner, S3). Each block is shortened only as far as needed, and each shortened block gives one warning: W-1 when the cause is the previous race, W-2 when the plan starts too late.
 
 Between two races:
 1. Build weeks (filler; no warning).
@@ -207,28 +208,29 @@ The taper stays ahead of the specific block: a week or two of race-specific work
 
 The cap is reached in the race-specific block. Build weeks stop at 75 % of it (marathon: 24 km), so long plans peak near the race instead of holding the full cap for months **[default, owner S5]**. The cap of a week is that of the next A or B race (after the last one: the last one).
 
-A long plan holds the build cap for weeks (test-2027: 24 km in weeks 9–24). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; C4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
+A long plan holds the build cap for weeks (test-2027: 24 km in weeks 9–24). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; W-4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
 
 Overrides above the cap are allowed and produce a warning.
 
 ## 7. Checks (warnings only, D-001)
 
-| # | Check | Threshold | Basis |
+| Code | Check | Threshold | Basis |
 |---|---|---|---|
-| C1 | races too close | a block shortened because of the previous race, or two races in one week (§5); emitted by the layout | default |
-| C2 | plan too short | a block of the first A or B race shortened because the plan starts too late (§5); emitted by the layout | default |
-| C3 | weekly ramp | easy runs + long run +10 % over the previous week, both loading weeks (so not after a deload, taper, race or recovery). The quality km are left out: they are an estimate that swings with the session type (D-031) | common heuristic, weak evidence **[source 21]** |
-| C4 | long-run share | LR > 50 % of the planned week; on a third or more of the weeks, also one plan-wide advice (D-072); outside taper and recovery weeks it suggests easy runs 1–2 km longer (D-067) (40–50 % is normal with 4 runs a week; 2026 peaked at 54 %); not for a race in the LR's place (D-039) | default |
-| C5 | LR above cap | §6; not for a race in the LR's place (D-039) | §6 |
-| C6 | threshold volume | > 40′ at T in one session | **[source 5]** |
-| C7 | interval volume | > 10 km or > 8 % of the week at I in one session, compared in whole km (D-031) | **[source 11]** |
-| C8 | pace consistency | overridden T more than 10 s/km off the derived T | default |
-| C9 | hill volume | hill reps longer than 2′, or more than 20′ of hill effort in one session (D-043) | owner; **[source 31, 32]** |
-| C10 | quality run longer than the long run | in a build, specific or bridge week, the quality run's estimate (warm-up and cool-down included) above the long run; not in a taper, whose short threshold run may be longer (D-054); plan-wide advice as for C4 (D-072) | default, coach S11 |
-| C11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
-| C12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
+| W-1 | races too close | a block shortened because of the previous race, or two races in one week (§5); emitted by the layout | default |
+| W-2 | plan too short | a block of the first A or B race shortened because the plan starts too late (§5); emitted by the layout | default |
+| W-3 | weekly ramp | easy runs + long run +10 % over the previous week, both loading weeks (so not after a deload, taper, race or recovery). The quality km are left out: they are an estimate that swings with the session type (D-031) | common heuristic, weak evidence **[source 21]** |
+| W-4 | long-run share | LR > 50 % of the planned week; on a third or more of the weeks, also one plan-wide advice (D-072); outside taper and recovery weeks it suggests letting the easy runs grow, `grow_easy_runs = true`, or with it set easy runs 1–2 km longer (D-067), and, once the easy runs are at 10 km, a third easy run instead (D-079) (40–50 % is normal with 4 runs a week; 2026 peaked at 54 %); not for a race in the LR's place (D-039) | default |
+| W-5 | LR above cap | §6; not for a race in the LR's place (D-039) | §6 |
+| W-6 | threshold volume | > 40′ at T in one session | **[source 5]** |
+| W-7 | interval volume | > 10 km or > 8 % of the week at I in one session, compared in whole km (D-031) | **[source 11]** |
+| W-8 | pace consistency | overridden T more than 10 s/km off the derived T | default |
+| W-9 | hill volume | hill reps longer than 2′, or more than 20′ of hill effort in one session (D-043) | owner; **[source 31, 32]** |
+| W-10 | quality run longer than the long run | in a build, specific or bridge week, the quality run's estimate (warm-up and cool-down included) above the long run; not in a taper, whose short threshold run may be longer (D-054); plan-wide advice as for W-4 (D-072) | default, coach S11 |
+| W-11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
+| W-12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
+| W-13 | long easy runs | the easy runs of a week, fewer than 3 of them, each longer than 10 km; one warning from the first such week, suggesting 3 easy runs, `runs_per_week = 5` (D-079) | **[owner]** |
 
-A beginner's plan has only C12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; C9 since S8; C10–C12 since S11); `ttg.expand` merges them with C1 and C2 from the layout, so `Plan.warnings` holds them all. The progressions stay within C6 and C7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and C7 also for a week too small even for I 3 × 3′ (D-057); C9 fires only for overrides, as the hill progression holds within its limits.
+A beginner's plan has only W-12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; W-9 since S8; W-10 to W-12 since S11, W-13 since S15); `ttg.expand` merges them with W-1 and W-2 from the layout, so `Plan.warnings` holds them all. The progressions stay within W-6 and W-7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and W-7 also for a week too small even for I 3 × 3′ (D-057); W-9 fires only for overrides, as the hill progression holds within its limits.
 
 ## 8. "Life happens" rules (D-008)
 
@@ -248,7 +250,7 @@ The two notes are advice, not numbers on the sheet (owner, S9; D-050):
 | MP | 4:58 | correct (raced 4:59) | derived or goal |
 | Threshold pace | 4:30 | about 10 s/km fast | derived ≈ 4:40 |
 | Threshold volume | up to 4×10′ | within McMillan's 15–40′ | cap 40′ |
-| Interval volume | up to 6×4′ | within guidance | C7 |
+| Interval volume | up to 6×4′ | within guidance | W-7 |
 | Deload depth | 50–55 % | deeper than standard | no intensity, LR 75 % (≈ 70–80 % of the week) |
 | Long-run share | up to 54 % | high, a result of 4 runs a week | warning > 50 % |
 | Long run peak | 40 km (ultra) | fine for an ultra | cap per race (§6) |
@@ -364,7 +366,7 @@ A total beginner towards at most 5 km **[default, owner S14]** (D-069) instead t
 - a total beginner (easy run ≤ 1 km, long run ≤ 2 km) **[owner, S13]** (D-065): nothing for 4 weeks, strides 4 × 20″ from week 5, F and H from week 7;
 - never I, T or MP. The footer says to start F and H once the run can be run without walking; until then the walk breaks are the intervals, as in Couch to 5K **[source 33, 40]**.
 
-**No warnings** (owner, S11: "the plan should be rather motivating"). The only one is C12 for a marathon on a small base, worded to encourage **[source 43]**. The sheet's default rules say what a warning would: run and walk, and cover the distance (run/walk, **[source 40]**); F and H once the run needs no walking; easy by the talk test **[source 46]**; keep the long run when short on time. Nothing points to another site (owner).
+**No warnings** (owner, S11: "the plan should be rather motivating"). The only one is W-12 for a marathon on a small base, worded to encourage **[source 43]**. The sheet's default rules say what a warning would: run and walk, and cover the distance (run/walk, **[source 40]**); F and H once the run needs no walking; easy by the talk test **[source 46]**; keep the long run when short on time. Nothing points to another site (owner).
 
 **Footer.** A hilly race adds a cue to the default rules, here and in a regular plan (D-061).
 
@@ -386,6 +388,6 @@ For a runner with nothing to train for (`maintenance = true`). The evidence is a
 
 **Runs a week** **[owner, S15]**: 2 to 6 at either level; default 4, a beginner 3. With 2, a trained runner has the faster run and the long run.
 
-**Checks:** those about races do not apply; C3, C4 and C6–C10 do. A beginner gets no warnings.
+**Checks:** those about races do not apply; W-3, W-4 and W-6 to W-10 do. A beginner gets no warnings.
 
 **The sheet** **[owner, S15]** (D-078): titled *maintenance plan*; the first rule says it is one, to be taken lightly, with other things coming first; the success line is "any week with some running in it counts" instead of 80 %. No race list.

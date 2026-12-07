@@ -335,7 +335,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 distance: about 1&nbsp;km more a week, a long run that holds each distance for two weeks while it
                 is under 5&nbsp;km, lighter weeks with a shorter long run, gentle intensity by effort (strides from
                 week 3, fartlek and short hills from week 5, done inside a run of at least 2&nbsp;km; two weeks
-                later each when the runs start at 1 and 2&nbsp;km), and only one warning, C12. The race result, the
+                later each when the runs start at 1 and 2&nbsp;km), and only one warning, W-12. The race result, the
                 easy run and the race become
                 optional, and 2 to 4 runs a week are allowed.
               </dd>
@@ -354,6 +354,12 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 1&nbsp;km to the long run and 1&nbsp;km to an easy run, up to a quarter more than at the start
                 (the long run not past 21&nbsp;km). 2 to 6 runs a week are allowed, at either level. The sheet
                 says it is a maintenance plan, to be taken lightly.
+              </dd>
+              <dt><code>grow_easy_runs</code> <span>true or false, default false</span></dt>
+              <dd>
+                By default every easy run keeps its starting length through the whole plan and only the long run
+                grows. <code>grow_easy_runs = true</code> lets the easy runs grow, for example while the long run is more
+                than half of the week.
               </dd>
               <dt><code>long_run_km</code> <span>number, required</span></dt>
               <dd>
@@ -432,32 +438,34 @@ long_run_km = 15                <span class="comment"># your long run now</span>
 
           <details id="warnings">
             <summary><h3>What the warnings mean</h3></summary>
-            <p>Warnings never stop the build. Each starts with a code. When <code>C4</code> or <code>C10</code> hits a third or more of the weeks, one more warning about the whole plan says what you could change.</p>
+            <p>Warnings never stop the build. Each starts with a code. When <code>W-4</code> or <code>W-10</code> hits a third or more of the weeks, one more warning about the whole plan says what you could change.</p>
             <dl class="fields compact">
-              <dt id="c1"><code>C1</code></dt>
+              <dt id="w-1"><code>W-1</code></dt>
               <dd>Races are close together: a block was shortened because of the previous race, two races fall in one week, or a tune-up race falls in a recovery.</dd>
-              <dt id="c2"><code>C2</code></dt>
+              <dt id="w-2"><code>W-2</code></dt>
               <dd>The plan starts too late for the first main race.</dd>
-              <dt id="c3"><code>C3</code></dt>
+              <dt id="w-3"><code>W-3</code></dt>
               <dd>The easy runs and the long run grow by more than 10&nbsp;% from one building week to the next.</dd>
-              <dt id="c4"><code>C4</code></dt>
+              <dt id="w-4"><code>W-4</code></dt>
               <dd>The long run is more than half of the week.</dd>
-              <dt id="c5"><code>C5</code></dt>
+              <dt id="w-5"><code>W-5</code></dt>
               <dd>The long run is above the race’s limit.</dd>
-              <dt id="c6"><code>C6</code></dt>
+              <dt id="w-6"><code>W-6</code></dt>
               <dd>More than 40 minutes at threshold pace in one session.</dd>
-              <dt id="c7"><code>C7</code></dt>
+              <dt id="w-7"><code>W-7</code></dt>
               <dd>More than 10&nbsp;km, or 8&nbsp;% of the week, at interval pace in one session.</dd>
-              <dt id="c8"><code>C8</code></dt>
+              <dt id="w-8"><code>W-8</code></dt>
               <dd>A threshold pace you set is more than 10 seconds per km away from the worked-out one.</dd>
-              <dt id="c9"><code>C9</code></dt>
+              <dt id="w-9"><code>W-9</code></dt>
               <dd>Hill repeats longer than 2 minutes, or more than 20 minutes of hill effort in one session.</dd>
-              <dt id="c10"><code>C10</code></dt>
+              <dt id="w-10"><code>W-10</code></dt>
               <dd>A quality run, with its warm-up and cool-down, is longer than the week's long run.</dd>
-              <dt id="c11"><code>C11</code></dt>
+              <dt id="w-11"><code>W-11</code></dt>
               <dd>The first long run is shorter than training plans for the race usually start from. Try the beginner mode.</dd>
-              <dt id="c12"><code>C12</code></dt>
+              <dt id="w-12"><code>W-12</code></dt>
               <dd>A beginner's plan for a marathon or longer whose biggest week stays under 30&nbsp;km.</dd>
+              <dt id="w-13"><code>W-13</code></dt>
+              <dd>Fewer than three easy runs a week, each longer than 10&nbsp;km. Consider three easy runs.</dd>
             </dl>
           </details>
         </section>

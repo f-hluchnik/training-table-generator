@@ -188,7 +188,7 @@ def test_title_footer_and_warnings(plan_2026):
     assert document["title"] == "marathon training plan"
     assert document["footer"]["rules"] == list(plan_2026.season.sheet.rules)
     assert document["footer"]["success"] == "A week counts as fully done at 80 % of its planned km."
-    assert document["warnings"] == [{"code": "C2", "week": None, "message": "message"}]
+    assert document["warnings"] == [{"code": "W-2", "week": None, "message": "message"}]
 
 
 def test_phases_are_numbered_so_adjacent_phases_with_one_label_stay_apart():

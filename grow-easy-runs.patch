@@ -1,0 +1,2703 @@
+diff --git a/README.md b/README.md
+index a95aaa6..4da9a58 100644
+--- a/README.md
++++ b/README.md
+@@ -120,7 +120,7 @@ Only the macOS/Linux commands have been run by the author; the Windows lines are
+ 
+ 3. **Print `plan.pdf` on A4, landscape, at 100 % scale** (not "fit to page"), so the cells keep their size for colouring.
+ 
+-**Warnings** about the plan are printed in the terminal as, e.g., `warning C4 (week 13): …` (see [Warnings](#warnings)). They don't stop the build. **An invalid season file** prints the field at fault, e.g. `ttg: error: my-season.toml: race[1].date: expected a date like 2026-05-04 (without quotes), got "2027-10-10"`. In that case nothing is written and the exit code is 1. `plan.json` holds the same plan as data; you don't need it for printing.
++**Warnings** about the plan are printed in the terminal as, e.g., `warning W-4 (week 13): …` (see [Warnings](#warnings)). They don't stop the build. **An invalid season file** prints the field at fault, e.g. `ttg: error: my-season.toml: race[1].date: expected a date like 2026-05-04 (without quotes), got "2027-10-10"`. In that case nothing is written and the exit code is 1. `plan.json` holds the same plan as data; you don't need it for printing.
+ 
+ To change the plan, edit the season file and build again. Never edit the output: rebuilding always starts from the season file.
+ 
+@@ -147,10 +147,11 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
+ | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
+ | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race or timed run; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it, as from a race. No race yet? Run 5 km on your own as fast as you can hold to the end and use that. |
+ | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace; `mp` is the place for a goal marathon pace (only marathon training uses it). |
+-| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), only warning C12. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
++| `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), only warning W-12. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
+ | `[load] maintenance` | `true`, `false` | `false` | No race: a [plan for keeping fit](#maintenance-plan). Give no `[[race]]`. |
+ | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
+ | `[load] long_run_km` | whole number ≥ 1 | required | The long run of the first week. |
++| `[load] grow_easy_runs` | `true`, `false` | `false` | Let the easy runs grow (towards a marathon, while the long run is more than half of the week, in a maintenance plan, in a beginner's plan), never past 10 km a run: for more, add a third easy run. By default they keep their length through the whole plan and only the long run grows; a lighter week still shortens them. |
+ | `[load] runs_per_week` | 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
+ 
+ The phase lengths and `hilly = true` are not allowed on a C race, because a C race has no phases of its own.
+@@ -175,7 +176,7 @@ The rules follow established coaching guidance (Daniels, Pfitzinger, McMillan, K
+ 
+ **Paces.** Derived from your race result with Jack Daniels' VDOT formula: threshold at 88 % of VDOT, interval at 97.5 %, easy at 70 %, marathon pace at the race-equivalent marathon time. Hills go by effort. An easy pace slower than 7:00/km is not printed: the sheet says *conversational*. For example, a 3:30:02 marathon gives easy 5:37, MP 4:59, threshold 4:40 and interval 4:18 per km.
+ 
+-**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km`. Towards an A race of 42 km or more with 4 or more runs a week, two of them grow by 2 km, one after each deload, up to 12 km. While the long run is more than half the week, one easy km is also added each loading week, up to 10 km a run; a deload keeps as much of it as that limit needs. In lighter weeks (deload, taper, race and recovery) the last one is halved; taper and race weeks halve the grown run, recovery weeks the one from the season file. The sheet gives each a length, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you (not in the taper). What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
++**A week** has one quality run, one long run and the rest easy runs. Easy runs are all `easy_run_km`. With `grow_easy_runs = true`, towards an A race of 42 km or more with 4 or more runs a week, two of them grow by 2 km, one after each deload, and while the long run is more than half the week one easy km is added each loading week, never past 10 km a run (an easy run has to be easy; add a third run instead); a deload keeps as much of it as that limit needs. In lighter weeks (deload, taper, race and recovery) the last one is halved; taper and race weeks halve the grown run, recovery weeks the one from the season file. The sheet gives each a length, but they are a base, not a prescription: split them as suits you (5 + 5, 7 + 3), or run a little more (7 + 7) if it is still truly easy for you (not in the taper). What counts is running them week after week; consistency matters more than any one week's split. The week's planned km is the sum of all runs. A quality run's km are estimated from warm-up, work, recoveries and cool-down. The tool doesn't assign runs to days: you fill in the calendar.
+ 
+ **Phases** are laid out backward from each A and B race: *build* (general preparation), then a *race-specific* block, then a *taper* ending with the race week, then *recovery*. The default lengths in weeks:
+ 
+@@ -237,22 +238,23 @@ long_run_km = 15
+ 
+ ## Warnings
+ 
+-Warnings never stop the build; they go to the terminal, not on the sheet. When C4 or C10 hits a third or more of the weeks, one more warning about the whole plan says what to change, e.g. one more run a week.
++Warnings never stop the build; they go to the terminal, not on the sheet. When W-4 or W-10 hits a third or more of the weeks, one more warning about the whole plan says what to change, e.g. one more run a week.
+ 
+ | Code | Warns when |
+ |---|---|
+-| C1 | Races are too close: a block was shortened because of the previous race, two races fall in one week, or a C race falls in a recovery block. |
+-| C2 | The plan is too short: a block before the first A or B race was shortened. |
+-| C3 | Easy runs + long run grow by more than 10 % from one loading week to the next. |
+-| C4 | The long run is more than half of the week's planned km. |
+-| C5 | The long run is above the race's cap: an override, or a starting `long_run_km` above it. |
+-| C6 | More than 40′ at threshold pace in one session. |
+-| C7 | More than 10 km, or 8 % of the week, at interval pace in one session. |
+-| C8 | An overridden threshold pace is more than 10 s/km off the one derived from the race result. |
+-| C9 | Hill reps longer than 2′, or more than 20′ of hill effort in one session. |
+-| C10 | A quality run (with warm-up and cool-down) longer than the long run in a building week. |
+-| C11 | A first long run shorter than plans for the race usually start from: try `beginner = true`. |
+-| C12 | A beginner's marathon plan whose biggest week stays under 30 km (the only warning a beginner gets). |
++| W-1 | Races are too close: a block was shortened because of the previous race, two races fall in one week, or a C race falls in a recovery block. |
++| W-2 | The plan is too short: a block before the first A or B race was shortened. |
++| W-3 | Easy runs + long run grow by more than 10 % from one loading week to the next. |
++| W-4 | The long run is more than half of the week's planned km. Outside taper and recovery weeks it advises growing the easy runs (`grow_easy_runs = true`), or, with easy runs at 10 km, a third easy run. |
++| W-5 | The long run is above the race's cap: an override, or a starting `long_run_km` above it. |
++| W-6 | More than 40′ at threshold pace in one session. |
++| W-7 | More than 10 km, or 8 % of the week, at interval pace in one session. |
++| W-8 | An overridden threshold pace is more than 10 s/km off the one derived from the race result. |
++| W-9 | Hill reps longer than 2′, or more than 20′ of hill effort in one session. |
++| W-10 | A quality run (with warm-up and cool-down) longer than the long run in a building week. |
++| W-11 | A first long run shorter than plans for the race usually start from: try `beginner = true`. |
++| W-12 | A beginner's marathon plan whose biggest week stays under 30 km (the only warning a beginner gets). |
++| W-13 | Fewer than 3 easy runs a week, each longer than 10 km: consider 3 easy runs (`runs_per_week = 5`). |
+ 
+ ## How it works inside
+ 
+@@ -268,14 +270,14 @@ All logic is in Python. The Typst template only lays out `plan.json`, which alre
+ | `model` | Immutable data classes: season, races, phases, weeks, plan. |
+ | `paces` | The `Pace` type and the VDOT derivation. |
+ | `calendar` | Monday-based weeks, dates and months. |
+-| `layout` | Phases placed backward from the races, shortened when needed (C1, C2). |
++| `layout` | Phases placed backward from the races, shortened when needed (W-1, W-2). |
+ | `sessions` | Session catalogue, progressions and km estimates. |
+ | `long_run` | Long-run growth, caps, deload, taper and restart. |
+ | `expand` | Season → plan: picks the expander for the kind of plan, collects all warnings. |
+ | `race_plan` | A trained runner's weeks towards races: phases → weeks. |
+ | `beginner_plan` | A beginner's weeks: the race plan with the beginner's rules. |
+ | `easy_runs` | A trained runner's easy runs from week to week: their growth and lighter weeks. |
+-| `checks` | Warnings C3–C12. |
++| `checks` | Warnings W-3 to W-13. |
+ | `beginner` | The beginner's rules (`docs/TRAINING_MODEL.md` §11). |
+ | `maintenance` | The maintenance plan's weeks (`docs/TRAINING_MODEL.md` §12). |
+ | `overrides` | `[overrides]` applied to the expanded weeks. |
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 1d42e17..725b414 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -128,7 +128,7 @@ Default: A.
+ 
+ ### D-050 Bridge week after a recovery block; two notes in the footer — Agreed (owner, S9)
+ *Owner, S9:* an external coach's review of the 2027 plan found the jump from recovery straight into full load (30 → 54 km with T 5 × 8′ after an 18 km trail race), and the rigid 12 + 12 easy runs, and proposed pace re-tests. The owner wanted only the first in the plan's numbers; the others as notes.
+-- **Bridge week.** The first week of a build or specific phase after a recovery block is `kind = "bridge"`: regular easy runs, the progression's session at half its reps (rounded down), the restart long run without MP km. Not a loading week: the 3:1 count starts after it, C3 skips it. *Owner:* half the session rather than strides; the bridge is kept even when it takes a week of a short specific block (2026 week 20). No bridge without a recovery block. Rules and sources: TRAINING_MODEL.md §4. *Amends* D-022 (the bridge has the regular easy runs) and D-030 (the cycle restarts after the bridge).
++- **Bridge week.** The first week of a build or specific phase after a recovery block is `kind = "bridge"`: regular easy runs, the progression's session at half its reps (rounded down), the restart long run without MP km. Not a loading week: the 3:1 count starts after it, W-3 skips it. *Owner:* half the session rather than strides; the bridge is kept even when it takes a week of a short specific block (2026 week 20). No bridge without a recovery block. Rules and sources: TRAINING_MODEL.md §4. *Amends* D-022 (the bridge has the regular easy runs) and D-030 (the cycle restarts after the bridge).
+ - **Footer notes** (default rules, still configurable with `[sheet] rules`): vary the easy runs' length, same total (*reworded by D-058:* the easy runs are a base to split as you like, or a little more if truly easy); re-check paces after A races and every 2–3 months, easy by heart rate, T and MP by a race or test (coach: heart rate alone doesn't justify a faster threshold). The footer's rules now wrap between entries, never inside one.
+ - `plan.json` 6: `weeks[].kind` can be `bridge`. No new season-file field.
+ - *Not taken:* fixed easy-run variations in the plan's numbers (owner: notes are enough; D-022 stands).
+@@ -141,7 +141,7 @@ Default: A.
+ - **Where:** `site/`, plain HTML and CSS with a small script, no build step, no dependency. Kept apart from `docs/`, which holds the development documents and should not be published. `site/index.html` (English) and `site/cs/index.html` (Czech), each linking to the other.
+ - **The example sheet is real:** the workflow `.github/workflows/pages.yml` builds `seasons/test-2027.toml` into `site/sample/` (git-ignored) on every push to `main`, and the page draws it from that `plan.json`: the first 8 weeks, the whole season on request, with the sheet's footer. The page cannot show a sheet the generator would not print. Visitors can colour days and log km, as on paper; the km are coloured as the author does: green from 80 % of the plan, yellow from 50 %, red below. No PDF download (owner, S9: no point once the whole season shows on the page).
+ - **Design:** the sheet's own typefaces (Libertinus Serif, DejaVu Sans Mono, self-hosted under their licences in `site/fonts/`; the mono's Czech letters are a latin-ext subset of DejaVu Sans Mono 2.37, made with fontTools, as Fontsource ships only its latin subset), white paper and black ink, colour only for the runner's markers (green, yellow, blue, red, as on the 2026 sheet).
+-- **Complete for users, quick to orient (owner, S9; web-designer review):** a newcomer sees what to bring (hero line), the four steps with the minimal season file, then *Common changes* (more races and priorities, hilly, goal pace, runs per week, one week different). Everything else sits in *Reference*, three folds by moment of need: every field, phase lengths, warnings (each warning has an anchor, `#c1`–`#c9`). The user never needs the README. To keep it from drifting, `tests/test_site.py` reads the field names from `ttg.spec` and fails if either language misses one. The README stays the reference for developers.
++- **Complete for users, quick to orient (owner, S9; web-designer review):** a newcomer sees what to bring (hero line), the four steps with the minimal season file, then *Common changes* (more races and priorities, hilly, goal pace, runs per week, one week different). Everything else sits in *Reference*, three folds by moment of need: every field, phase lengths, warnings (each warning has an anchor, `#w-1`–`#w-9`). The user never needs the README. To keep it from drifting, `tests/test_site.py` reads the field names from `ttg.spec` and fails if either language misses one. The README stays the reference for developers.
+ - **Honest about sources (owner, S9):** the rules come from the author's own practice, checked against published coaching guidance; the page says so, gives a real example (the author's threshold pace, about 10 s/km too fast for his race result) and links `docs/TRAINING_MODEL.md`.
+ - **Czech terms (owner, S9):** lehký běh (easy run), trénink intenzity (quality run), trénink prahové hodnoty (threshold).
+ - **Publishing** needs the owner: Settings → Pages → Source: GitHub Actions (CLAUDE.md §9).
+@@ -175,14 +175,14 @@ Default: A.
+ *Owner, S11:* "the generator doesn't work very well for small numbers or beginners." From easy runs of 1 km, a 3 km long run and a 10 km race 15 weeks away it planned hill repeats 6 × 1′ in week 1, a long run of 3 → 5 → 7 km and a 16 km peak. (A 22 km long run before a 10 km, reported too, could not be reproduced: from 3 km a 10 km plan peaks at 16 km at most.) The aim of the website: very easy setup for beginners, easy but customisable setup for the others.
+ 
+ *How it was decided.* A first coach review proposed a cautious mode (no intensity for a month, then strides and hills only, never with 2 runs; +1 km a week from week 2). The owner disagreed: he had meant to drop the long run rather than the intensity with 2 runs, he values intervals over long runs, +1 km on a 3 km long run is too much, and a race should not be needed. A second, independent coach review, briefed with his positions, found him right on the progression and the goals and partly right on intensity (more and earlier, but by effort, inside a run, and not instead of the long run when the goal is a distance). The owner took all four of its recommendations. The rules and sources: `TRAINING_MODEL.md` §11.
+-- **An explicit switch:** `[load] beginner = true`, default `false`, so every existing season file is unchanged. In the standard mode C11 suggests it; the form asks it first (D-055).
++- **An explicit switch:** `[load] beginner = true`, default `false`, so every existing season file is unchanged. In the standard mode W-11 suggests it; the form asks it first (D-055).
+ - **Inputs for a beginner:** `race_result` (and `[paces]`) optional, the easy pace then *conversational*; `easy_run_km` optional, ¾ of the long run; `runs_per_week` 2–4, default 3; no race needed. *Amends* D-015 (no race result needed), D-016 (2 runs; the quality run inside a run), D-004 (no race: 5 km in 9 weeks).
+ - **Goals:** `[[race]] goal = true`, for anyone: a distance by a date, printed `GOAL 10 km`; the plan is the same. Without a race a beginner's plan works towards a goal of 5 km in 9 weeks, or in `weeks`.
+ - **Growth:** 1 km a loading week, from week 2: easy runs under half the long run first, then the long run once it has held its distance two weeks or is 5 km or more; the specific block gives every step to the long run. Easy runs grow (*amends* D-022 for a beginner). A deload holds (no step, strides); *amended by D-057 (S12):* a deload now has the standard 75 % long run and shorter easy runs. *Amended by T-29 (owner, S11):* only one easy run has to catch up (the longest under half the long run), and the quality run is done in the longest of the short runs, so 4 runs a week reach the same long run as 2 or 3.
+ - **Intensity, by effort:** none in weeks 1–2, strides from week 3, fartlek (new session type **F**, effort-based) and hills in turn from week 5, at most 10 % of the week's running time and 10′ hard; never I, T or MP. With 2 runs, the short run carries it and the long run stays.
+-- **No warnings for a beginner** (owner: "the plan should be rather motivating"): only C12, a marathon on a small base, worded to encourage (owner: a beginner marathon is allowed, with a warning). A runner who cannot yet run the distances gets the footer's rule, *run and walk, and cover the distance*, not a warning and not a link to another plan (owner). The footer's default rules for a beginner are their own (`BEGINNER_RULES`); the 80 % line stays.
++- **No warnings for a beginner** (owner: "the plan should be rather motivating"): only W-12, a marathon on a small base, worded to encourage (owner: a beginner marathon is allowed, with a warning). A runner who cannot yet run the distances gets the footer's rule, *run and walk, and cover the distance*, not a warning and not a link to another plan (owner). The footer's default rules for a beginner are their own (`BEGINNER_RULES`); the 80 % line stays.
+ - **Inputs are kept as entered** (D-001): a 1 km easy run stays 1 km and grows from there.
+-- **For the standard mode, two checks:** C10, a quality run longer than the long run in a loading or bridge week (the owner's case in week 1); C11, a first long run below what novice plans start from. Neither fires for the reference seasons.
++- **For the standard mode, two checks:** W-10, a quality run longer than the long run in a loading or bridge week (the owner's case in week 1); W-11, a first long run below what novice plans start from. Neither fires for the reference seasons.
+ - **The sheet:** a beginner's legend lists ER, S, F, H and LR (and I, T or MP only where an override puts one on the sheet); F appears in a regular legend only when an override uses it. Reps under a minute print in seconds, `H: 6×30″`, `F: 6×1′30″`. `plan.json` keeps its schema (6).
+ - *Not taken:* minutes instead of km on a beginner's sheet (a new unit through the whole tool; the walk breaks are the safety valve instead); a time trial in week 1; dropping the long run for intensity when there is a distance goal; no automatic move to the standard mode.
+ 
+@@ -191,7 +191,7 @@ Default: A.
+ - **First sight:** the level ("new to running" / "I train regularly", D-054), the race's date and distance and whether it is a goal of one's own, the long run, the easy run and the runs a week, the recent race.
+ - **No race needed** (owner, S11): the section is *Your race or goal*; every race can be removed, and the hint says that a beginner without one gets 5 km in 9 weeks. A form saved without races is restored without them. The hints say what a beginner may leave empty, and what to do without a race (run 5 km alone and enter the time).
+ - **One fold, *More options*:** start date or length, single-week changes, the sheet's title and rules. A race's name, priority and the rest are in the race's own fold. A race without a name is named as its row ("Race 1", "Závod 1"), a goal by its distance ("10 km"); the parser still requires a name, the page fills it.
+-- **A level left open is decided by the generator** (`ttg.web`), so the rule stays in Python: the beginner's when there is no race, no race time, or when the regular plan would give C11; otherwise the regular one. The page then shows the level chosen. *Owner, S11:* the choice on the form, pre-selected by the inputs; it is set when the sheet is made, not while typing, so the radio buttons never change under the visitor's hand. The race result and the easy run are required in the browser only when "I train regularly" is chosen.
++- **A level left open is decided by the generator** (`ttg.web`), so the rule stays in Python: the beginner's when there is no race, no race time, or when the regular plan would give W-11; otherwise the regular one. The page then shows the level chosen. *Owner, S11:* the choice on the form, pre-selected by the inputs; it is set when the sheet is made, not while typing, so the radio buttons never change under the visitor's hand. The race result and the easy run are required in the browser only when "I train regularly" is chosen.
+ - `generate_json` returns `beginner` beside the plan and the season file.
+ 
+ ## Session S12 (2 Dec 2026)
+@@ -206,13 +206,13 @@ Default: A.
+ 
+ ### D-057 Rules from the S12 coach review — Agreed (owner, S12)
+ *Owner, S12:* an experienced running coach reviewed five plans the generator built (an advanced marathon season with a hilly B race, an intermediate 18 km hilly trail, a beginner half, a beginner 10 km with 2 runs a week, and a total beginner without a race). Each finding was checked against the code and the plans; the owner agreed to every proposal below. Rules and sources: TRAINING_MODEL.md §4, §11.
+-- **Intervals within Daniels' limit in small weeks.** The I progression held at the last step within the limit (D-030) but used its first step, 5 × 3′, even where that passed it: the intermediate plan (3 runs, 5 km easy runs) had C7 in weeks 2, 6 and 10 without an override. Such a week now gets fewer reps of the first step, down to 3 × 3′ (`MIN_INTERVAL_REPS`); below that, C7 warns. *Amends* D-030.
++- **Intervals within Daniels' limit in small weeks.** The I progression held at the last step within the limit (D-030) but used its first step, 5 × 3′, even where that passed it: the intermediate plan (3 runs, 5 km easy runs) had W-7 in weeks 2, 6 and 10 without an override. Such a week now gets fewer reps of the first step, down to 3 × 3′ (`MIN_INTERVAL_REPS`); below that, W-7 warns. *Amends* D-030.
+ - **The taper: no change (proposed, implemented, then dropped).** The proposal was a ceiling of 75 % of the peak week on the week before the race week, reached by taking reps off T 6 × 1 km. Two things came out while implementing it. First, the review measured the intermediate plan's week 18 (27 km) against week 17 (33 km), and so did the proposal to the owner; its peak week is week 15 (37 km), so week 18 is 73 % and already within source 8's 70–75 %. Second, the independent review of the change found that the ceiling binds mainly in big weeks whose reduced easy runs stay large (5–6 runs before a half), and there cuts the intensity while the easy volume stays, the opposite of the taper guidance (keep intensity, cut volume; Bosquet 2007, source 13). It changed neither reference season nor any of the five plans. A taper that cuts volume where the volume is (the easy runs) is a possible later rule, not needed now.
+ - **A beginner's deload is lighter.** It held (D-054), which at a 12 km long run was no rest: the beginner half's deload weeks were as long as the weeks before. It now has the standard deload long run (75 %, never shorter than an easy run) and 1 km off each easy run, as the taper weeks have. The smallest plans barely change (2 km stays 2 km). *Amends* D-054.
+ - **A beginner's long run reaches its cap.** In the race-specific block the long run steps 2 km once it is 10 km or more (still a step of at most 20 %); 1 km steps left the beginner half at 15 km for a 16 km cap. Our default: Higdon's novice half adds about 1 mi a week in its last weeks and his novice marathon 2 mi most often between loading long runs (sources 36, 37, both schedules checked in S12; the description of source 36 in TRAINING_MODEL was corrected). The step stops at the cap (a 22 km cap from 21 km: 1 km). 10 km plans are unchanged (their long run stays under 10 km).
+ - **No fartlek or hills in a run under 2 km** (found by the engineer, not the review): the total beginner had H 6 × 30″ inside a 1 km run in week 6. Such a week has strides, and the effort rotation waits. T-29 had claimed this only for the owner's case.
+ - **MP in the legend only when the plan uses it** (found by the engineer): an 18 km trail sheet printed `MP: 5:26`. MP joins F among the codes printed only when used (an MP session, or MP km in a long run). The form's wording of the same pace is T-34.
+-- **Kept as a warning (owner):** the long run is more than half the week in 16 of the intermediate plan's 19 weeks (C4). It comes from the inputs (3 runs, 5 km easy runs) and from easy runs that do not grow (D-022); letting them grow would reverse D-022.
++- **Kept as a warning (owner):** the long run is more than half the week in 16 of the intermediate plan's 19 weeks (W-4). It comes from the inputs (3 runs, 5 km easy runs) and from easy runs that do not grow (D-022); letting them grow would reverse D-022.
+ - **Not taken, with the reason:** an easy run in every week of the 2-run beginner (the runner chose 2 runs; D-054 keeps the long run and one gentle intensity run); no goal without a race (the designed default, D-054); the `null` last day (the plan's last row ends on race day, D-030); MP km in every late long run (the alternation is Pfitzinger's, D-033); quality km without warm-up and cool-down (they are not printed; TRAINING_MODEL §3); starting long runs at 12–13 km (it would change the runner's input, D-001); more hills for hilly races (the plans have them, D-041); a fixed deload percentage (a deload is defined by what it removes, TRAINING_MODEL §4).
+ - Both reference seasons: `plan.json` unchanged by these rules (their footer changes by D-058).
+ - **Open, found by the independent review (S12), not changed here:** Daniels' share-of-week limit is applied to I only; T keeps growing to 40′ in a small week (a 35 km week with 5 × 8′ has about a quarter of it at T) while I stays at 3 × 3′. Daniels is said to limit a T session to about 10 % of the week too; to be checked in the book before it becomes a rule. A deload can fall in the week before a taper, which is then no lighter than the deload (a 5-run half: 52 then 53 km). Both are in TICKETS as follow-ups.
+@@ -225,7 +225,7 @@ Default: A.
+ The owner's refinements to five generated plans (the profiles in `tests/fixtures/profiles/`). *Owner* marks what the request asked for; *assumed* marks a choice made while building it, which the owner reviews in the PR.
+ 
+ ### D-059 Easy runs grow towards a marathon — Agreed (owner, S13)
+-Towards an A race of 42 km or more, with 4 or more runs a week, two easy runs grow by 2 km each in build, specific and deload weeks: the first after the first deload, the second after the next (10+10 → 12+10 → 12+12). Not past 12 km (*assumed*, the owner's example), so an easy run of 12 km or more stays. Not in bridge, taper, race or recovery weeks; a race starts it afresh. *Amends* D-022. The strides run stays half of `easy_run_km`.
++Towards an A race of 42 km or more, with 4 or more runs a week, two easy runs grow by 2 km each in build, specific and deload weeks: the first after the first deload, the second after the next (10+10 → 12+10 → 12+12). Not past 12 km (*assumed*, the owner's example), so an easy run of 12 km or more stays. *Amended by D-079 (owner, S15):* the cap is 10 km, and the growth only happens with `grow_easy_runs = true`. Not in bridge, taper, race or recovery weeks; a race starts it afresh. *Amends* D-022. The strides run stays half of `easy_run_km`.
+ 
+ ### D-060 MP in every marathon-specific long run, repeats up to 4 × 3 km — Agreed, with open concern
+ *Owner:* every non-deload long run of the specific block ends at MP; the MP session must not reach 23 km. *Replaces* the alternation of D-033 and reverses S12's "not taken". The tune-up race's week still has no MP km, bridge and taper neither. *Assumed:* repeats stop at 4 × 3 km (about 17 km with warm-up, jogs and cool-down; the 23 km estimate for 6 × 3 km was correct, so only fewer reps lower it), and the MP finish grows 6, 6, 8, 8, … instead of 6, 8, 10, so that the weekly finish does not double the MP volume. *Concern:* two MP efforts in one week, where Pfitzinger alternates [source 23].
+@@ -250,7 +250,7 @@ An easy run of at most 1 km and a long run of at most 2 km: 4 weeks all easy, th
+ ### D-066 No easy pace slower than 7:00/km — Agreed (owner, S13)
+ ER and LR print *conversational*, an overridden pace too. 7:00 itself is printed. The km estimates still use the pace.
+ 
+-### D-067 C4 suggests longer easy runs — Agreed (owner, S13)
++### D-067 W-4 suggests longer easy runs — Agreed (owner, S13)
+ Not in taper or recovery weeks (*assumed*): their easy runs are short on purpose.
+ 
+ ## Session S14 (3 Dec 2026): load distribution (T-37)
+@@ -270,7 +270,7 @@ Easy runs halfway from the recovery's to the full ones; the long run halfway fro
+ The last week no longer ends on race day. *Amends* D-030. `plan.json` stays at 6: `days` entries are just never `null`.
+ 
+ ### D-072 Frequent warnings get one piece of advice — Agreed (owner, S14)
+-C4 or C10 on a third or more of the plan's weeks adds one warning with the same code and `week: null`: for C4, one more run a week (at 6 runs, longer easy runs); for C10, a higher starting load. Each code is counted on its own, as each has its own remedy. Not for beginners, who get no warnings (D-054). Not printed on the sheet.
++W-4 or W-10 on a third or more of the plan's weeks adds one warning with the same code and `week: null`: for W-4, one more run a week (at 6 runs, longer easy runs); for W-10, a higher starting load. Each code is counted on its own, as each has its own remedy. Not for beginners, who get no warnings (D-054). Not printed on the sheet.
+ 
+ ### D-073 `base` early in a long build block — Agreed (owner, S14)
+ A build block longer than 8 weeks is labelled *base* but for its last 8. Labels only. *Amends* D-026.
+@@ -286,7 +286,7 @@ Taper and race weeks keep the easy runs reached in the last loading week and hal
+ New field `[load] maintenance` (default `false`). With it there is no `[[race]]` (an error if given), `weeks` is the length (default 12) and may go with `start`, and `runs_per_week` is 2–6 at either level. A missing race alone still means what it meant: an error, or a beginner's 5 km goal (D-054). *Not in the first version:* tune-up races inside a maintenance plan. *Amends* D-016 and D-054 for this mode. `plan.json` stays at 6: `phase_label` gains *maintain*, `footer.races` may be empty.
+ 
+ ### D-076 Maintenance volume grows gently — Agreed (owner, S15: "not flat"); numbers ours
+-+1 km on the long run and on one easy run per four-week cycle after the first, to +25 % of the start (at least 1 km), the long run not past 21 km. D-068's balancing growth does not apply; C4 says when the long run dominates.
+++1 km on the long run and on one easy run per four-week cycle after the first, to +25 % of the start (at least 1 km), the long run not past 21 km. D-068's balancing growth does not apply; W-4 says when the long run dominates.
+ 
+ ### D-077 One faster run a week, repeated gently — Agreed (owner, S15); numbers ours
+ Keeping intensity is what keeps endurance [source 50]. Rotations and steps in TRAINING_MODEL §12.
+@@ -294,6 +294,12 @@ Keeping intensity is what keeps endurance [source 50]. Rotations and steps in TR
+ ### D-078 A maintenance sheet says so and asks for nothing — Agreed (owner, S15)
+ Title *maintenance plan*; footer rules open with the note to take it lightly and prefer other things; the 80 % success line is replaced by "any week with some running in it counts". Custom `[sheet] rules` replace the rules, note included; the title stays unless set.
+ 
++### D-079 The easy runs do not grow unless asked — Agreed (owner)
++Growing the easy mileage is only a mitigation of a long run that takes too much of the week (owner, S15), so no easy run grows by default, in any plan. New field `[load] grow_easy_runs` (default `false`): with `true`, the growth of D-054 (a beginner's slots, D-063 with the half's peak), D-059, D-068 and D-076 is back. The long run grows as it did either way, whatever W-4 then says; where it stays below a cap that depends on the easy runs (D-063), the cap is simply lower. A lighter week still shortens the easy runs (D-022), and a deload cuts them only as far as the long run's share allows (D-068). No easy run grows past 10 km in any plan, one cap for D-059, D-068 and D-076 (an easy run has to be easy; a third easy run is the remedy for more mileage, not longer runs). The web form has the checkbox for every plan. New check W-13: with fewer than 3 easy runs, each longer than 10 km, one warning from the first such week suggests 3 easy runs (`runs_per_week = 5`). *Not taken:* the name `easy_runs_stay` with growth as the default (the owner found it unclear); a switch for the long run; W-13 for a beginner, whose plan has only W-12 (D-054).
++
++### D-080 Warning codes are W-1 to W-13 — Agreed (owner, S15)
++The warnings were numbered C1 to C13, which read like the C race (priority "C", a tune-up). They are now `W-1` to `W-13`, in the style of `D-`, `T-` and `Q-`. The numbers are unchanged, so every reference follows by replacing the letter. The codes appear in the command line's output and in `plan.json` (`"code": "W-4"`). W-4's advice follows D-079: with the easy runs below 10 km it names `grow_easy_runs = true` (or, with it set, longer easy runs); at 10 km, with fewer than 3 easy runs, it suggests a third one.
++
+ ## Open questions (need the owner)
+ 
+ - **Q-1** *Answered:* Python 3.11 and 3.12 available; work in a virtual environment → D-011.
+@@ -304,7 +310,7 @@ Title *maintenance plan*; footer rules open with the note to take it lightly and
+ - **Q-7** *Answered (owner, S7):* elevation stays parked; T-12 is not scheduled.
+ - **Q-8** *Answered (owner, S7):* (b), keep the race type by distance. The owner asked for a `hilly` marker that leans into hill repeats, designed by the coach: T-15.
+ - **Q-9** *Answered (owner, S7):* an override must not replace a race → D-038.
+-- **Q-10** *Answered (owner, S7):* C4 and C5 skip a race in the long run's place → D-039.
++- **Q-10** *Answered (owner, S7):* W-4 and W-5 skip a race in the long run's place → D-039.
+ - **Q-6** *Closed by D-036: no website. Taken up again in S10: route (a), without the Typst part → D-052.* Website route, later: (a) the Python core in the browser via Pyodide plus a Typst WebAssembly build, which works as a static site on GitHub Pages; (b) port the core to TypeScript; (c) a small server, which cannot run on GitHub Pages. No decision needed now; D-013 keeps (a) and (b) open. Typst-in-browser is not yet verified.
+ 
+ ---
+@@ -346,7 +352,7 @@ The fields and their validation are documented in PLAN §4. Choices beyond PLAN'
+ - **Phase lengths live on the race:** optional `taper_weeks`, `specific_weeks`, `recovery_weeks` on `[[race]]`, instead of a separate `[phases]` section keyed by race name. A length belongs to one race, and a mistyped race name cannot silently miss. Not allowed on C races (D-017).
+ - **A quality override is a table,** `{ type = "H", reps = 10, minutes = 1 }`, not a notation string like `"H 10x1'"`. *Owner:* prefer the explicit form, so the file is clear when coming back to it after months.
+ - **Display-only settings are in `[sheet]`:** `title` and `rules` (D-008). No phase labels (D-026).
+-- **`race_result` is always required,** even when every pace is overridden: check C8 compares an overridden threshold pace with the derived one.
++- **`race_result` is always required,** even when every pace is overridden: check W-8 compares an overridden threshold pace with the derived one.
+ - **Overrides per week:** `easy`, `quality`, `long_run_km`, `note`. *Owner:* notes for special weeks are wanted (e.g. *holiday*). There is no label override (D-026).
+ - Km in the load and in overrides are whole numbers, as printed on the sheet.
+ 
+@@ -382,9 +388,9 @@ The fields are documented in PLAN §4. Every value the sheet prints is computed
+ Proposed by the architect, agreed by the owner. Details and sources in `TRAINING_MODEL.md` §5.
+ - **Compression order between two races:** build weeks → the later race's specific block, down to 0 → the earlier race's recovery, down to 1 week → the later race's taper, down to the race week → the earlier race's recovery, down to 0. Each block is shortened only as far as needed. *Changed from the first draft*, which stopped the specific block at 1 week and cut the taper first: a single week of race-specific work between two races builds little, a taper week clearly pays.
+ - **Short plan before the first race:** the same priority. The taper is kept first, then the specific block; build weeks get what is left.
+-- **Warnings:** one per shortened block, emitted by the layout: C1 when the previous race is the cause, C2 when the plan starts too late. T-07 does not recompute them.
++- **Warnings:** one per shortened block, emitted by the layout: W-1 when the previous race is the cause, W-2 when the plan starts too late. T-07 does not recompute them.
+ - **Default lengths calibrated:** unchanged except the recovery after a half marathon, 1 → 2 weeks.
+-- **Calendar:** a week belongs to the month of its Thursday (ISO 8601). A race's week is the week of its first day; the plan ends on the last race's last day, so a multi-day race running from Sunday into Monday adds a short last week. Without `start` or `weeks`, the plan starts next Monday, or today if today is a Monday. Two A or B races in the same week share one race week, the earlier race gets no recovery, and C1 warns.
++- **Calendar:** a week belongs to the month of its Thursday (ISO 8601). A race's week is the week of its first day; the plan ends on the last race's last day, so a multi-day race running from Sunday into Monday adds a short last week. Without `start` or `weeks`, the plan starts next Monday, or today if today is a Monday. Two A or B races in the same week share one race week, the earlier race gets no recovery, and W-1 warns.
+ - `weeks = N` gives a plan of exactly N weeks, ending with the week of the last race day.
+ 
+ ---
+@@ -402,10 +408,10 @@ How `ttg.expand` turns phases into weeks. The numbers are named constants in `tt
+ - **A C race from the half marathon up replaces the long run**, and that week has no quality run: the race is the week's long, hard effort. A C race up to 10 km replaces the quality run (D-017). Neither advances the progression it replaces. *Coach, S5:* a half marathon plus a 21 km long run in one week (test-2027 week 5) is two long efforts; tune-up races of that length take the long run's place.
+ - **The I progression holds within Daniels' limit**: at most the lesser of 10 km and 8 % of the week at I pace (source 11), in whole km, like T at 40′. Without it, test-2027 reached 6 × 5′ (7 km in a 60 km week).
+ - **Which race:** a race cell prints its distance, `RACE 21 km` (amends D-018's bare `RACE`); the footer lists the races: `races: Half marathon 4 apr (C); …`. The note column is too narrow for names.
+-- **A C race inside a recovery block warns** (C1): racing returns sooner than the recovery allows. Overrides that bring back quality are taken as is.
+-- **The long run may plateau at the build cap** in long plans (test-2027: 24 km in weeks 9–24). *Coach, S5:* that is a maintenance long run in a long base period; the deloads give the variation, and the growth resumes in the race-specific block. No change. *Checked against sources afterwards (owner's question):* holding a load for weeks before raising it is Daniels' own advice (about four weeks per step, source 25); 24 km at 5:37 is 2 h 15, inside his 150-minute long-run limit (source 25). As a share of the week (41–44 % of 55–59 km) it is above Daniels' 25–30 %, which is a property of 4 runs a week (D-016) and is policed by C4 at 50 %, not of the plateau.
++- **A C race inside a recovery block warns** (W-1): racing returns sooner than the recovery allows. Overrides that bring back quality are taken as is.
++- **The long run may plateau at the build cap** in long plans (test-2027: 24 km in weeks 9–24). *Coach, S5:* that is a maintenance long run in a long base period; the deloads give the variation, and the growth resumes in the race-specific block. No change. *Checked against sources afterwards (owner's question):* holding a load for weeks before raising it is Daniels' own advice (about four weeks per step, source 25); 24 km at 5:37 is 2 h 15, inside his 150-minute long-run limit (source 25). As a share of the week (41–44 % of 55–59 km) it is above Daniels' 25–30 %, which is a property of 4 runs a week (D-016) and is policed by W-4 at 50 %, not of the plateau.
+ - **Overrides change only their own week.** Later weeks, the deload and the taper are computed from the rules, not from the overridden values (2026: the taper reduces from the computed 35 km peak, not from week 14's 40 km override). *Owner:* "if I want it to affect the other weeks, I should override them too."
+-- **Long-run growth stays +2 km per loading week.** *Owner:* "the growth should be around 10 %?" The 10 % rule is about weekly volume, and its only randomised trial found no fewer injuries (Buist et al. 2008, source 21); long-run guidance is usually an absolute 1–2 miles a week (source 22). A percentage would put the biggest steps near the peak. The weekly 10 % stays a warning (C3). *Open:* the owner may still prefer 10 %; it is one function (`long_run.grow`).
++- **Long-run growth stays +2 km per loading week.** *Owner:* "the growth should be around 10 %?" The 10 % rule is about weekly volume, and its only randomised trial found no fewer injuries (Buist et al. 2008, source 21); long-run guidance is usually an absolute 1–2 miles a week (source 22). A percentage would put the biggest steps near the peak. The weekly 10 % stays a warning (W-3). *Open:* the owner may still prefer 10 %; it is one function (`long_run.grow`).
+ 
+ *Proposed in the T-06 pull request; agreed by the owner when merging (S5):*
+ - **3:1 cycle:** a deload after every three consecutive loading weeks (build or specific); any taper, race or recovery week restarts the count. This places 2026's deloads in weeks 4, 8 and 12, and none in the two marathon weeks after the recovery. "Counted from the plan start" (`TRAINING_MODEL.md` §4) would have put one in week 20.
+@@ -417,10 +423,10 @@ How `ttg.expand` turns phases into weeks. The numbers are named constants in `tt
+ - **Last column:** the planned km in build, deload and specific weeks; the words *taper*, *race*, *recovery* otherwise, as on the reference sheet. A `note` override replaces either.
+ - **Notation:** `MP: 3x3 km` with a colon, like every other session (the reference printed `MP 3x3 km`).
+ 
+-### D-031 Checks C3 and C7 (T-07)
+-- **C3 compares easy runs + long run**, not the total planned km. *Owner, S5:* agreed. On the total, 2026 warned in weeks 2, 6 and 10 only because the rotation moves from hills (estimated 6 km) to intervals (10 km); now it warns only for week 14, the 40 km long-run override.
+-- **C7 is compared in whole km**, the sheet's precision (D-025). *Agreed (owner, merging #14).* 2026 week 2 (I 5 × 3′ = 3.53 km against 8 % of 44 km = 3.52 km) no longer warns over 0.01 km. The I progression holds within the same limit (D-030), so C7 fires only for overrides; test-2027 has no warnings.
+-- 2026 warns C8, C4 (weeks 13, 14), C3 (week 14) and C1 (week 23). The ticket expected C4, C8 and the shortened specific block; C3 for week 14 is the override's jump and is kept.
++### D-031 Checks W-3 and W-7 (T-07)
++- **W-3 compares easy runs + long run**, not the total planned km. *Owner, S5:* agreed. On the total, 2026 warned in weeks 2, 6 and 10 only because the rotation moves from hills (estimated 6 km) to intervals (10 km); now it warns only for week 14, the 40 km long-run override.
++- **W-7 is compared in whole km**, the sheet's precision (D-025). *Agreed (owner, merging #14).* 2026 week 2 (I 5 × 3′ = 3.53 km against 8 % of 44 km = 3.52 km) no longer warns over 0.01 km. The I progression holds within the same limit (D-030), so W-7 fires only for overrides; test-2027 has no warnings.
++- 2026 warns W-8, W-4 (weeks 13, 14), W-3 (week 14) and W-1 (week 23). The ticket expected W-4, W-8 and the shortened specific block; W-3 for week 14 is the override's jump and is kept.
+ ### D-032 No colour legend on the sheet
+ *Owner, S5:* the sheet is otherwise black and white, so a legend of coloured swatches is out of place. The colour scheme of D-007 stays the runner's own; the sheet and plan.json no longer carry it (`footer.colours` removed from the contract).
+ *Dropped (S6, D-036):* the optional coloured print (ER, QR and LR columns tinted in the colours of their runs, ticket T-13) will not be built.
+@@ -468,8 +474,8 @@ test-2027 is frozen as the snapshot `tests/fixtures/plan-test-2027.json` with th
+ ### D-038 An override cannot replace a race — Agreed
+ *Owner, S7 (Q-9).* `long_run_km` in a week whose long run is a race (the race week, a C race from the half marathon up) and `quality` in a week whose quality run is a race (a C race up to 10 km) are input errors naming the override, e.g. `overrides.23.long_run_km: the long run of week 23 is the race "Marathon", which cannot be overridden`. Before, the race vanished from its cell while its day stayed bold. The week's other cells can still be overridden.
+ 
+-### D-039 C4 and C5 skip a race in the long run's place — Agreed
+-*Owner, S7 (Q-10).* A race is not a long run: a 50 km C race in a marathon plan warned "long run of 50 km above the 32 km cap". C1 still warns about a race in the wrong place (a recovery block, the same week as another race).
++### D-039 W-4 and W-5 skip a race in the long run's place — Agreed
++*Owner, S7 (Q-10).* A race is not a long run: a 50 km C race in a marathon plan warned "long run of 50 km above the 32 km cap". W-1 still warns about a race in the wrong place (a recovery block, the same week as another race).
+ 
+ ### D-040 Lint and type checks in CI — Agreed
+ *Owner, S7: asked for the review's findings to be fixed.* `ruff check`, `ruff format --check` (120 columns) and `mypy --strict` on `src` run in CI before the tests. `ruff` and `mypy` are pinned development dependencies, like `typst`: a new release can add rules and break CI unannounced. The checks found no bugs, but required fields in `spec` and the optional repetitions of `Session` were typed as optional; both are now narrowed explicitly.
+@@ -493,11 +499,11 @@ test-2027 is frozen as the snapshot `tests/fixtures/plan-test-2027.json` with th
+ ### D-042 A specific block names a distance only when the race is that distance — Agreed (owner, S8)
+ *Owner, S8:* "nothing that isn't a marathon should be labeled marathon. It could say something like *specific*." The race type still comes from the distance (D-041 keeps that): a 30 km race trains as a marathon. Only the label changes. The race-specific block is labelled *10 km*, *half* or *marathon* when the race is within 0.1 km of that distance (the classification's slack, `TRAINING_MODEL.md` §5), *ultra* for any race beyond a marathon (an ultra is any distance beyond a marathon), and *specific* otherwise: a 5 km, 15 km or 30 km race. *Amends* D-026. Both reference seasons keep their labels.
+ 
+-### D-043 Hill repeats: reps of at most 2′, at most 20′ of effort; warning C9 — Agreed (owner, S8)
++### D-043 Hill repeats: reps of at most 2′, at most 20′ of effort; warning W-9 — Agreed (owner, S8)
+ *Owner, S8:* add a cap (the T-15 check found 9 × 4′, 36′ of hard climbing, in a 52-week hilly plan, and the rule would go on to 5 × 8′); "we should never get past 2 minutes of uphill running"; an override past the limits warns.
+ - **Rep length, at most 2′ [owner].** The progression stops lengthening the reps at 2′ and holds at its last step within the limits: 6–9 × 1′ → 5–9 × 2′, held at 9 × 2′. *Coach:* a sound choice. Hill repeats stay short, hard strength efforts. 2–4′ reps would be VO₂max work (source 31), which the I session already covers, and longer climbs belong to the long run's route (D-041).
+ - **Total, at most 20′ of effort [source 31, 32]**: time at hard effort in one session tops out around 15–20′ (Koop), and long-hill sessions total 15–20′ of climbing. The progression stays below it (9 × 2′ = 18′); it bounds overrides such as 12 × 2′.
+-- **C9:** an H session past either limit warns, naming the limit: `hill repeats: reps of 4′ (at most 2′) and 24′ in all (at most 20′)`. Only an override can pass them, as with C6 and C7. Reps given in km are timed at easy pace, as the km estimate counts hill efforts.
++- **W-9:** an H session past either limit warns, naming the limit: `hill repeats: reps of 4′ (at most 2′) and 24′ in all (at most 20′)`. Only an override can pass them, as with W-6 and W-7. Reps given in km are timed at easy pace, as the km estimate counts hill efforts.
+ - Both reference seasons are unchanged (2026 peaks at 10 × 1′, test-2027 at 6 × 2′).
+ 
+ ### D-044 Band labels fit their bands; short forms for short phase bands — Agreed (owner, S8)
+diff --git a/docs/PLAN.md b/docs/PLAN.md
+index 2ec320a..37df761 100644
+--- a/docs/PLAN.md
++++ b/docs/PLAN.md
+@@ -46,7 +46,7 @@ Modules of the package `ttg`. Everything marked *pure* follows D-013.
+ | `maintenance` | a plan without a race: its weeks (D-075) | yes |
+ | `overrides` | applies `[overrides]` to the expanded weeks (D-030) | yes |
+ | `easy_runs` | a trained runner's easy runs from week to week (D-059, D-068) | yes |
+-| `checks` | warnings C3–C12 (§7); C1 and C2 come from the layout and the expansion | yes |
++| `checks` | warnings W-3 to W-13 (§7); W-1 and W-2 come from the layout and the expansion | yes |
+ | `export` | `Plan` → JSON-ready dict including display strings (D-012) | yes |
+ | `spec` | read and validate `season.toml` → `Season` (errors for invalid input) | no |
+ | `render` | write `plan.json`, call Typst with the template `src/ttg/plan.typ` (D-035) | no |
+@@ -105,6 +105,7 @@ All fields:
+ | `[load] maintenance` | `true`, `false` | `false` | A plan without a race, TRAINING_MODEL §12 (D-075). |
+ | `[load] easy_run_km` | integer ≥ 1 | required; a beginner: ¾ of `long_run_km` | Length of an easy run (D-022). |
+ | `[load] long_run_km` | integer ≥ 1 | required | Long run of the first week. |
++| `[load] grow_easy_runs` | `true`, `false` | `false` | The easy runs may grow, in any plan (D-079); by default only the long run does. |
+ | `[load] runs_per_week` | integer 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | D-016, D-054, D-075. |
+ | `[overrides] N` | table | — | Changes to week N (D-012); fields below. |
+ | `… easy` | `"regular"`, `"reduced"` | computed | Easy-run pattern (D-022). |
+@@ -155,7 +156,7 @@ Everything the sheet shows, computed in Python, including the display strings. T
+     "rules": ["Short on time: …", "Tired or ill: …"],
+     "success": "A week counts as fully done at 80 % of its planned km."
+   },
+-  "warnings": [{"code": "C4", "week": 14, "message": "…"}]
++  "warnings": [{"code": "W-4", "week": 14, "message": "…"}]
+ }
+ ```
+ 
+diff --git a/docs/TICKETS.md b/docs/TICKETS.md
+index 5e1a768..5459399 100644
+--- a/docs/TICKETS.md
++++ b/docs/TICKETS.md
+@@ -54,7 +54,7 @@ T-01 ─▶ T-02 ─┬─▶ T-03 ─┐
+ - a 6-week plan for a marathon (warning);
+ - start after the race (error).
+ 
+-*Done 13 Nov 2026 (S3):* `ttg.calendar` and `ttg.layout`; the layout rules, the calibrated lengths and the calendar edge cases are D-029. The test cases and their expected layouts were confirmed by the owner before implementation (`tests/test_layout.py`). The layout returns phases (`build`, `specific`, `taper` ending with the race week, `recovery`); deload and race weeks are week kinds that T-06 sets inside them. C races get no phase; T-06 finds their week with `Calendar.week_of`. Warnings C1 and C2 come from the layout. `SeasonError` moved to `ttg.model`, so the pure core doesn't import the loader.
++*Done 13 Nov 2026 (S3):* `ttg.calendar` and `ttg.layout`; the layout rules, the calibrated lengths and the calendar edge cases are D-029. The test cases and their expected layouts were confirmed by the owner before implementation (`tests/test_layout.py`). The layout returns phases (`build`, `specific`, `taper` ending with the race week, `recovery`); deload and race weeks are week kinds that T-06 sets inside them. C races get no phase; T-06 finds their week with `Calendar.week_of`. Warnings W-1 and W-2 come from the layout. `SeasonError` moved to `ttg.model`, so the pure core doesn't import the loader.
+ 
+ ### T-05 Sessions and progressions — done
+ - Session catalogue (`TRAINING_MODEL.md` §1); 3–6 runs per week (D-016); regular and reduced easy runs (D-022).
+@@ -75,11 +75,11 @@ T-01 ─▶ T-02 ─┬─▶ T-03 ─┐
+ *S5 (13 Nov 2026):* `ttg.expand` (phases → weeks, overrides), `ttg.long_run` (growth, caps, deload, taper, restart), `ttg.export` (plan.json); the rules are D-030. Golden test `tests/test_golden_2026.py`: no overrides were added to copy the reference (owner); every difference is listed with its reason. Snapshots of both seasons in `tests/fixtures/plan-*.json` (`tests/test_snapshots.py`); the generated 2026 plan replaced the hand-transcribed `sample-plan-2026-full.json`. `build_session` gave way to per-type progressions (`progression_session`), so a rotation can continue across phases and past a C race. After the owner's first review (S5): longer C races replace the long run, the I progression is capped, races print their distance and are listed in the footer, a C race in a recovery block warns. Coach review of test-2027 (D-033): MP long runs alternate with plain ones, no MP in a tune-up race's week, strides in race week. The owner approved test-2027 with these rules; `plan-test-2027.json` is frozen.
+ 
+ ### T-07 Checks — done
+-Warnings C3–C8 (`TRAINING_MODEL.md` §7), each a small function with a named threshold constant. C1 and C2 come from the layout since T-04 (D-029); T-07 only merges them.
++Warnings W-3 to W-8 (`TRAINING_MODEL.md` §7), each a small function with a named threshold constant. W-1 and W-2 come from the layout since T-04 (D-029); T-07 only merges them.
+ 
+-**Done when:** each check has a firing and a non-firing test; 2026 produces the expected warnings (C4, C8, shortened specific block).
++**Done when:** each check has a firing and a non-firing test; 2026 produces the expected warnings (W-4, W-8, shortened specific block).
+ 
+-*Done 13 Nov 2026 (S5):* `ttg.checks` (`check(plan)` returns every warning, ordered by week); D-031. 2026 warns C8, C4 (weeks 13, 14), C3 (week 14, the 40 km override) and C1. The snapshots now carry the warnings. Since the I progression is capped (D-030), C6 and C7 fire only for overrides; test-2027 has none.
++*Done 13 Nov 2026 (S5):* `ttg.checks` (`check(plan)` returns every warning, ordered by week); D-031. 2026 warns W-8, W-4 (weeks 13, 14), W-3 (week 14, the 40 km override) and W-1. The snapshots now carry the warnings. Since the I progression is capped (D-030), W-6 and W-7 fire only for overrides; test-2027 has none.
+ 
+ ### T-08 Typst renderer — done
+ - `plan.typ` (first `templates/plan.typ`, since T-09 `src/ttg/plan.typ`) reproducing the reference sheet from `plan.json` (PLAN §5), starting from `tests/fixtures/sample-plan-2026-weeks-1-4.json`; gauge per D-019 (1 km per box, 80 % marker); line hierarchy per D-024; an ER column wide enough for 4 easy runs.
+@@ -97,7 +97,7 @@ Warnings C3–C8 (`TRAINING_MODEL.md` §7), each a small function with a named t
+ 
+ **Done when:** an end-to-end test builds both seasons.
+ 
+-*Done 13 Nov 2026 (S6):* `ttg.cli` (`build`), `render.write_outputs`; `tests/test_cli.py` builds both seasons and compares `plan.json` with the snapshots. Warnings go to stderr as `warning C4 (week 13): …`, the written paths to stdout; an input error (invalid season, unreadable file) prints `ttg: error: …` to stderr, exits 1 and writes nothing. Without `-o` the output goes to `out/<season file name>/`, so two seasons never overwrite each other. The Typst template moved into the package (`src/ttg/plan.typ`) and is declared as package data, so an installed wheel renders too (D-035). CI builds both seasons and keeps the PDFs as a build artefact.
++*Done 13 Nov 2026 (S6):* `ttg.cli` (`build`), `render.write_outputs`; `tests/test_cli.py` builds both seasons and compares `plan.json` with the snapshots. Warnings go to stderr as `warning W-4 (week 13): …`, the written paths to stdout; an input error (invalid season, unreadable file) prints `ttg: error: …` to stderr, exits 1 and writes nothing. Without `-o` the output goes to `out/<season file name>/`, so two seasons never overwrite each other. The Typst template moved into the package (`src/ttg/plan.typ`) and is declared as package data, so an installed wheel renders too (D-035). CI builds both seasons and keeps the PDFs as a build artefact.
+ 
+ ### T-10 Remove the prototype — done
+ Delete the prototype files and Flask (D-014); update the README.
+@@ -114,9 +114,9 @@ A whole-project review by an architect and an engineer (S7, 13 Nov 2026), and th
+ - **Crashes instead of input errors:** `nan`/`inf` distances, a season file that is not UTF-8, an override key like `²`, and a deload after three long C races (an `assert`). The first three are `SeasonError`s naming the field; the deload reduces the plan's first long run.
+ - **Two adjacent phases with one label** (back-to-back tapers) merged into one band: `plan.json` 2 numbers the phases (D-037).
+ 
+-*Behaviour changed (owner):* an override can no longer replace a race (D-038); C4 and C5 skip a race in the long run's place (D-039).
++*Behaviour changed (owner):* an override can no longer replace a race (D-038); W-4 and W-5 skip a race in the long run's place (D-039).
+ 
+-*Code:* `Plan.warnings` holds every warning (`expand` runs the checks; `export(plan)` takes no separate list, so it cannot drop C3–C8 by mistake). `ruff` and `mypy --strict` in CI (D-040), with the typing they asked for: required `spec` fields read through a `REQUIRED` default, `Session` repetitions narrowed. `Race.date` no longer shadows `datetime.date`. `gauge.km_per_box` dropped, `render_file` removed (unused), `MARATHON_KM` defined once, the template computes its bands once. Shared test helpers in `tests/support.py`.
++*Code:* `Plan.warnings` holds every warning (`expand` runs the checks; `export(plan)` takes no separate list, so it cannot drop W-3 to W-8 by mistake). `ruff` and `mypy --strict` in CI (D-040), with the typing they asked for: required `spec` fields read through a `REQUIRED` default, `Session` repetitions narrowed. `Race.date` no longer shadows `datetime.date`. `gauge.km_per_box` dropped, `render_file` removed (unused), `MARATHON_KM` defined once, the template computes its bands once. Shared test helpers in `tests/support.py`.
+ 
+ *Verified:* both reference seasons produce the same `plan.json` as before except for the contract change (`schema_version` 2, `weeks[].phase`, no `km_per_box`); their sheets are unchanged by eye; the 60-week plan has two pages with every week and every band labelled.
+ 
+@@ -125,7 +125,7 @@ Q-8 (b), owner S7: a `hilly` marker on a race leans its race-specific block into
+ 
+ *S7:* `[[race]] hilly = true` (D-041, proposed by the coach, for the owner in the PR). The specific block alternates hill repeats with the race's own intensity, threshold instead of marathon pace; no MP km in the long runs; the footer marks the race `(A, hilly)`. Everything outside the specific block is unchanged (tested). Both reference seasons are unchanged (no hilly race).
+ 
+-*S8 (13 Nov 2026):* PR #20 was stacked on #19 and merged 14 seconds after #19, so it went into `t-14-review-refactor` instead of `main`. The same commit is brought to `main` in a new pull request, unchanged; checked again there: lint, types, 331 tests, both reference seasons' `plan.json` identical to `main`. Checked on long hilly plans: with hills every other week, the uncapped hill progression peaks at 8 × 2′ in a hilly test-2027, 6 × 4′ in a 43-week and 9 × 4′ (36′ of hard climbing) in a 52-week hilly plan, the order of the 40′ threshold cap. *Owner, S8:* cap it, and label no race-specific block with a distance its race is not. Then (owner): never more than 2′ of uphill running in one rep, and a warning for overrides. Done in the same PR: hill reps of at most 2′ and at most 20′ of effort, the progression held at 9 × 2′, warning C9 for overrides (D-043); a 30 km race's block is labelled *specific* (D-042). Both reference seasons unchanged; a 30 km hilly sheet inspected. The README was rewritten to explain the whole tool without the other documents.
++*S8 (13 Nov 2026):* PR #20 was stacked on #19 and merged 14 seconds after #19, so it went into `t-14-review-refactor` instead of `main`. The same commit is brought to `main` in a new pull request, unchanged; checked again there: lint, types, 331 tests, both reference seasons' `plan.json` identical to `main`. Checked on long hilly plans: with hills every other week, the uncapped hill progression peaks at 8 × 2′ in a hilly test-2027, 6 × 4′ in a 43-week and 9 × 4′ (36′ of hard climbing) in a 52-week hilly plan, the order of the 40′ threshold cap. *Owner, S8:* cap it, and label no race-specific block with a distance its race is not. Then (owner): never more than 2′ of uphill running in one rep, and a warning for overrides. Done in the same PR: hill reps of at most 2′ and at most 20′ of effort, the progression held at 9 × 2′, warning W-9 for overrides (D-043); a 30 km race's block is labelled *specific* (D-042). Both reference seasons unchanged; a 30 km hilly sheet inspected. The README was rewritten to explain the whole tool without the other documents.
+ 
+ ### T-16 Band labels fit their bands — in review
+ *Owner, S8:* *recovery* overlapped its band on a generated sheet. Every month and phase label now shrinks to fit its band; a phase band too short for its word at 5 pt shows a short form from `plan.json` (`phase_short`, schema 3), e.g. *rec.* for a one-week recovery (D-044). Tested: on a 38-week plan with one-week taper and recovery bands every label fits, the short forms print at ≥ 5 pt; the 2026 sheet keeps every label at 8 pt, test-2027 all but its one-week *oct* (7.7 pt); the reference seasons' `plan.json` differ only by `phase_short` and the version. Sheet inspected.
+@@ -176,14 +176,14 @@ Not verified: the live Pages site and jsDelivr (unreachable from the sandbox); S
+ ### T-27 Beginner mode — done (merged in #34)
+ *Owner, S11:* small starting numbers gave hard sessions in week 1, a long run growing 3 → 5 → 7 km and a 16 km peak before a first 10 km; asked for a gentle mode with a coach's advice, a motivating plan without warnings. After the first version, the owner's review and a second coach review changed the rules: gentle intensity earlier and inside a run, the long run kept with 2 runs, a slower start, goals and no race (D-054).
+ 
+-Built: `[load] beginner` and `[[race]] goal` (`ttg.spec`; `race_result`, `[paces]`, `easy_run_km` and the race optional for a beginner; 2–4 runs); `ttg.beginner` (the rules and their constants, TRAINING_MODEL §11); `_BeginnerExpander` in `ttg.expand` on small hooks of the standard expander (the long run before the easy runs within a week, the easy run's length for floors, the deload's long run, the quality km by week); the session type F (fartlek); the legend and the beginner's footer rules; reps under a minute in seconds (`6×30″`); `GOAL` on the sheet; checks C10 and C11 for the standard mode, C12 for a beginner; the web entry point; a beginner checkbox, a goal checkbox and F on the generator page (the form's redesign is T-28); both landing pages' reference.
++Built: `[load] beginner` and `[[race]] goal` (`ttg.spec`; `race_result`, `[paces]`, `easy_run_km` and the race optional for a beginner; 2–4 runs); `ttg.beginner` (the rules and their constants, TRAINING_MODEL §11); `_BeginnerExpander` in `ttg.expand` on small hooks of the standard expander (the long run before the easy runs within a week, the easy run's length for floors, the deload's long run, the quality km by week); the session type F (fartlek); the legend and the beginner's footer rules; reps under a minute in seconds (`6×30″`); `GOAL` on the sheet; checks W-10 and W-11 for the standard mode, W-12 for a beginner; the web entry point; a beginner checkbox, a goal checkbox and F on the generator page (the form's redesign is T-28); both landing pages' reference.
+ 
+-Checked: tests (`tests/test_beginner.py`; C10, C11 in `tests/test_checks.py`), ruff, mypy; both reference seasons build an identical `plan.json`; the owner's case follows the second coach review's table; a beginner's sheet rendered and inspected.
++Checked: tests (`tests/test_beginner.py`; W-10, W-11 in `tests/test_checks.py`), ruff, mypy; both reference seasons build an identical `plan.json`; the owner's case follows the second coach review's table; a beginner's sheet rendered and inspected.
+ 
+ ### T-28 A short form — done (merged in #35)
+-*Owner, S11:* the form is overwhelming at first sight (D-055). Built on T-27: the level choice first; *Your race or goal* with the goal checkbox, every race removable ("just start running"); the race's date and distance, the runs and the recent race visible; everything optional in one *More options* fold; race name and priority in the race's fold, an unnamed race named as its row; the level, when left open, decided by `ttg.web` (no race time, or C11) and shown afterwards. Both languages.
++*Owner, S11:* the form is overwhelming at first sight (D-055). Built on T-27: the level choice first; *Your race or goal* with the goal checkbox, every race removable ("just start running"); the race's date and distance, the runs and the recent race visible; everything optional in one *More options* fold; race name and priority in the race's fold, an unnamed race named as its row; the level, when left open, decided by `ttg.web` (no race time, or W-11) and shown afterwards. Both languages.
+ 
+-Checked: tests (the level in `tests/test_web.py`), ruff, mypy. In headless Chrome with the Pyodide 314.0.8 files from npm, both languages: no race and an open level builds 9 weeks to `GOAL 5 km` as a beginner, and a reload keeps it without a race; a goal prints `GOAL 10 km` and "10 km (goal)"; an open level with a 3 km long run and no race time builds a beginner's sheet with no warnings and sets the level; "I train regularly" requires the race time; with 1 km / 3 km it shows C10 and C11; a reload keeps the level; no console errors under the policy. The phone view is shorter (2,521 → 2,087 px at 390 px). Not verified: Safari, Firefox, a real iPhone.
++Checked: tests (the level in `tests/test_web.py`), ruff, mypy. In headless Chrome with the Pyodide 314.0.8 files from npm, both languages: no race and an open level builds 9 weeks to `GOAL 5 km` as a beginner, and a reload keeps it without a race; a goal prints `GOAL 10 km` and "10 km (goal)"; an open level with a 3 km long run and no race time builds a beginner's sheet with no warnings and sets the level; "I train regularly" requires the race time; with 1 km / 3 km it shows W-10 and W-11; a reload keeps the level; no console errors under the policy. The phone view is shorter (2,521 → 2,087 px at 390 px). Not verified: Safari, Firefox, a real iPhone.
+ 
+ ### T-29 More runs don't hold the long run back — done (merged in #36)
+ *Owner, S11:* with 4 runs a week from 1 km easy runs, a beginner's long run peaked at 7 km before a 10 km goal, against 9 km with 2 or 3 runs: every easy run had to catch up to half the long run before the long run's turn. Now only one has to (the step goes to the easy runs while even the longest is under half the long run). And the quality run moves from the shortest to the longest of the short runs: with the new rule a 1 km run would otherwise have carried F 6 × 1′, about 12 minutes with its walk breaks.
+@@ -205,21 +205,21 @@ Checked: the owner's case peaks at 9 km with 2, 3 and 4 runs, with the same week
+ *Owner, S12:* the form said "Marathon pace is the place for a goal pace", calling marathon pace what is meant as a goal pace. *Coach and engineer:* the field really is marathon pace: the plan uses it only for marathon-pace work (MP repeats and MP km in long runs), which only a marathon's specific block has (TRAINING_MODEL §4); a 10 km or half plan never uses it, so a goal pace for those races entered there would change nothing on the sheet. Renaming it *goal pace* would invite exactly that. So the misleading sentence is gone, and the field says what it is for: "Only training for a marathon uses it. Your goal marathon pace goes here." (both languages); the README's field table says "goal marathon pace" as the landing pages already did. No change to the season file (`mp`) or the plan. Checked: the paces fold in both languages in headless Chrome; tests.
+ 
+ ### T-35 The S12 coach review — in review
+-*Owner, S12:* an experienced coach's review of five generated plans; the owner agreed to the proposals (D-057) and asked for a note that easy runs are a flexible base (D-058). Built: fewer interval reps in a week too small for 5 × 3′ (`sessions.capped_interval_session`); a beginner's deload with a 75 % long run and shorter easy runs; 2 km long-run steps in a beginner's race-specific block from 10 km; no F or H in a run under 2 km (`beginner`); MP in the legend only when used (`export`); the easy-run note in the footer, README, landing pages and TRAINING_MODEL §8. C4 stays a warning (owner).
++*Owner, S12:* an experienced coach's review of five generated plans; the owner agreed to the proposals (D-057) and asked for a note that easy runs are a flexible base (D-058). Built: fewer interval reps in a week too small for 5 × 3′ (`sessions.capped_interval_session`); a beginner's deload with a 75 % long run and shorter easy runs; 2 km long-run steps in a beginner's race-specific block from 10 km; no F or H in a run under 2 km (`beginner`); MP in the legend only when used (`export`); the easy-run note in the footer, README, landing pages and TRAINING_MODEL §8. W-4 stays a warning (owner).
+ 
+-Checked: tests (new ones for each rule, each failing without it), ruff, mypy; both reference seasons build the same `plan.json` except the footer sentence (snapshots regenerated, diff reviewed); the five review seasons rebuilt and compared with the owner's files: intermediate I 5 × 3′ → 3 × 3′ and no C7, no MP in its legend; beginner half deloads 15/18/21/24/27/28 → 11/14/16/19/22/23 km and a 16 km peak; beginner 10 km deloads 10/12/12 → 7/9/9 km; total beginner's week 6 strides instead of H 6 × 30″; advanced only the footer. Sheets inspected: 2026 and the beginner half.
++Checked: tests (new ones for each rule, each failing without it), ruff, mypy; both reference seasons build the same `plan.json` except the footer sentence (snapshots regenerated, diff reviewed); the five review seasons rebuilt and compared with the owner's files: intermediate I 5 × 3′ → 3 × 3′ and no W-7, no MP in its legend; beginner half deloads 15/18/21/24/27/28 → 11/14/16/19/22/23 km and a 16 km peak; beginner 10 km deloads 10/12/12 → 7/9/9 km; total beginner's week 6 strides instead of H 6 × 30″; advanced only the footer. Sheets inspected: 2026 and the beginner half.
+ 
+ *Independent review (a separate agent that had not seen the work):* its findings were taken: the taper ceiling was dropped (it cut intensity where the guidance keeps it, and the intermediate plan's taper is already 73 % of its real peak week; D-057); the 2 km step's citation corrected against Higdon's schedules; the footer note says "(not in the taper)"; tests for the step's clamp at the cap and the deload's floor; stale comments and decision cross-references; Czech wording. Its other findings are follow-ups (below).
+ 
+ ### T-36 Coaching refinements — in review
+-*Owner, S13:* refinements for all three levels after reading five generated plans (D-059–D-067). Built: no easy pace past 7:00/km; marathon easy-run growth, MP in every specific long run, repeats up to 4 × 3 km; hilly footer cue; C4 advice; T 4 × 1 km before shorter races; a beginner's half to 18 km; 2-run and total-beginner intensity. The five profiles are snapshot tests. `plan.json` stays at 6.
++*Owner, S13:* refinements for all three levels after reading five generated plans (D-059–D-067). Built: no easy pace past 7:00/km; marathon easy-run growth, MP in every specific long run, repeats up to 4 × 3 km; hilly footer cue; W-4 advice; T 4 × 1 km before shorter races; a beginner's half to 18 km; 2-run and total-beginner intensity. The five profiles are snapshot tests. `plan.json` stays at 6.
+ 
+ *Open:* the 73 km marathon peak against the expected 80–85, and MP twice a week (D-060).
+ 
+ ### T-37 Load distribution — in review
+ *Owner, S14* (D-068–D-074): easy runs grow while the long run dominates; total-beginner steps; a gentler bridge; 7 days every week; plan-wide advice for frequent warnings; *base* labels; a taper halves the grown easy run (D-074). Stacked on T-36.
+ 
+-*Open:* the intermediate plan (3 runs) still has C4 in 10 of 19 weeks, as its inputs give; beginners with 2 runs still have weeks without a separate easy run.
++*Open:* the intermediate plan (3 runs) still has W-4 in 10 of 19 weeks, as its inputs give; beginners with 2 runs still have weeks without a separate easy run.
+ 
+ ### T-38 Maintenance plan — in review
+ *Owner, S15:* a plan without a race, with gentle progression, 2–6 runs for everyone and a note to take it lightly (D-075–D-078). Built: `[load] maintenance`; `ttg/maintenance.py`; overrides moved to `ttg/overrides.py` so both kinds of plan share them; the web form in both languages and the two reference pages.
+@@ -241,7 +241,7 @@ Checked: tests (604, new ones for the new helpers), ruff, mypy; the `plan.json`
+ ### T-40 Site wording and fact check — in review
+ *Owner, S16:* drop "You need your race dates, one recent race time and how far you run now" (it can put off someone just starting); call the race result a running result, which may be left empty; fact-check the whole site against the code.
+ 
+-Changed, both languages (the README where it said the same): the sentence is gone; the result is "a recent running result" (on the form "Your last running result"), a race or a timed run, and the form says plainly that leaving it empty gives the gentle plan and only "I train regularly" needs it (checked with `web.generate`). Claims that were not true: the easy runs "stay the same all season" / "printed equal" (they grow, D-059, D-068); a beginner gets "no warnings" (C12) and "strides and short hills only" (also fartlek); a complete beginner's intensity starts two weeks later (D-065) and has no faster run in a maintenance plan; "two rules printed on every sheet" (a beginner's and a maintenance sheet have others); a B race's taper is not shorter up to 10 km; "the long run never goes above its limit" (an override or a long start can, C5); the shortening order missed the recovery's last week; C1 also covers races in one week and a tune-up in a recovery; C3 compares building weeks only; C12 covers ultras; the plan starts today on a Monday; "Regular: all the same length"; an unnamed goal is named by its distance; "for experienced runners" (there is a beginner mode). Advice corrected: a 5 km test run "as fast as you comfortably can" gives paces slower than the runner's fitness, since the formula treats the time as a race; now "as fast as you can hold to the end". The loading message said about 10 MB; Pyodide 314.0.8 is about 6.5 MB gzipped and 13.5 MB unpacked (npm package), so it says "several MB". Added F to the sheet's codes, GOAL to RACE, and the maintenance plan's default title.
++Changed, both languages (the README where it said the same): the sentence is gone; the result is "a recent running result" (on the form "Your last running result"), a race or a timed run, and the form says plainly that leaving it empty gives the gentle plan and only "I train regularly" needs it (checked with `web.generate`). Claims that were not true: the easy runs "stay the same all season" / "printed equal" (they grow, D-059, D-068); a beginner gets "no warnings" (W-12) and "strides and short hills only" (also fartlek); a complete beginner's intensity starts two weeks later (D-065) and has no faster run in a maintenance plan; "two rules printed on every sheet" (a beginner's and a maintenance sheet have others); a B race's taper is not shorter up to 10 km; "the long run never goes above its limit" (an override or a long start can, W-5); the shortening order missed the recovery's last week; W-1 also covers races in one week and a tune-up in a recovery; W-3 compares building weeks only; W-12 covers ultras; the plan starts today on a Monday; "Regular: all the same length"; an unnamed goal is named by its distance; "for experienced runners" (there is a beginner mode). Advice corrected: a 5 km test run "as fast as you comfortably can" gives paces slower than the runner's fitness, since the formula treats the time as a race; now "as fast as you can hold to the end". The loading message said about 10 MB; Pyodide 314.0.8 is about 6.5 MB gzipped and 13.5 MB unpacked (npm package), so it says "several MB". Added F to the sheet's codes, GOAL to RACE, and the maintenance plan's default title.
+ 
+ Checked against the code: the example paces (3:30:02 → 5:37, 4:40, 4:18, 4:59), phase lengths and caps, the example season (two C races and a marathon), the 2026 threshold anecdote (TRAINING_MODEL §2), the beginner and maintenance rules, the warning thresholds, the form's behaviour with an empty result. Tests, HTML and JSON blocks parse; pages viewed in headless Chrome. Not verified: jsDelivr's actual compression of the Pyodide files (not reachable from the sandbox), offline use after the first load (the page no longer promises it).
+ 
+diff --git a/docs/TRAINING_MODEL.md b/docs/TRAINING_MODEL.md
+index ec2027d..d03f039 100644
+--- a/docs/TRAINING_MODEL.md
++++ b/docs/TRAINING_MODEL.md
+@@ -82,12 +82,13 @@ The test allows 3 km and pins the estimate itself. The hill km are low because t
+ - **3:1 cycle:** three loading weeks (build or specific), then one deload week **[2026, source 6]**. Any taper, race or recovery week restarts the count, so the cycle runs on from the build into the specific block and starts afresh after a race (D-030).
+ - **Quality rotation:** H → I → T **[2026]**. Each type progresses each time it occurs **[2026]**:
+   - H: 6×1′ → +1 rep each time; at 10 reps, halve the reps and double the duration; held at 9×2′: reps of at most **2′** **[owner, S8]** and at most **20′ of effort** in one session **[source 31, 32]** (D-043). In 2026 the owner wrote 10×1′ for the 4th occurrence, where this rule gives 9×1′; that week is an override in the reference season.
+-  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030). A week too small even for the first step (3 runs of 5 km easy: 5 × 3′ is about 3 km at I in a 29 km week, past 8 %) gets fewer reps of it, down to 3 × 3′, still a VO₂max session **[default, coach S12; source 31]** (D-057); below that, C7 warns.
++  - I: 5×3′ → 6×3′ → 5×4′ → 6×4′ → 5×5′ …, held at the last step within Daniels' limit for the week: the lesser of 10 km and 8 % of the week at I pace, in whole km **[source 11]** (D-030). A week too small even for the first step (3 runs of 5 km easy: 5 × 3′ is about 3 km at I in a 29 km week, past 8 %) gets fewer reps of it, down to 3 × 3′, still a VO₂max session **[default, coach S12; source 31]** (D-057); below that, W-7 warns.
+   - T: 3×8′ → 3×10′ → 4×8′ → 4×10′ → 5×8′, held there by the cap of **40′ total at T** (tempo work is 15–40 min) **[source 5]**.
+-- **LR:** +2 km per loading week **[2026: +2–3 km]**, up to the build cap (§6); the cap stops growth but never cuts a longer starting long run. Coaches usually add 1–2 miles a week to the long run **[source 22]**; the "10 % rule" is about weekly volume and has weak evidence **[source 21]**, so it is only a warning (C3). After a race the LR restarts at 75 % of the previous peak, at most the next race's build cap **[default, owner S5]**. A reduced LR (deload, taper, restart) is never shorter than an easy run **[default]**.
++- **LR:** +2 km per loading week **[2026: +2–3 km]**, up to the build cap (§6); the cap stops growth but never cuts a longer starting long run. Coaches usually add 1–2 miles a week to the long run **[source 22]**; the "10 % rule" is about weekly volume and has weak evidence **[source 21]**, so it is only a warning (W-3). After a race the LR restarts at 75 % of the previous peak, at most the next race's build cap **[default, owner S5]**. A reduced LR (deload, taper, restart) is never shorter than an easy run **[default]**.
+ - **Easy runs:** regular (D-022).
+-- **Easy runs towards a marathon** **[owner, S13]** (D-059): for an A race of 42 km or more with 4 or more runs a week, two easy runs grow by 2 km, one after each deload, up to 12 km (10+10 → 12+10 → 12+12). Steps are taken in build, specific and deload weeks only; taper and race weeks keep what was reached (D-074).
+-- **Easy runs while the long run dominates** **[owner, S14]** (D-068): in a loading week after week 1 whose long run is more than half the planned km, one km is added to the shortest easy run, up to 10 km a run, and kept from then on. A deload cuts its easy runs only as far as that share allows, never above a loading week's. Recovery weeks start from the season file again. Taper and race weeks keep the runs reached, grown towards a marathon (D-059) or here, and halve the last one **[owner, S14]** (D-074). The number of runs is the runner's; where it is too few, C4 stays.
++- **Easy runs towards a marathon** **[owner, S13]** (D-059): for an A race of 42 km or more with 4 or more runs a week, two easy runs grow by 2 km, one after each deload, up to 10 km (8+8 → 10+8 → 10+10), only with `grow_easy_runs = true` (D-079). Steps are taken in build, specific and deload weeks only; taper and race weeks keep what was reached (D-074).
++- **Easy runs while the long run dominates** **[owner, S14]** (D-068): in a loading week after week 1 whose long run is more than half the planned km, one km is added to the shortest easy run, up to 10 km a run, and kept from then on. A deload cuts its easy runs only as far as that share allows, never above a loading week's. Recovery weeks start from the season file again. Taper and race weeks keep the runs reached, grown towards a marathon (D-059) or here, and halve the last one **[owner, S14]** (D-074). The number of runs is the runner's; where it is too few, W-4 stays.
++- **Easy runs do not grow by default** **[owner]** (D-079): growing the easy runs is only a mitigation of a long run that takes too much of the week, so it is opt-in with `grow_easy_runs = true`. Only then do the easy runs grow towards a marathon, while the long run dominates, in a beginner's plan (§11) and in a maintenance plan (§12). The long run grows as usual, so W-4 fires more often; a beginner's cap that depends on the easy runs (D-063) stays lower. Lighter weeks still shorten the runs, and W-13 suggests 3 easy runs once each is longer than 10 km. No easy run grows past 10 km: an easy run has to be easy, and a third run is the remedy for more mileage.
+ - **Label:** *build*, for deloads too (D-026); a build block longer than 8 weeks is *base* but for its last 8 (D-073).
+ 
+ ### deload (every 4th build week)
+@@ -142,14 +143,14 @@ A C race up to 10 km replaces the week's quality run. From the half marathon up
+ - **Week 1:** easy runs only, no LR.
+ - **Week 2 and later:** easy runs plus a LR of one easy run's length ("flush" in 2026, 12 km) **[2026]**.
+ - After that, the next phase starts with a bridge week (below).
+-- Pfitzinger uses a 5-week return-to-running schedule after a marathon **[source 9]**. Our recovery block is shorter because the next phase starts gently anyway. The rules put no quality run into a recovery block; a C race inside it warns (C1). An override that adds quality is taken as is (D-030).
++- Pfitzinger uses a 5-week return-to-running schedule after a marathon **[source 9]**. Our recovery block is shorter because the next phase starts gently anyway. The rules put no quality run into a recovery block; a C race inside it warns (W-1). An override that adds quality is taken as is (D-030).
+ 
+ ### bridge (the first week after a recovery block, D-050)
+ Going from recovery straight to full load (2027 test plan: 30 km → 54 km with T 5 × 8′, the top of the threshold progression) asks a lot of legs still recovering from the race, above all after a trail race's downhills. The first week of the next phase, build or specific, is a bridge **[default, owner and coach S9]**:
+ - **Easy runs** halfway from the recovery's to the full ones (10 + 5 → 10 + 8) **[owner, S14]** (D-070).
+ - **Quality run:** the session the progression gives that week, at **half its reps, rounded down** (T 5 × 8′ → 2 × 8′, MP 3 × 3 km → 1 × 3 km). The rotation and progressions advance as in any week of the phase. A gradual return after a race is standard (Pfitzinger's post-marathon schedule takes 5 weeks **[source 9]**); the bridge week itself and its 50 % are our default (owner's choice over strides).
+ - **Long run:** halfway from the recovery's long run to the restart (75 % of the previous peak, §4 build), without MP km; the next loading week runs the restart, and the MP finishes start after the bridge (D-070).
+-- **Not a loading week:** the 3:1 count starts after it, and C3 does not compare it.
++- **Not a loading week:** the 3:1 count starts after it, and W-3 does not compare it.
+ - With `recovery_weeks = 0` there is no bridge. A bridge between two close races takes a week of the next race's specific block (owner, S9: kept over the specific week; 2026 week 20).
+ 
+ ## 5. Phase layout (D-009, D-029)
+@@ -177,9 +178,9 @@ Placing the phases:
+ 2. Before the taper comes the race's specific block; after the race week, its recovery.
+ 3. Between two races: recovery → build (if room) → specific → taper. Before the first race: build → specific → taper.
+ 4. After the last A or B race (only when C races or a multi-day race extend the plan): recovery, then build.
+-5. Two A or B races in the same week share one race week: the later race's taper and specific block apply, the earlier race gets no recovery, and C1 warns.
++5. Two A or B races in the same week share one race week: the later race's taper and specific block apply, the earlier race gets no recovery, and W-1 warns.
+ 
+-**When the weeks are too few**, blocks give way in this order (owner, S3). Each block is shortened only as far as needed, and each shortened block gives one warning: C1 when the cause is the previous race, C2 when the plan starts too late.
++**When the weeks are too few**, blocks give way in this order (owner, S3). Each block is shortened only as far as needed, and each shortened block gives one warning: W-1 when the cause is the previous race, W-2 when the plan starts too late.
+ 
+ Between two races:
+ 1. Build weeks (filler; no warning).
+@@ -207,28 +208,29 @@ The taper stays ahead of the specific block: a week or two of race-specific work
+ 
+ The cap is reached in the race-specific block. Build weeks stop at 75 % of it (marathon: 24 km), so long plans peak near the race instead of holding the full cap for months **[default, owner S5]**. The cap of a week is that of the next A or B race (after the last one: the last one).
+ 
+-A long plan holds the build cap for weeks (test-2027: 24 km in weeks 9–24). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; C4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
++A long plan holds the build cap for weeks (test-2027: 24 km in weeks 9–24). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; W-4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
+ 
+ Overrides above the cap are allowed and produce a warning.
+ 
+ ## 7. Checks (warnings only, D-001)
+ 
+-| # | Check | Threshold | Basis |
++| Code | Check | Threshold | Basis |
+ |---|---|---|---|
+-| C1 | races too close | a block shortened because of the previous race, or two races in one week (§5); emitted by the layout | default |
+-| C2 | plan too short | a block of the first A or B race shortened because the plan starts too late (§5); emitted by the layout | default |
+-| C3 | weekly ramp | easy runs + long run +10 % over the previous week, both loading weeks (so not after a deload, taper, race or recovery). The quality km are left out: they are an estimate that swings with the session type (D-031) | common heuristic, weak evidence **[source 21]** |
+-| C4 | long-run share | LR > 50 % of the planned week; on a third or more of the weeks, also one plan-wide advice (D-072); outside taper and recovery weeks it suggests easy runs 1–2 km longer (D-067) (40–50 % is normal with 4 runs a week; 2026 peaked at 54 %); not for a race in the LR's place (D-039) | default |
+-| C5 | LR above cap | §6; not for a race in the LR's place (D-039) | §6 |
+-| C6 | threshold volume | > 40′ at T in one session | **[source 5]** |
+-| C7 | interval volume | > 10 km or > 8 % of the week at I in one session, compared in whole km (D-031) | **[source 11]** |
+-| C8 | pace consistency | overridden T more than 10 s/km off the derived T | default |
+-| C9 | hill volume | hill reps longer than 2′, or more than 20′ of hill effort in one session (D-043) | owner; **[source 31, 32]** |
+-| C10 | quality run longer than the long run | in a build, specific or bridge week, the quality run's estimate (warm-up and cool-down included) above the long run; not in a taper, whose short threshold run may be longer (D-054); plan-wide advice as for C4 (D-072) | default, coach S11 |
+-| C11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
+-| C12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
+-
+-A beginner's plan has only C12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; C9 since S8; C10–C12 since S11); `ttg.expand` merges them with C1 and C2 from the layout, so `Plan.warnings` holds them all. The progressions stay within C6 and C7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and C7 also for a week too small even for I 3 × 3′ (D-057); C9 fires only for overrides, as the hill progression holds within its limits.
++| W-1 | races too close | a block shortened because of the previous race, or two races in one week (§5); emitted by the layout | default |
++| W-2 | plan too short | a block of the first A or B race shortened because the plan starts too late (§5); emitted by the layout | default |
++| W-3 | weekly ramp | easy runs + long run +10 % over the previous week, both loading weeks (so not after a deload, taper, race or recovery). The quality km are left out: they are an estimate that swings with the session type (D-031) | common heuristic, weak evidence **[source 21]** |
++| W-4 | long-run share | LR > 50 % of the planned week; on a third or more of the weeks, also one plan-wide advice (D-072); outside taper and recovery weeks it suggests letting the easy runs grow, `grow_easy_runs = true`, or with it set easy runs 1–2 km longer (D-067), and, once the easy runs are at 10 km, a third easy run instead (D-079) (40–50 % is normal with 4 runs a week; 2026 peaked at 54 %); not for a race in the LR's place (D-039) | default |
++| W-5 | LR above cap | §6; not for a race in the LR's place (D-039) | §6 |
++| W-6 | threshold volume | > 40′ at T in one session | **[source 5]** |
++| W-7 | interval volume | > 10 km or > 8 % of the week at I in one session, compared in whole km (D-031) | **[source 11]** |
++| W-8 | pace consistency | overridden T more than 10 s/km off the derived T | default |
++| W-9 | hill volume | hill reps longer than 2′, or more than 20′ of hill effort in one session (D-043) | owner; **[source 31, 32]** |
++| W-10 | quality run longer than the long run | in a build, specific or bridge week, the quality run's estimate (warm-up and cool-down included) above the long run; not in a taper, whose short threshold run may be longer (D-054); plan-wide advice as for W-4 (D-072) | default, coach S11 |
++| W-11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
++| W-12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
++| W-13 | long easy runs | the easy runs of a week, fewer than 3 of them, each longer than 10 km; one warning from the first such week, suggesting 3 easy runs, `runs_per_week = 5` (D-079) | **[owner]** |
++
++A beginner's plan has only W-12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; W-9 since S8; W-10 to W-12 since S11, W-13 since S15); `ttg.expand` merges them with W-1 and W-2 from the layout, so `Plan.warnings` holds them all. The progressions stay within W-6 and W-7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and W-7 also for a week too small even for I 3 × 3′ (D-057); W-9 fires only for overrides, as the hill progression holds within its limits.
+ 
+ ## 8. "Life happens" rules (D-008)
+ 
+@@ -248,7 +250,7 @@ The two notes are advice, not numbers on the sheet (owner, S9; D-050):
+ | MP | 4:58 | correct (raced 4:59) | derived or goal |
+ | Threshold pace | 4:30 | about 10 s/km fast | derived ≈ 4:40 |
+ | Threshold volume | up to 4×10′ | within McMillan's 15–40′ | cap 40′ |
+-| Interval volume | up to 6×4′ | within guidance | C7 |
++| Interval volume | up to 6×4′ | within guidance | W-7 |
+ | Deload depth | 50–55 % | deeper than standard | no intensity, LR 75 % (≈ 70–80 % of the week) |
+ | Long-run share | up to 54 % | high, a result of 4 runs a week | warning > 50 % |
+ | Long run peak | 40 km (ultra) | fine for an ultra | cap per race (§6) |
+@@ -364,7 +366,7 @@ A total beginner towards at most 5 km **[default, owner S14]** (D-069) instead t
+ - a total beginner (easy run ≤ 1 km, long run ≤ 2 km) **[owner, S13]** (D-065): nothing for 4 weeks, strides 4 × 20″ from week 5, F and H from week 7;
+ - never I, T or MP. The footer says to start F and H once the run can be run without walking; until then the walk breaks are the intervals, as in Couch to 5K **[source 33, 40]**.
+ 
+-**No warnings** (owner, S11: "the plan should be rather motivating"). The only one is C12 for a marathon on a small base, worded to encourage **[source 43]**. The sheet's default rules say what a warning would: run and walk, and cover the distance (run/walk, **[source 40]**); F and H once the run needs no walking; easy by the talk test **[source 46]**; keep the long run when short on time. Nothing points to another site (owner).
++**No warnings** (owner, S11: "the plan should be rather motivating"). The only one is W-12 for a marathon on a small base, worded to encourage **[source 43]**. The sheet's default rules say what a warning would: run and walk, and cover the distance (run/walk, **[source 40]**); F and H once the run needs no walking; easy by the talk test **[source 46]**; keep the long run when short on time. Nothing points to another site (owner).
+ 
+ **Footer.** A hilly race adds a cue to the default rules, here and in a regular plan (D-061).
+ 
+@@ -386,6 +388,6 @@ For a runner with nothing to train for (`maintenance = true`). The evidence is a
+ 
+ **Runs a week** **[owner, S15]**: 2 to 6 at either level; default 4, a beginner 3. With 2, a trained runner has the faster run and the long run.
+ 
+-**Checks:** those about races do not apply; C3, C4 and C6–C10 do. A beginner gets no warnings.
++**Checks:** those about races do not apply; W-3, W-4 and W-6 to W-10 do. A beginner gets no warnings.
+ 
+ **The sheet** **[owner, S15]** (D-078): titled *maintenance plan*; the first rule says it is one, to be taken lightly, with other things coming first; the success line is "any week with some running in it counts" instead of 80 %. No race list.
+diff --git a/seasons/2026.toml b/seasons/2026.toml
+index 8022de8..6103870 100644
+--- a/seasons/2026.toml
++++ b/seasons/2026.toml
+@@ -26,7 +26,7 @@ distance_km = 42.195   # its specific block is compressed to 2 weeks, with a war
+ race_result = { distance_km = 42.195, time = "3:30:02" }
+ easy = "5:30"
+ mp = "4:58"
+-threshold = "4:30"     # about 10 s/km faster than derived: expected warning C8
++threshold = "4:30"     # about 10 s/km faster than derived: expected warning W-8
+ interval = "4:15"
+ 
+ [load]
+diff --git a/site/cs/generator/index.html b/site/cs/generator/index.html
+index 4aea40a..cc5ce48 100644
+--- a/site/cs/generator/index.html
++++ b/site/cs/generator/index.html
+@@ -105,6 +105,12 @@
+                 <small>Prázdné znamená 4, nebo 3, když začínáte (2 až 4). Udržovací plán: 2 až 6.</small>
+               </label>
+             </div>
++            <label class="choice">
++              <input name="load.grow_easy_runs" type="checkbox" />
++              <span>
++                <strong>Nechat lehké běhy růst.</strong> Jinak zůstanou po celý plán tak dlouhé, jak je zadáte výše, a přibývá jen dlouhý běh.
++              </span>
++            </label>
+           </fieldset>
+ 
+           <fieldset>
+diff --git a/site/cs/index.html b/site/cs/index.html
+index 117edef..f4223cc 100644
+--- a/site/cs/index.html
++++ b/site/cs/index.html
+@@ -336,7 +336,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
+                 tratí začínají: zhruba o&nbsp;1&nbsp;km týdně, dlouhý běh pod 5&nbsp;km drží každou délku dva týdny,
+                 lehčí týdny s&nbsp;kratším dlouhým během, mírná intenzita podle pocitu (od 3. týdne rovinky, od
+                 5. týdne fartlek a krátké kopce, vždy v&nbsp;běhu o&nbsp;délce aspoň 2&nbsp;km; kdo začíná na
+-                1 a 2&nbsp;km, tak vždy o&nbsp;dva týdny později) a jediné upozornění, C12. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné a stačí 2 až 4
++                1 a 2&nbsp;km, tak vždy o&nbsp;dva týdny později) a jediné upozornění, W-12. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné a stačí 2 až 4
+                 běhy týdně.
+               </dd>
+               <dt><code>easy_run_km</code> <span>číslo, povinné, kromě začátečníka</span></dt>
+@@ -356,6 +356,12 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
+                 začátku (dlouhý běh nepřes 21&nbsp;km). Obě úrovně mohou běhat 2 až 6krát týdně. Na listu stojí,
+                 že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.
+               </dd>
++              <dt><code>grow_easy_runs</code> <span>true nebo false, výchozí false</span></dt>
++              <dd>
++                Ve výchozím nastavení si každý lehký běh drží po celý plán výchozí délku a přibývá jen dlouhý běh.
++                <code>grow_easy_runs = true</code> nechá lehké běhy růst, například když je dlouhý běh víc než
++                polovina týdne.
++              </dd>
+               <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
+               <dd>
+                 Dlouhý běh prvního týdne. U&nbsp;pravidelně trénujícího běžce se v&nbsp;každém zátěžovém týdnu prodlouží
+@@ -435,32 +441,34 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
+ 
+           <details id="warnings">
+             <summary><h3>Co znamenají upozornění</h3></summary>
+-            <p>Tabulka se sestaví vždy, i s&nbsp;upozorněními. Každé začíná kódem. Když se <code>C4</code> nebo <code>C10</code> týká aspoň třetiny týdnů, přibude jedno upozornění pro celý plán s&nbsp;tím, co můžete změnit.</p>
++            <p>Tabulka se sestaví vždy, i s&nbsp;upozorněními. Každé začíná kódem. Když se <code>W-4</code> nebo <code>W-10</code> týká aspoň třetiny týdnů, přibude jedno upozornění pro celý plán s&nbsp;tím, co můžete změnit.</p>
+             <dl class="fields compact">
+-              <dt id="c1"><code>C1</code></dt>
++              <dt id="w-1"><code>W-1</code></dt>
+               <dd>Závody jsou blízko sebe: blok se zkrátil kvůli předchozímu závodu, dva závody připadly na jeden týden, nebo přípravný závod spadl do zotavení.</dd>
+-              <dt id="c2"><code>C2</code></dt>
++              <dt id="w-2"><code>W-2</code></dt>
+               <dd>Plán začíná pro první hlavní závod příliš pozdě.</dd>
+-              <dt id="c3"><code>C3</code></dt>
++              <dt id="w-3"><code>W-3</code></dt>
+               <dd>Lehké běhy a dlouhý běh narostou mezi dvěma zátěžovými týdny o&nbsp;víc než 10&nbsp;%.</dd>
+-              <dt id="c4"><code>C4</code></dt>
++              <dt id="w-4"><code>W-4</code></dt>
+               <dd>Dlouhý běh tvoří víc než polovinu týdenního objemu.</dd>
+-              <dt id="c5"><code>C5</code></dt>
++              <dt id="w-5"><code>W-5</code></dt>
+               <dd>Dlouhý běh je nad hranicí pro daný závod.</dd>
+-              <dt id="c6"><code>C6</code></dt>
++              <dt id="w-6"><code>W-6</code></dt>
+               <dd>Víc než 40&nbsp;minut v&nbsp;prahovém tempu v&nbsp;jednom tréninku.</dd>
+-              <dt id="c7"><code>C7</code></dt>
++              <dt id="w-7"><code>W-7</code></dt>
+               <dd>Víc než 10&nbsp;km nebo 8&nbsp;% týdenního objemu v&nbsp;intervalovém tempu v&nbsp;jednom tréninku.</dd>
+-              <dt id="c8"><code>C8</code></dt>
++              <dt id="w-8"><code>W-8</code></dt>
+               <dd>Vámi nastavené prahové tempo se od spočítaného liší o&nbsp;víc než 10&nbsp;sekund na kilometr.</dd>
+-              <dt id="c9"><code>C9</code></dt>
++              <dt id="w-9"><code>W-9</code></dt>
+               <dd>Úseky do kopce delší než 2&nbsp;minuty nebo víc než 20&nbsp;minut běhu do kopce v&nbsp;jednom tréninku.</dd>
+-              <dt id="c10"><code>C10</code></dt>
++              <dt id="w-10"><code>W-10</code></dt>
+               <dd>Trénink intenzity je i&nbsp;s&nbsp;rozklusáním a vyklusáním delší než dlouhý běh téhož týdne.</dd>
+-              <dt id="c11"><code>C11</code></dt>
++              <dt id="w-11"><code>W-11</code></dt>
+               <dd>První dlouhý běh je kratší, než od čeho tréninkové plány na daný závod obvykle začínají. Zkuste režim pro začátečníky.</dd>
+-              <dt id="c12"><code>C12</code></dt>
++              <dt id="w-12"><code>W-12</code></dt>
+               <dd>Začátečnický plán na maraton nebo delší závod, ve kterém ani nejnáročnější týden nedosáhne 30&nbsp;km.</dd>
++              <dt id="w-13"><code>W-13</code></dt>
++              <dd>Méně než tři lehké běhy týdně, každý delší než 10&nbsp;km. Zvažte tři lehké běhy.</dd>
+             </dl>
+           </details>
+         </section>
+diff --git a/site/generator.js b/site/generator.js
+index 1711de4..73e3264 100644
+--- a/site/generator.js
++++ b/site/generator.js
+@@ -23,6 +23,7 @@ const FIELDS = [
+   "paces.interval",
+   "load.beginner",
+   "load.maintenance",
++  "load.grow_easy_runs",
+   "load.easy_run_km",
+   "load.long_run_km",
+   "load.runs_per_week",
+diff --git a/site/generator/index.html b/site/generator/index.html
+index d49aac9..a4bd6a9 100644
+--- a/site/generator/index.html
++++ b/site/generator/index.html
+@@ -102,6 +102,12 @@
+                 <small>Empty means 4, or 3 when new to running (2 to 4). A maintenance plan: 2 to 6.</small>
+               </label>
+             </div>
++            <label class="choice">
++              <input name="load.grow_easy_runs" type="checkbox" />
++              <span>
++                <strong>Let the easy runs grow.</strong> Otherwise they keep the length you give above for the whole plan and only the long run grows.
++              </span>
++            </label>
+           </fieldset>
+ 
+           <fieldset>
+diff --git a/site/index.html b/site/index.html
+index 6943df7..7f39975 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -335,7 +335,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
+                 distance: about 1&nbsp;km more a week, a long run that holds each distance for two weeks while it
+                 is under 5&nbsp;km, lighter weeks with a shorter long run, gentle intensity by effort (strides from
+                 week 3, fartlek and short hills from week 5, done inside a run of at least 2&nbsp;km; two weeks
+-                later each when the runs start at 1 and 2&nbsp;km), and only one warning, C12. The race result, the
++                later each when the runs start at 1 and 2&nbsp;km), and only one warning, W-12. The race result, the
+                 easy run and the race become
+                 optional, and 2 to 4 runs a week are allowed.
+               </dd>
+@@ -355,6 +355,12 @@ long_run_km = 15                <span class="comment"># your long run now</span>
+                 (the long run not past 21&nbsp;km). 2 to 6 runs a week are allowed, at either level. The sheet
+                 says it is a maintenance plan, to be taken lightly.
+               </dd>
++              <dt><code>grow_easy_runs</code> <span>true or false, default false</span></dt>
++              <dd>
++                By default every easy run keeps its starting length through the whole plan and only the long run
++                grows. <code>grow_easy_runs = true</code> lets the easy runs grow, for example while the long run is more
++                than half of the week.
++              </dd>
+               <dt><code>long_run_km</code> <span>number, required</span></dt>
+               <dd>
+                 The long run of the first week. In a regular runner’s plan it grows by 2&nbsp;km in each building
+@@ -432,32 +438,34 @@ long_run_km = 15                <span class="comment"># your long run now</span>
+ 
+           <details id="warnings">
+             <summary><h3>What the warnings mean</h3></summary>
+-            <p>Warnings never stop the build. Each starts with a code. When <code>C4</code> or <code>C10</code> hits a third or more of the weeks, one more warning about the whole plan says what you could change.</p>
++            <p>Warnings never stop the build. Each starts with a code. When <code>W-4</code> or <code>W-10</code> hits a third or more of the weeks, one more warning about the whole plan says what you could change.</p>
+             <dl class="fields compact">
+-              <dt id="c1"><code>C1</code></dt>
++              <dt id="w-1"><code>W-1</code></dt>
+               <dd>Races are close together: a block was shortened because of the previous race, two races fall in one week, or a tune-up race falls in a recovery.</dd>
+-              <dt id="c2"><code>C2</code></dt>
++              <dt id="w-2"><code>W-2</code></dt>
+               <dd>The plan starts too late for the first main race.</dd>
+-              <dt id="c3"><code>C3</code></dt>
++              <dt id="w-3"><code>W-3</code></dt>
+               <dd>The easy runs and the long run grow by more than 10&nbsp;% from one building week to the next.</dd>
+-              <dt id="c4"><code>C4</code></dt>
++              <dt id="w-4"><code>W-4</code></dt>
+               <dd>The long run is more than half of the week.</dd>
+-              <dt id="c5"><code>C5</code></dt>
++              <dt id="w-5"><code>W-5</code></dt>
+               <dd>The long run is above the race’s limit.</dd>
+-              <dt id="c6"><code>C6</code></dt>
++              <dt id="w-6"><code>W-6</code></dt>
+               <dd>More than 40 minutes at threshold pace in one session.</dd>
+-              <dt id="c7"><code>C7</code></dt>
++              <dt id="w-7"><code>W-7</code></dt>
+               <dd>More than 10&nbsp;km, or 8&nbsp;% of the week, at interval pace in one session.</dd>
+-              <dt id="c8"><code>C8</code></dt>
++              <dt id="w-8"><code>W-8</code></dt>
+               <dd>A threshold pace you set is more than 10 seconds per km away from the worked-out one.</dd>
+-              <dt id="c9"><code>C9</code></dt>
++              <dt id="w-9"><code>W-9</code></dt>
+               <dd>Hill repeats longer than 2 minutes, or more than 20 minutes of hill effort in one session.</dd>
+-              <dt id="c10"><code>C10</code></dt>
++              <dt id="w-10"><code>W-10</code></dt>
+               <dd>A quality run, with its warm-up and cool-down, is longer than the week's long run.</dd>
+-              <dt id="c11"><code>C11</code></dt>
++              <dt id="w-11"><code>W-11</code></dt>
+               <dd>The first long run is shorter than training plans for the race usually start from. Try the beginner mode.</dd>
+-              <dt id="c12"><code>C12</code></dt>
++              <dt id="w-12"><code>W-12</code></dt>
+               <dd>A beginner's plan for a marathon or longer whose biggest week stays under 30&nbsp;km.</dd>
++              <dt id="w-13"><code>W-13</code></dt>
++              <dd>Fewer than three easy runs a week, each longer than 10&nbsp;km. Consider three easy runs.</dd>
+             </dl>
+           </details>
+         </section>
+diff --git a/src/ttg/beginner_plan.py b/src/ttg/beginner_plan.py
+index d0bb22f..f13577b 100644
+--- a/src/ttg/beginner_plan.py
++++ b/src/ttg/beginner_plan.py
+@@ -59,7 +59,7 @@ class BeginnerExpander(RaceExpander):
+     def _total_beginner_step(self, kind: WeekKind, target: Race, last_km: int) -> int:
+         """A step every loading week, to the long run and an easy run in turn (D-069)."""
+         cap = self._beginner_long_run_cap(kind, target)
+-        longer_slots = beginner.grown(self._slots, min(beginner.TOTAL_BEGINNER_EASY_CAP_KM, last_km))
++        longer_slots = self._grown_slots(min(beginner.TOTAL_BEGINNER_EASY_CAP_KM, last_km))
+         easy_turn = self._total_beginner_steps % 2 == 1
+         takes_easy_run = longer_slots is not None and (easy_turn or last_km >= cap)
+         if not takes_easy_run and last_km >= cap:
+@@ -70,6 +70,10 @@ class BeginnerExpander(RaceExpander):
+             return last_km
+         return last_km + beginner.STEP_KM
+ 
++    def _grown_slots(self, cap_km: int) -> tuple[int, ...] | None:
++        """The slots with the shortest one longer; None when it may not grow (at its cap, or not asked for, D-079)."""
++        return beginner.grown(self._slots, cap_km) if self.season.load.grow_easy_runs else None
++
+     def _beginner_long_run_cap(self, kind: WeekKind, target: Race) -> int:
+         """This week's long-run cap: a share of the race's cap until the race-specific block."""
+         if kind is WeekKind.SPECIFIC:
+@@ -89,7 +93,7 @@ class BeginnerExpander(RaceExpander):
+         cap = self._beginner_long_run_cap(kind, target)
+         step_km = beginner.long_run_step_km(last_km, specific)
+         longer_km = min(last_km + step_km, cap) if last_km < cap else None
+-        longer_slots = beginner.grown(self._slots, beginner.easy_run_cap(target, last_km))
++        longer_slots = self._grown_slots(beginner.easy_run_cap(target, last_km))
+         long_run_may_grow = specific or beginner.long_run_may_grow(last_km, self._long_run_weeks_held)
+         # Only one easy run has to catch up, so with more runs the long run is not held back (T-29).
+         easy_runs_first = not specific and beginner.easy_runs_catch_up(last_km, max(self._slots))
+@@ -99,7 +103,7 @@ class BeginnerExpander(RaceExpander):
+             return last_km
+         if longer_km is None or not long_run_may_grow:
+             return last_km
+-        if specific and longer_km > standard_cap:
++        if specific and longer_km > standard_cap and self.season.load.grow_easy_runs:
+             self._slots = beginner.peak_easy_runs(self._slots)  # the easy runs grow with the peak (D-063)
+         return longer_km
+ 
+diff --git a/src/ttg/checks.py b/src/ttg/checks.py
+index a57dbf6..b6ceef3 100644
+--- a/src/ttg/checks.py
++++ b/src/ttg/checks.py
+@@ -1,6 +1,6 @@
+-"""Warnings C3–C12 (TRAINING_MODEL.md §7, D-031, D-043, D-054).
++"""Warnings W-3 to W-13 (TRAINING_MODEL.md §7, D-031, D-043, D-054, D-079).
+ 
+-Each check is a small function of the plan with a named threshold. C1 and C2
++Each check is a small function of the plan with a named threshold. W-1 and W-2
+ come from the layout (D-029) and the expansion; `ttg.expand` merges them with these.
+ Warnings never stop the build (D-001) and are not printed on the sheet (D-027).
+ Pure (D-013).
+@@ -28,62 +28,73 @@ from ttg.model import (
+ )
+ from ttg.paces import derive_paces
+ from ttg.sessions import (
++    EASY_RUN_CAP_KM,
+     MAX_HILL_MINUTES,
+     MAX_HILL_REP_MINUTES,
+     MAX_INTERVAL_KM,
+     MAX_INTERVAL_SHARE_OF_WEEK,
+     MAX_THRESHOLD_MINUTES,
++    RUNS_THAT_ARE_NOT_EASY,
+     interval_limit_km,
+     work_km,
+     work_minutes,
+ )
+ 
+-# C3: planned km more than 10 % above the previous loading week. A common heuristic
++# W-3: planned km more than 10 % above the previous loading week. A common heuristic
+ # with weak evidence [source 21]. It compares the easy runs and the long run only: the
+ # quality km are an estimate that swings with the session type (owner, S5, D-031).
+ MAX_WEEKLY_RAMP = 0.10
+-# [owner, S13] What C4 suggests; not where the easy runs are meant to be short (D-067).
++# [owner, S13] What W-4 suggests; not where the easy runs are meant to be short (D-067). Easy runs
++# grow only on request, and not past the cap: from there a third easy run is the advice (D-079).
+ LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
++LET_EASY_RUNS_GROW_ADVICE = " — consider letting the easy runs grow (grow_easy_runs = true)"
+ NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
+ # [owner, S14] A warning on a third or more of the plan's weeks points at the inputs: the plan then
+ # also suggests, once, what to change in them (D-072).
+ PLAN_ADVICE_SHARE = Fraction(1, 3)
+-# C6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
++# W-6: at most 40′ at threshold in one session [source 5]; the same cap holds the T progression.
+ MAX_THRESHOLD_SESSION_MINUTES = MAX_THRESHOLD_MINUTES
+-# C7: Daniels' limit for I pace in one session, the one the I progression holds within
++# W-7: Daniels' limit for I pace in one session, the one the I progression holds within
+ # (`ttg.sessions`, D-030); only an override can pass it. Compared in whole km (D-031).
+-# C8 [default]: an overridden threshold pace this far from the derived one.
++# W-8 [default]: an overridden threshold pace this far from the derived one.
+ MAX_THRESHOLD_DEVIATION_SECONDS = 10
+-# C9: the hill limits the H progression keeps (`ttg.sessions`, D-043): reps of at most 2′ [owner],
++# W-9: the hill limits the H progression keeps (`ttg.sessions`, D-043): reps of at most 2′ [owner],
+ # at most 20′ of effort [source 31, 32]. Only an override can pass them. Reps given in km are timed
+ # at easy pace, as the km estimate counts hill efforts (TRAINING_MODEL.md §3).
+-# C10 [default, coach S11]: in a loading or bridge week, a quality run longer than the long run means
++# W-10 [default, coach S11]: in a loading or bridge week, a quality run longer than the long run means
+ # the starting load is too small for the session; a taper's short threshold run may be longer.
+ QUALITY_CHECKED_WEEKS = (WeekKind.BUILD, WeekKind.SPECIFIC, WeekKind.BRIDGE)
+-# C11: the first long run that novice plans start from, below which the beginner mode fits better
++# W-11: the first long run that novice plans start from, below which the beginner mode fits better
+ # (D-054): Higdon's novice 10K about 4.8 km [source 35], novice half 6.4 km [source 36], and a
+ # comfortable 10 km before a marathon plan [source 39]; the ultra as the marathon [default].
+ STARTING_LONG_RUN_KM: Mapping[RaceType, int] = MappingProxyType(
+     {RaceType.TEN_K: 5, RaceType.HALF: 6, RaceType.MARATHON: 10, RaceType.ULTRA: 10}
+ )
+-# C12: marathoners who ran under 30 km a week had about twice the injury risk, a retrospective
++# W-12: marathoners who ran under 30 km a week had about twice the injury risk, a retrospective
+ # association [source 43]. The beginner's only warning, worded to encourage (owner, S11).
+ MARATHON_BASE_WEEK_KM = 30
++# W-13 [owner, S15]: easy runs longer than the cap each are better shared among 3 easy runs (D-079).
++SUGGESTED_EASY_RUNS = 3
++THIRD_EASY_RUN_ADVICE = (
++    f"consider {SUGGESTED_EASY_RUNS} easy runs a week "
++    f"(runs_per_week = {SUGGESTED_EASY_RUNS + RUNS_THAT_ARE_NOT_EASY}) rather than longer ones"
++)
+ 
+ 
+ def check(plan: Plan) -> tuple[PlanWarning, ...]:
+-    """Warnings C3–C11 of the plan's weeks and paces (not C1 and C2, which come with the plan)."""
++    """Warnings W-3 to W-11 of the plan's weeks and paces (not W-1 and W-2, which come with the plan)."""
+     warnings: list[PlanWarning] = []
+     for weekly_check in _WEEKLY_CHECKS:
+         warnings += weekly_check(plan)
+     warnings += pace_consistency(plan)
+     warnings += below_starting_level(plan)
++    warnings += long_easy_runs(plan)
+     warnings += plan_advice(plan, warnings)
+     return tuple(warnings)
+ 
+ 
+ def plan_advice(plan: Plan, warnings: Sequence[PlanWarning]) -> Iterator[PlanWarning]:
+-    """One warning about the whole plan for each frequent C4 or C10, saying what to change (D-072)."""
++    """One warning about the whole plan for each frequent W-4 or W-10, saying what to change (D-072)."""
+     remedies = (
+         (WarningCode.LONG_RUN_SHARE, "a long run over half the week", _more_running(plan)),
+         (
+@@ -106,12 +117,12 @@ def _more_running(plan: Plan) -> str:
+ 
+ 
+ def check_beginner(plan: Plan) -> tuple[PlanWarning, ...]:
+-    """A beginner's plan gets only C12, an encouragement rather than a correction (owner, S11, D-054)."""
++    """A beginner's plan gets only W-12, an encouragement rather than a correction (owner, S11, D-054)."""
+     return tuple(marathon_base(plan))
+ 
+ 
+ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
+-    """C3: not after a deload, taper, race or recovery week, which are meant to be lower."""
++    """W-3: not after a deload, taper, race or recovery week, which are meant to be lower."""
+     for previous, week in pairwise(plan.weeks):
+         if not (previous.kind.is_loading and week.kind.is_loading):
+             continue
+@@ -126,10 +137,10 @@ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
+-    """C4: not for a race in the long run's place, which is not a long run (D-039)."""
++    """W-4: not for a race in the long run's place, which is not a long run (D-039)."""
+     for week in _weeks_with_a_long_run(plan):
+         if long_run.dominates(week.long_run_km, week.planned_km):
+-            advice = "" if week.kind in NO_ADVICE_WEEKS else LONG_RUN_SHARE_ADVICE
++            advice = _share_advice(plan, week)
+             yield PlanWarning(
+                 WarningCode.LONG_RUN_SHARE,
+                 week.number,
+@@ -139,7 +150,7 @@ def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
+-    """C5: only an override or a long starting long run can pass the cap of the target race.
++    """W-5: only an override or a long starting long run can pass the cap of the target race.
+ 
+     Not for a race in the long run's place: a long C race is not a long run (D-039).
+     """
+@@ -157,7 +168,7 @@ def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def quality_longer_than_long_run(plan: Plan) -> Iterator[PlanWarning]:
+-    """C10: the quality run's estimate includes its warm-up and cool-down (TRAINING_MODEL.md §3)."""
++    """W-10: the quality run's estimate includes its warm-up and cool-down (TRAINING_MODEL.md §3)."""
+     for week in _weeks_with_a_long_run(plan):
+         if week.kind in QUALITY_CHECKED_WEEKS and week.quality_km > week.long_run_km:
+             yield PlanWarning(
+@@ -169,7 +180,7 @@ def quality_longer_than_long_run(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
+-    """C11: compared with the first week's target race; the beginner mode builds up more gently."""
++    """W-11: compared with the first week's target race; the beginner mode builds up more gently."""
+     first_long_run_km = plan.season.load.long_run_km
+     target = plan.weeks[0].target
+     if target is None:
+@@ -186,7 +197,7 @@ def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def marathon_base(plan: Plan) -> Iterator[PlanWarning]:
+-    """C12: for a marathon or longer, the plan's biggest week."""
++    """W-12: for a marathon or longer, the plan's biggest week."""
+     long_races = [race for race in plan.season.races if race.is_key and race.type in _LONG_RACES]
+     biggest_km = max(week.planned_km for week in plan.weeks)
+     if long_races and biggest_km < MARATHON_BASE_WEEK_KM:
+@@ -199,8 +210,23 @@ def marathon_base(plan: Plan) -> Iterator[PlanWarning]:
+         )
+ 
+ 
++def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
++    """W-13: once, from the first week whose easy runs are each longer than the cap, if there are fewer than 3."""
++    if not _fewer_than_suggested_easy_runs(plan):
++        return
++    for week in plan.weeks:
++        if week.easy and min(week.easy) > EASY_RUN_CAP_KM:
++            yield PlanWarning(
++                WarningCode.LONG_EASY_RUNS,
++                None,
++                f"from week {week.number} the easy runs are each longer than {EASY_RUN_CAP_KM} km: "
++                f"{THIRD_EASY_RUN_ADVICE}",
++            )
++            return
++
++
+ def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
+-    """C6."""
++    """W-6."""
+     for week, session in _sessions_of(plan, SessionType.THRESHOLD):
+         minutes = work_minutes(session, plan.paces.threshold)
+         if minutes > MAX_THRESHOLD_SESSION_MINUTES:
+@@ -212,7 +238,7 @@ def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
+-    """C7."""
++    """W-7."""
+     for week, session in _sessions_of(plan, SessionType.INTERVALS):
+         km = round_km(work_km(session, plan.paces.interval))
+         limit = interval_limit_km(week.planned_km)
+@@ -226,7 +252,7 @@ def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def hill_volume(plan: Plan) -> Iterator[PlanWarning]:
+-    """C9: one warning per session, naming each limit it passes."""
++    """W-9: one warning per session, naming each limit it passes."""
+     for week, session in _sessions_of(plan, SessionType.HILLS):
+         rep_minutes = work_minutes(replace(session, reps=1), plan.paces.easy)
+         total_minutes = work_minutes(session, plan.paces.easy)
+@@ -240,7 +266,7 @@ def hill_volume(plan: Plan) -> Iterator[PlanWarning]:
+ 
+ 
+ def pace_consistency(plan: Plan) -> Iterator[PlanWarning]:
+-    """C8: compares an overridden threshold pace with the one derived from the race result."""
++    """W-8: compares an overridden threshold pace with the one derived from the race result."""
+     paces = plan.season.paces
+     if paces.threshold is None or paces.race_result is None:
+         return
+@@ -273,6 +299,20 @@ def _percent(share: float, sign: bool = False) -> str:
+     return f"{'+' if sign else ''}{round(share * 100)} %"
+ 
+ 
++def _share_advice(plan: Plan, week: Week) -> str:
++    """What W-4 suggests: longer easy runs, up to the cap; at the cap, a third easy run instead (D-079)."""
++    if week.kind in NO_ADVICE_WEEKS:
++        return ""
++    if week.easy and min(week.easy) >= EASY_RUN_CAP_KM:
++        advice = f" — the easy runs are at {EASY_RUN_CAP_KM} km: {THIRD_EASY_RUN_ADVICE}"
++        return advice if _fewer_than_suggested_easy_runs(plan) else ""
++    return LONG_RUN_SHARE_ADVICE if plan.season.load.grow_easy_runs else LET_EASY_RUNS_GROW_ADVICE
++
++
++def _fewer_than_suggested_easy_runs(plan: Plan) -> bool:
++    return plan.season.load.runs_per_week - RUNS_THAT_ARE_NOT_EASY < SUGGESTED_EASY_RUNS
++
++
+ def _easy_and_long_km(week: Week) -> int:
+     return sum(week.easy) + week.long_run_km
+ 
+diff --git a/src/ttg/easy_runs.py b/src/ttg/easy_runs.py
+index f7645e9..3ffab1e 100644
+--- a/src/ttg/easy_runs.py
++++ b/src/ttg/easy_runs.py
+@@ -1,9 +1,10 @@
+ """A trained runner's easy runs, week by week (TRAINING_MODEL.md §4).
+ 
+ The load's runs, grown towards a marathon (D-059) and while the long run is more than half the week
+-(D-068); a lighter week halves the last one (D-022), a taper or race week the grown one (D-074).
+-The numbers and the arithmetic of single weeks are in `ttg.sessions`; here is what carries over from
+-week to week. A beginner's easy runs follow other rules (`ttg.beginner`). Pure (D-013).
++(D-068), if the runner asks for it (D-079); a lighter week halves the last one (D-022),
++a taper or race week the grown one (D-074). The numbers and the arithmetic of single weeks are in
++`ttg.sessions`; here is what carries over from week to week. A beginner's easy runs follow other
++rules (`ttg.beginner`). Pure (D-013).
+ """
+ 
+ from dataclasses import dataclass
+@@ -34,6 +35,7 @@ class EasyRunPlanner:
+ 
+     def __init__(self, load: Load) -> None:
+         self._load = load
++        self._grows = load.grow_easy_runs  # D-079
+         self._marathon_steps = 0  # towards the next marathon
+         self._added_km = 0  # kept for the rest of the plan
+         self._reached_marathon_steps = 0  # the last loading week's, which a taper keeps (D-074)
+@@ -89,7 +91,8 @@ class EasyRunPlanner:
+         Only build, specific and deload weeks take a step.
+         """
+         grows = (
+-            target.priority is Priority.A
++            self._grows
++            and target.priority is Priority.A
+             and target.is_marathon_or_longer
+             and self._load.runs_per_week >= EASY_GROWTH_MIN_RUNS_PER_WEEK
+         )
+@@ -102,7 +105,7 @@ class EasyRunPlanner:
+ 
+     def _with_next_km(self, number: int, runs: tuple[int, ...], long_km: int, quality_km: int) -> tuple[int, ...]:
+         """One more easy step if the long run dominates; kept from then on."""
+-        if not long_run.dominates(long_km, sum(runs) + quality_km + long_km):
++        if not self._grows or not long_run.dominates(long_km, sum(runs) + quality_km + long_km):
+             return runs
+         longer = with_added_km(runs, EASY_BALANCE_STEP_KM)
+         if longer != runs:
+diff --git a/src/ttg/expand.py b/src/ttg/expand.py
+index 285dc37..6089789 100644
+--- a/src/ttg/expand.py
++++ b/src/ttg/expand.py
+@@ -38,7 +38,7 @@ class Expander(Protocol):
+ def expand(season: Season, today: date) -> Plan:
+     """The season's plan, overrides applied, with every warning. Raises SeasonError for invalid overrides.
+ 
+-    A beginner's plan has only the encouraging C12; its sheet is meant to motivate (owner, S11, D-054).
++    A beginner's plan has only the encouraging W-12; its sheet is meant to motivate (owner, S11, D-054).
+     """
+     paces = season.paces.resolve()
+     if season.load.maintenance:
+diff --git a/src/ttg/long_run.py b/src/ttg/long_run.py
+index 0d0f014..75db0e2 100644
+--- a/src/ttg/long_run.py
++++ b/src/ttg/long_run.py
+@@ -11,7 +11,7 @@ from ttg.model import RaceType, round_km
+ 
+ # +2 km per loading week [2026: +2–3 km]. Long-run guidance is usually an absolute
+ # step of 1–2 miles a week [source 22]; the 10 % rule is about weekly volume and has
+-# weak evidence [source 21], so it is only a warning (C3).
++# weak evidence [source 21], so it is only a warning (W-3).
+ GROWTH_KM = 2
+ 
+ # TRAINING_MODEL.md §6: the long run of the race-specific block grows up to this cap.
+@@ -37,7 +37,7 @@ EARLY_TAPER_SHARE = DELOAD_SHARE
+ # previous peak, but never above the next race's build cap: after a big race
+ # (an ultra before a marathon) the restart follows the smaller next race.
+ RESTART_SHARE = DELOAD_SHARE
+-# [default] A long run of more than half the week dominates it: C4 warns, and the easy runs grow
++# [default] A long run of more than half the week dominates it: W-4 warns, and the easy runs grow
+ # (D-068). 40–50 % is normal with 4 runs a week; 2026 peaked at 54 %.
+ MAX_SHARE_OF_WEEK = 0.50
+ 
+diff --git a/src/ttg/maintenance.py b/src/ttg/maintenance.py
+index 2a17cf6..37f17b7 100644
+--- a/src/ttg/maintenance.py
++++ b/src/ttg/maintenance.py
+@@ -1,8 +1,8 @@
+ """A maintenance plan: no race, keep fit (TRAINING_MODEL.md §12, D-075–D-077).
+ 
+ One phase of 3:1 cycles. The first cycle is what the runner runs now; each later cycle adds a
+-kilometre to the long run and one to an easy run, up to a modest ceiling. One run a week is a little
+-faster. The deload's long run is the standard one. Pure (D-013).
++kilometre to the long run and, if the easy runs may grow (D-079), one to an easy run, up to a modest
++ceiling. One run a week is a little faster. The deload's long run is the standard one. Pure (D-013).
+ """
+ 
+ from collections import Counter
+@@ -30,6 +30,7 @@ from ttg.overrides import apply_overrides
+ from ttg.paces import TrainingPaces
+ from ttg.sessions import (
+     BUILD_ROTATION,
++    EASY_RUN_CAP_KM,
+     RUNS_THAT_ARE_NOT_EASY,
+     no_session,
+     progression_session,
+@@ -111,12 +112,19 @@ class MaintenanceExpander:
+     # --- progression --------------------------------------------------------------
+ 
+     def _grow(self) -> None:
+-        """The next cycle's step: the long run, then the shortest easy run, each up to its ceiling."""
++        """The next cycle's step: the long run, then the shortest easy run, each up to its ceiling.
++
++        The easy runs grow only when the runner asked for it (D-079); the long run always grows.
++        """
+         load = self.season.load
+         ceiling = min(_ceiling_km(load.long_run_km), MAX_LONG_RUN_KM)
+         self._long_km = max(self._long_km, min(self._long_km + GROWTH_STEP_KM, ceiling))
++        if not load.grow_easy_runs:
++            return
+         # An easy run stays shorter than the long run.
+-        easy_ceiling = min(_ceiling_km(load.easy_run_km), self._long_km - beginner.EASY_RUN_BELOW_LONG_RUN_KM)
++        easy_ceiling = min(
++            _ceiling_km(load.easy_run_km), self._long_km - beginner.EASY_RUN_BELOW_LONG_RUN_KM, EASY_RUN_CAP_KM
++        )
+         self._runs = with_added_km(self._runs, GROWTH_STEP_KM, easy_ceiling)
+ 
+     def _reduced(self, runs: tuple[int, ...]) -> tuple[int, ...]:
+diff --git a/src/ttg/model.py b/src/ttg/model.py
+index f2713f1..081c0e8 100644
+--- a/src/ttg/model.py
++++ b/src/ttg/model.py
+@@ -249,6 +249,7 @@ class Load:
+     runs_per_week: int = DEFAULT_RUNS_PER_WEEK
+     beginner: bool = False  # the gentle rules of TRAINING_MODEL.md §11 (D-054)
+     maintenance: bool = False  # no race: keep fit, TRAINING_MODEL.md §12 (D-075)
++    grow_easy_runs: bool = False  # the easy runs may grow, as a mitigation (D-079)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -385,18 +386,19 @@ def counted_long_run_km(long_run: LongRun | Race | None) -> int:
+ class WarningCode(StrEnum):
+     """Check codes (TRAINING_MODEL.md §7)."""
+ 
+-    RACES_TOO_CLOSE = "C1"
+-    PLAN_TOO_SHORT = "C2"
+-    WEEKLY_RAMP = "C3"
+-    LONG_RUN_SHARE = "C4"
+-    LONG_RUN_ABOVE_CAP = "C5"
+-    THRESHOLD_VOLUME = "C6"
+-    INTERVAL_VOLUME = "C7"
+-    PACE_CONSISTENCY = "C8"
+-    HILL_VOLUME = "C9"
+-    QUALITY_LONGER_THAN_LONG_RUN = "C10"
+-    BELOW_STARTING_LEVEL = "C11"
+-    MARATHON_BASE = "C12"
++    RACES_TOO_CLOSE = "W-1"
++    PLAN_TOO_SHORT = "W-2"
++    WEEKLY_RAMP = "W-3"
++    LONG_RUN_SHARE = "W-4"
++    LONG_RUN_ABOVE_CAP = "W-5"
++    THRESHOLD_VOLUME = "W-6"
++    INTERVAL_VOLUME = "W-7"
++    PACE_CONSISTENCY = "W-8"
++    HILL_VOLUME = "W-9"
++    QUALITY_LONGER_THAN_LONG_RUN = "W-10"
++    BELOW_STARTING_LEVEL = "W-11"
++    MARATHON_BASE = "W-12"
++    LONG_EASY_RUNS = "W-13"
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/ttg/race_plan.py b/src/ttg/race_plan.py
+index 342ae26..0fa0e32 100644
+--- a/src/ttg/race_plan.py
++++ b/src/ttg/race_plan.py
+@@ -291,7 +291,7 @@ class RaceExpander:
+         return round_km(session_km(quality, self.paces, self.season.load.easy_run_km))
+ 
+     def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
+-        """C1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""
++        """W-1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""
+         shared = (
+             PlanWarning(
+                 WarningCode.RACES_TOO_CLOSE,
+diff --git a/src/ttg/sessions.py b/src/ttg/sessions.py
+index 459aa6c..8414982 100644
+--- a/src/ttg/sessions.py
++++ b/src/ttg/sessions.py
+@@ -28,7 +28,7 @@ HILL_REPS_BEFORE_SPLIT = 10  # at this many reps: halve the reps, double the dur
+ # route; sustained hard climbing is threshold work, which the T session covers (D-043).
+ MAX_HILL_REP_MINUTES = 2
+ # Hard effort in one session tops out around 15–20′ [source 31, 32]. The progression stays below it
+-# (9 × 2′ = 18′); it bounds overrides (C9, D-043).
++# (9 × 2′ = 18′); it bounds overrides (W-9, D-043).
+ MAX_HILL_MINUTES = 20
+ INTERVAL_START_REPS, INTERVAL_START_MINUTES = 5, 3
+ THRESHOLD_START_REPS, THRESHOLD_START_MINUTES = 3, 8
+@@ -50,7 +50,7 @@ MAX_INTERVAL_KM = 10
+ MAX_INTERVAL_SHARE_OF_WEEK = 0.08
+ # [default, coach S12] A week too small even for the first step (5 × 3′ is about 3 km at I) gets
+ # fewer reps of it, down to 3 × 3′; 9′ at I is still a VO₂max session [source 31: 2–4′ reps]. Below
+-# that the session stays at 3 × 3′ and C7 says it is past the limit.
++# that the session stays at 3 × 3′ and W-7 says it is past the limit.
+ MIN_INTERVAL_REPS = 3
+ # Daniels: one session holds at most the lesser of 90 min or 16 miles at M pace [source 20].
+ # The 16 miles (25.7 km) only binds below 3:21/km, so the minutes are the cap here.
+@@ -61,17 +61,19 @@ MAX_MARATHON_PACE_MINUTES = 90
+ TAPER_THRESHOLD_REPS, SHORT_RACE_TAPER_THRESHOLD_REPS = 6, 4
+ TAPER_THRESHOLD_REP_KM = 1
+ 
++# [owner, S15] An easy run has to stay easy: no easy run grows past 10 km; a third easy run is the
++# remedy for more mileage (W-13, D-079).
++EASY_RUN_CAP_KM = 10
++
+ # [owner, S13] Towards an A race of a marathon or longer, with 4 or more runs a week, two easy runs
+-# grow by 2 km each, one after each deload, but not past 12 km (D-059).
++# grow by 2 km each, one after each deload, but not past the cap (D-059).
+ EASY_GROWTH_MIN_RUNS_PER_WEEK = 4
+ EASY_GROWTH_KM = 2
+-EASY_GROWTH_CAP_KM = 12
+ EASY_RUNS_THAT_GROW = 2
+ 
+ # [owner, S14] While a trained runner's long run is more than half the week, one km a loading week is
+-# added to the shortest easy run, up to 10 km each (D-068).
++# added to the shortest easy run, up to the cap (D-068).
+ EASY_BALANCE_STEP_KM = 1
+-EASY_BALANCE_CAP_KM = 10
+ 
+ # The bridge week after a recovery block brings intensity back at half the volume: the session
+ # the progression gives that week, at half its reps, rounded down [default, owner S9; a gradual
+@@ -244,7 +246,7 @@ def easy_run_kms(easy_run_km: int, runs_per_week: int, pattern: EasyRuns) -> tup
+ 
+ def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
+     """`easy_run_kms` with the first `steps` easy runs grown (D-059); a run at the cap or above stays."""
+-    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_GROWTH_CAP_KM))
++    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_RUN_CAP_KM))
+     runs = easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR)
+     grown = (grown_km,) * len(runs[:steps]) + runs[steps:]
+     return reduced_easy_runs(grown) if pattern is EasyRuns.REDUCED else grown
+@@ -255,7 +257,7 @@ def reduced_easy_runs(runs: tuple[int, ...]) -> tuple[int, ...]:
+     return (*runs[:-1], half_easy_run_km(runs[-1])) if runs else ()
+ 
+ 
+-def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_BALANCE_CAP_KM) -> tuple[int, ...]:
++def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_RUN_CAP_KM) -> tuple[int, ...]:
+     """The easy runs with `added_km` more, a km at a time to the shortest one below the cap (D-068)."""
+     longer = list(runs)
+     for _ in range(added_km):
+diff --git a/src/ttg/spec.py b/src/ttg/spec.py
+index 5ce1249..876f1a2 100644
+--- a/src/ttg/spec.py
++++ b/src/ttg/spec.py
+@@ -203,6 +203,7 @@ def _parse_load(table: "_Table") -> Load:
+     maintenance plan allows 2–6 at either level (D-075)."""
+     beginner = table.boolean("beginner", False)
+     maintenance = table.boolean("maintenance", False)
++    grow_easy_runs = table.boolean("grow_easy_runs", False)
+     easy_run_km = table.integer("easy_run_km", minimum=1)
+     if easy_run_km is None and not beginner:
+         _fail(table.path_of("easy_run_km"), "missing (required)")
+@@ -216,6 +217,7 @@ def _parse_load(table: "_Table") -> Load:
+         runs_per_week=table.integer("runs_per_week", default_runs, minimum=min_runs, maximum=max_runs),
+         beginner=beginner,
+         maintenance=maintenance,
++        grow_easy_runs=grow_easy_runs,
+     )
+     table.close()
+     return load
+diff --git a/src/ttg/web.py b/src/ttg/web.py
+index 8b484c4..6dc8370 100644
+--- a/src/ttg/web.py
++++ b/src/ttg/web.py
+@@ -52,7 +52,7 @@ def generate(form: Mapping[str, Any], today: dt.date) -> Generated:
+ 
+ def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
+     """The form with its level: the visitor's choice, or the beginner's when the visitor left it open
+-    and gave no race, no race time, or a first long run below where plans for the race start (C11, D-054).
++    and gave no race, no race time, or a first long run below where plans for the race start (W-11, D-054).
+     A maintenance plan has no race to judge by, so only a missing race time suggests it."""
+     load = form.get("load", {})
+     if load.get("beginner") in (True, False):
+@@ -161,7 +161,7 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
+ 
+ def _load(form: Mapping[str, Any]) -> dict[str, Any]:
+     load = _convert(form, "load", {"easy_run_km": _integer, "long_run_km": _integer, "runs_per_week": _integer})
+-    flags = {flag: True for flag in ("beginner", "maintenance") if form.get(flag) is True}
++    flags = {flag: True for flag in ("beginner", "maintenance", "grow_easy_runs") if form.get(flag) is True}
+     return {**flags, **load}
+ 
+ 
+diff --git a/tests/fixtures/plan-2026.json b/tests/fixtures/plan-2026.json
+index 04e956d..eaa1dc9 100644
+--- a/tests/fixtures/plan-2026.json
++++ b/tests/fixtures/plan-2026.json
+@@ -1539,27 +1539,32 @@
+   },
+   "warnings": [
+     {
+-      "code": "C8",
++      "code": "W-13",
++      "week": null,
++      "message": "from week 5 the easy runs are each longer than 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
++    },
++    {
++      "code": "W-8",
+       "week": null,
+       "message": "threshold pace 4:30 is 10.2 s/km faster than 4:40, derived from the race result (more than 10)"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 13,
+-      "message": "the long run is 52 % of the week's 64 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
++      "message": "the long run is 52 % of the week's 64 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+     },
+     {
+-      "code": "C3",
++      "code": "W-3",
+       "week": 14,
+       "message": "easy runs and long run: 64 km, +12 % on week 13's 57 km (more than 10 %)"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 14,
+-      "message": "the long run is 53 % of the week's 75 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
++      "message": "the long run is 53 % of the week's 75 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+     },
+     {
+-      "code": "C1",
++      "code": "W-1",
+       "week": 23,
+       "message": "\"Běhej Lesy Lednice\": specific block shortened from 6 to 2 weeks (\"Beskydská sedmička\" and \"Běhej Lesy Lednice\" are too close)"
+     }
+diff --git a/tests/fixtures/plan-test-2027.json b/tests/fixtures/plan-test-2027.json
+index 829dda8..47c2465 100644
+--- a/tests/fixtures/plan-test-2027.json
++++ b/tests/fixtures/plan-test-2027.json
+@@ -2118,5 +2118,11 @@
+     ],
+     "success": "A week counts as fully done at 80 % of its planned km."
+   },
+-  "warnings": []
++  "warnings": [
++    {
++      "code": "W-13",
++      "week": null,
++      "message": "from week 1 the easy runs are each longer than 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
++    }
++  ]
+ }
+diff --git a/tests/fixtures/profiles/advanced.json b/tests/fixtures/profiles/advanced.json
+index 4434598..0db012c 100644
+--- a/tests/fixtures/profiles/advanced.json
++++ b/tests/fixtures/profiles/advanced.json
+@@ -39,7 +39,7 @@
+     }
+   ],
+   "gauge": {
+-    "boxes": 80,
++    "boxes": 70,
+     "label_every_km": 10
+   },
+   "weeks": [
+@@ -1753,10 +1753,10 @@
+       "phase_short": "base",
+       "easy": {
+         "km": [
+-          12,
++          10,
+           10
+         ],
+-        "text": "12+10"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "H",
+@@ -1768,8 +1768,8 @@
+         "mp_km": 0,
+         "text": "22 km"
+       },
+-      "planned_km": 53,
+-      "note": "53"
++      "planned_km": 51,
++      "note": "51"
+     },
+     {
+       "number": 28,
+@@ -1817,10 +1817,10 @@
+       "phase_short": "base",
+       "easy": {
+         "km": [
+-          12,
++          10,
+           10
+         ],
+-        "text": "12+10"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "I",
+@@ -1832,8 +1832,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 56,
+-      "note": "56"
++      "planned_km": 54,
++      "note": "54"
+     },
+     {
+       "number": 29,
+@@ -1881,10 +1881,10 @@
+       "phase_short": "base",
+       "easy": {
+         "km": [
+-          12,
++          10,
+           10
+         ],
+-        "text": "12+10"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "T",
+@@ -1896,8 +1896,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 60,
+-      "note": "60"
++      "planned_km": 58,
++      "note": "58"
+     },
+     {
+       "number": 30,
+@@ -1945,10 +1945,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
++          10,
+           5
+         ],
+-        "text": "12+5"
++        "text": "10+5"
+       },
+       "quality": {
+         "type": "S",
+@@ -1960,8 +1960,8 @@
+         "mp_km": 0,
+         "text": "18 km"
+       },
+-      "planned_km": 40,
+-      "note": "40"
++      "planned_km": 38,
++      "note": "38"
+     },
+     {
+       "number": 31,
+@@ -2009,10 +2009,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "H",
+@@ -2024,8 +2024,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 58,
+-      "note": "58"
++      "planned_km": 54,
++      "note": "54"
+     },
+     {
+       "number": 32,
+@@ -2073,23 +2073,23 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "I",
+         "km": 10,
+-        "text": "I: 5×4′"
++        "text": "I: 6×3′"
+       },
+       "long": {
+         "km": 24,
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 58,
+-      "note": "58"
++      "planned_km": 54,
++      "note": "54"
+     },
+     {
+       "number": 33,
+@@ -2137,10 +2137,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "T",
+@@ -2152,8 +2152,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 62,
+-      "note": "62"
++      "planned_km": 58,
++      "note": "58"
+     },
+     {
+       "number": 34,
+@@ -2201,10 +2201,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          6
++          10,
++          5
+         ],
+-        "text": "12+6"
++        "text": "10+5"
+       },
+       "quality": {
+         "type": "S",
+@@ -2216,8 +2216,8 @@
+         "mp_km": 0,
+         "text": "18 km"
+       },
+-      "planned_km": 41,
+-      "note": "41"
++      "planned_km": 38,
++      "note": "38"
+     },
+     {
+       "number": 35,
+@@ -2265,10 +2265,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "H",
+@@ -2280,8 +2280,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 58,
+-      "note": "58"
++      "planned_km": 54,
++      "note": "54"
+     },
+     {
+       "number": 36,
+@@ -2329,23 +2329,23 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "I",
+         "km": 10,
+-        "text": "I: 5×4′"
++        "text": "I: 6×3′"
+       },
+       "long": {
+         "km": 24,
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 58,
+-      "note": "58"
++      "planned_km": 54,
++      "note": "54"
+     },
+     {
+       "number": 37,
+@@ -2393,10 +2393,10 @@
+       "phase_short": "bld.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "T",
+@@ -2408,8 +2408,8 @@
+         "mp_km": 0,
+         "text": "24 km"
+       },
+-      "planned_km": 62,
+-      "note": "62"
++      "planned_km": 58,
++      "note": "58"
+     },
+     {
+       "number": 38,
+@@ -2457,10 +2457,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          6
++          10,
++          5
+         ],
+-        "text": "12+6"
++        "text": "10+5"
+       },
+       "quality": {
+         "type": "S",
+@@ -2472,8 +2472,8 @@
+         "mp_km": 0,
+         "text": "18 km"
+       },
+-      "planned_km": 41,
+-      "note": "41"
++      "planned_km": 38,
++      "note": "38"
+     },
+     {
+       "number": 39,
+@@ -2521,10 +2521,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "MP",
+@@ -2536,8 +2536,8 @@
+         "mp_km": 6,
+         "text": "26 km (6 MP)"
+       },
+-      "planned_km": 63,
+-      "note": "63"
++      "planned_km": 59,
++      "note": "59"
+     },
+     {
+       "number": 40,
+@@ -2585,10 +2585,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "MP",
+@@ -2600,8 +2600,8 @@
+         "mp_km": 6,
+         "text": "28 km (6 MP)"
+       },
+-      "planned_km": 69,
+-      "note": "69"
++      "planned_km": 65,
++      "note": "65"
+     },
+     {
+       "number": 41,
+@@ -2649,10 +2649,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "MP",
+@@ -2664,8 +2664,8 @@
+         "mp_km": 8,
+         "text": "30 km (8 MP)"
+       },
+-      "planned_km": 71,
+-      "note": "71"
++      "planned_km": 67,
++      "note": "67"
+     },
+     {
+       "number": 42,
+@@ -2713,10 +2713,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          6
++          10,
++          8
+         ],
+-        "text": "12+6"
++        "text": "10+8"
+       },
+       "quality": {
+         "type": "S",
+@@ -2777,10 +2777,10 @@
+       "phase_short": "spec.",
+       "easy": {
+         "km": [
+-          12,
+-          12
++          10,
++          10
+         ],
+-        "text": "12+12"
++        "text": "10+10"
+       },
+       "quality": {
+         "type": "MP",
+@@ -2792,8 +2792,8 @@
+         "mp_km": 8,
+         "text": "32 km (8 MP)"
+       },
+-      "planned_km": 73,
+-      "note": "73"
++      "planned_km": 69,
++      "note": "69"
+     },
+     {
+       "number": 44,
+@@ -2841,10 +2841,10 @@
+       "phase_short": "tap.",
+       "easy": {
+         "km": [
+-          12,
+-          6
++          10,
++          5
+         ],
+-        "text": "12+6"
++        "text": "10+5"
+       },
+       "quality": {
+         "type": "T",
+@@ -2856,7 +2856,7 @@
+         "mp_km": 0,
+         "text": "19 km"
+       },
+-      "planned_km": 48,
++      "planned_km": 45,
+       "note": "taper"
+     },
+     {
+@@ -2905,10 +2905,10 @@
+       "phase_short": "tap.",
+       "easy": {
+         "km": [
+-          12,
+-          6
++          10,
++          5
+         ],
+-        "text": "12+6"
++        "text": "10+5"
+       },
+       "quality": {
+         "type": "S",
+@@ -2920,7 +2920,7 @@
+         "mp_km": 0,
+         "text": "RACE 42 km"
+       },
+-      "planned_km": 23,
++      "planned_km": 20,
+       "note": "race"
+     }
+   ],
+diff --git a/tests/fixtures/profiles/beginner.toml b/tests/fixtures/profiles/beginner.toml
+index 1262031..a675cde 100644
+--- a/tests/fixtures/profiles/beginner.toml
++++ b/tests/fixtures/profiles/beginner.toml
+@@ -10,3 +10,4 @@ beginner = true
+ easy_run_km = 3
+ long_run_km = 5
+ runs_per_week = 2
++grow_easy_runs = true
+diff --git a/tests/fixtures/profiles/beginner_half.toml b/tests/fixtures/profiles/beginner_half.toml
+index 64e0211..6badb54 100644
+--- a/tests/fixtures/profiles/beginner_half.toml
++++ b/tests/fixtures/profiles/beginner_half.toml
+@@ -12,3 +12,4 @@ beginner = true
+ easy_run_km = 3
+ long_run_km = 7
+ runs_per_week = 3
++grow_easy_runs = true
+diff --git a/tests/fixtures/profiles/intermediate.json b/tests/fixtures/profiles/intermediate.json
+index b3f68c9..a9c1fc4 100644
+--- a/tests/fixtures/profiles/intermediate.json
++++ b/tests/fixtures/profiles/intermediate.json
+@@ -1255,54 +1255,54 @@
+   },
+   "warnings": [
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": null,
+       "message": "9 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 1,
+       "message": "the long run is 60 % of the week's 25 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 2,
+       "message": "the long run is 57 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 4,
+       "message": "the long run is 55 % of the week's 22 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 5,
+       "message": "the long run is 55 % of the week's 29 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 8,
+       "message": "the long run is 52 % of the week's 23 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 9,
+       "message": "the long run is 52 % of the week's 31 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 14,
+-      "message": "the long run is 53 % of the week's 34 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
++      "message": "the long run is 53 % of the week's 34 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 16,
+-      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
++      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+     },
+     {
+-      "code": "C4",
++      "code": "W-4",
+       "week": 17,
+-      "message": "the long run is 55 % of the week's 38 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
++      "message": "the long run is 55 % of the week's 38 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+     }
+   ]
+ }
+diff --git a/tests/fixtures/profiles/intermediate.toml b/tests/fixtures/profiles/intermediate.toml
+index a395e8a..3de86d7 100644
+--- a/tests/fixtures/profiles/intermediate.toml
++++ b/tests/fixtures/profiles/intermediate.toml
+@@ -12,3 +12,4 @@ race_result = { distance_km = 10, time = "50:00" }
+ easy_run_km = 5
+ long_run_km = 15
+ runs_per_week = 3
++grow_easy_runs = true
+diff --git a/tests/fixtures/profiles/total_beginner.toml b/tests/fixtures/profiles/total_beginner.toml
+index 0f420eb..9236dca 100644
+--- a/tests/fixtures/profiles/total_beginner.toml
++++ b/tests/fixtures/profiles/total_beginner.toml
+@@ -5,3 +5,4 @@ beginner = true
+ easy_run_km = 1
+ long_run_km = 1
+ runs_per_week = 2
++grow_easy_runs = true
+diff --git a/tests/test_beginner.py b/tests/test_beginner.py
+index 327449b..5e899af 100644
+--- a/tests/test_beginner.py
++++ b/tests/test_beginner.py
+@@ -43,7 +43,7 @@ EFFORTS = {SessionType.FARTLEK, SessionType.HILLS}
+ 
+ 
+ def beginner_plan(*races: Race, paces: Paces = NO_RESULT, **load: int):
+-    fields = {"easy_run_km": 1, "long_run_km": 3, "runs_per_week": 3} | load
++    fields = {"easy_run_km": 1, "long_run_km": 3, "runs_per_week": 3, "grow_easy_runs": True} | load
+     load_ = Load(beginner=True, **fields)
+     return expand(season(*(races or (TEN_K,)), paces=paces, load=load_, start=START), TODAY)
+ 
+diff --git a/tests/test_checks.py b/tests/test_checks.py
+index 408d456..1e73f73 100644
+--- a/tests/test_checks.py
++++ b/tests/test_checks.py
+@@ -1,4 +1,4 @@
+-"""Warnings C3–C11 (T-07, D-043, D-054): each check fires and stays quiet; 2026 gives the expected warnings."""
++"""Warnings W-3 to W-13 (T-07, D-043, D-054): each check fires and stays quiet; 2026 gives the expected warnings."""
+ 
+ from dataclasses import replace
+ from datetime import date
+@@ -10,6 +10,7 @@ from ttg.checks import (
+     check,
+     hill_volume,
+     interval_volume,
++    long_easy_runs,
+     long_run_above_cap,
+     long_run_share,
+     pace_consistency,
+@@ -37,8 +38,8 @@ from support import LOAD, PACES, SEASONS, TODAY
+ from support import season as support_season
+ 
+ MARATHON = Race("Marathon", date(2027, 10, 10), 42.195)
+-C1, C3, C4, C8 = (WarningCode.RACES_TOO_CLOSE, WarningCode.WEEKLY_RAMP,
+-                  WarningCode.LONG_RUN_SHARE, WarningCode.PACE_CONSISTENCY)  # fmt: skip
++W1, W3, W4, W8, W13 = (WarningCode.RACES_TOO_CLOSE, WarningCode.WEEKLY_RAMP, WarningCode.LONG_RUN_SHARE,
++                       WarningCode.PACE_CONSISTENCY, WarningCode.LONG_EASY_RUNS)  # fmt: skip
+ 
+ 
+ def plan_of(*overrides: WeekOverride, load: Load = LOAD, paces: Paces = PACES) -> Plan:
+@@ -50,59 +51,59 @@ def weeks_of(warnings) -> list[int | None]:
+     return [warning.week for warning in warnings]
+ 
+ 
+-# --- C3 weekly ramp ------------------------------------------------------------------------
++# --- W-3 weekly ramp ------------------------------------------------------------------------
+ 
+ 
+-def test_c3_quiet_for_the_default_progression():
++def test_w3_quiet_for_the_default_progression():
+     assert list(weekly_ramp(plan_of())) == []
+ 
+ 
+-def test_c3_fires_for_a_jump_of_easy_runs_and_long_run():
++def test_w3_fires_for_a_jump_of_easy_runs_and_long_run():
+     warnings = list(weekly_ramp(plan_of(WeekOverride(2, long_run_km=22))))  # 15 → 22 km
+     assert weeks_of(warnings) == [2]
+     assert warnings[0].message == "easy runs and long run: 46 km, +18 % on week 1's 39 km (more than 10 %)"
+ 
+ 
+-def test_c3_ignores_the_quality_run_estimate():
++def test_w3_ignores_the_quality_run_estimate():
+     # Week 2 gets a much longer quality run; easy runs + long run grow as usual.
+     assert list(weekly_ramp(plan_of(WeekOverride(2, quality=Session(SessionType.THRESHOLD, reps=5, km=4))))) == []
+ 
+ 
+-def test_c3_not_after_a_deload():
++def test_w3_not_after_a_deload():
+     plan = plan_of()
+     assert plan.weeks[3].kind is WeekKind.DELOAD  # week 5 is far above week 4, by design
+     assert 5 not in weeks_of(weekly_ramp(plan))
+ 
+ 
+-# --- C4 long-run share ---------------------------------------------------------------------
++# --- W-4 long-run share ---------------------------------------------------------------------
+ 
+ 
+-def test_c4_quiet_for_the_default_plan():
++def test_w4_quiet_for_the_default_plan():
+     assert list(long_run_share(plan_of())) == []
+ 
+ 
+-def test_c4_fires_above_half_of_the_week():
++def test_w4_fires_above_half_of_the_week():
+     assert weeks_of(long_run_share(plan_of(WeekOverride(3, long_run_km=40)))) == [3]
+ 
+ 
+-# --- C5 long run above cap -----------------------------------------------------------------
++# --- W-5 long run above cap -----------------------------------------------------------------
+ 
+ 
+-def test_c5_quiet_at_the_cap():
++def test_w5_quiet_at_the_cap():
+     assert list(long_run_above_cap(plan_of(WeekOverride(3, long_run_km=32)))) == []
+ 
+ 
+-def test_c5_fires_above_the_target_races_cap():
++def test_w5_fires_above_the_target_races_cap():
+     warnings = list(long_run_above_cap(plan_of(WeekOverride(3, long_run_km=35))))
+     assert weeks_of(warnings) == [3]
+     assert warnings[0].message == 'the long run of 35 km is above the 32 km cap for "Marathon" (marathon)'
+ 
+ 
+-def test_c5_fires_when_the_starting_long_run_is_above_the_cap():
++def test_w5_fires_when_the_starting_long_run_is_above_the_cap():
+     assert weeks_of(long_run_above_cap(plan_of(load=Load(12, 34))))[:3] == [1, 2, 3]
+ 
+ 
+-def test_c4_and_c5_ignore_a_race_in_the_long_runs_place():
++def test_w4_and_c5_ignore_a_race_in_the_long_runs_place():
+     """A 50 km C race in a marathon plan is not a long run above the 32 km cap (D-039)."""
+     ultra = Race("Ultra", date(2027, 5, 30), 50, Priority.C)  # Sunday of week 4
+     season = support_season(ultra, MARATHON, start=date(2027, 5, 3))
+@@ -112,25 +113,25 @@ def test_c4_and_c5_ignore_a_race_in_the_long_runs_place():
+     assert list(long_run_above_cap(plan)) == []
+ 
+ 
+-# --- C6 threshold volume -------------------------------------------------------------------
++# --- W-6 threshold volume -------------------------------------------------------------------
+ 
+ 
+-def test_c6_quiet_at_40_minutes():
++def test_w6_quiet_at_40_minutes():
+     forty_minutes = Session(SessionType.THRESHOLD, reps=5, minutes=8)
+     assert list(threshold_volume(plan_of(WeekOverride(3, quality=forty_minutes)))) == []
+ 
+ 
+-def test_c6_fires_above_40_minutes_also_for_km_repeats():
++def test_w6_fires_above_40_minutes_also_for_km_repeats():
+     by_minutes = Session(SessionType.THRESHOLD, reps=5, minutes=10)
+     by_km = Session(SessionType.THRESHOLD, reps=5, km=2)  # 10 km at 4:40 = 47′
+     plan = plan_of(WeekOverride(3, quality=by_minutes), WeekOverride(7, quality=by_km))
+     assert weeks_of(threshold_volume(plan)) == [3, 7]
+ 
+ 
+-# --- C9 hill volume ------------------------------------------------------------------------
++# --- W-9 hill volume ------------------------------------------------------------------------
+ 
+ 
+-def test_c9_quiet_for_the_whole_hill_progression_and_at_the_limits():
++def test_w9_quiet_for_the_whole_hill_progression_and_at_the_limits():
+     at_the_limits = Session(SessionType.HILLS, reps=10, minutes=2)  # 2′ reps, 20′ in all
+     assert list(hill_volume(plan_of(WeekOverride(3, quality=at_the_limits)))) == []
+     assert list(hill_volume(plan_of())) == []
+@@ -145,31 +146,31 @@ def test_c9_quiet_for_the_whole_hill_progression_and_at_the_limits():
+         (Session(SessionType.HILLS, reps=5, km=0.5), "reps of 3′"),  # timed at easy pace, 5:37
+     ],
+ )
+-def test_c9_fires_above_the_hill_limits(session, message):
++def test_w9_fires_above_the_hill_limits(session, message):
+     (warning,) = hill_volume(plan_of(WeekOverride(3, quality=session)))
+     assert (warning.code, warning.week) == (WarningCode.HILL_VOLUME, 3)
+     assert message in warning.message
+ 
+ 
+-# --- C7 interval volume --------------------------------------------------------------------
++# --- W-7 interval volume --------------------------------------------------------------------
+ 
+ 
+-def test_c7_quiet_at_the_limit_in_whole_km():
++def test_w7_quiet_at_the_limit_in_whole_km():
+     # 2026 week 2: I 5 × 3′ at 4:15 is 3.53 km; 8 % of 44 km is 3.52: equal in whole km.
+     plan = expand(load_season(SEASONS / "2026.toml"), TODAY)
+     assert list(interval_volume(plan)) == []
+ 
+ 
+-def test_c7_fires_above_8_percent_of_the_week():
++def test_w7_fires_above_8_percent_of_the_week():
+     plan = plan_of(WeekOverride(2, quality=Session(SessionType.INTERVALS, reps=6, minutes=5)))  # 7 km
+     assert weeks_of(interval_volume(plan)) == [2]
+ 
+ 
+-def test_c7_quiet_for_the_default_progression_which_holds_within_the_limit():
++def test_w7_quiet_for_the_default_progression_which_holds_within_the_limit():
+     assert list(interval_volume(plan_of())) == []
+ 
+ 
+-def test_c7_fires_above_10_km_in_a_big_week():
++def test_w7_fires_above_10_km_in_a_big_week():
+     big_week = Load(easy_run_km=30, long_run_km=30, runs_per_week=6)  # 8 % of ≥ 150 km > 10 km
+     plan = plan_of(WeekOverride(2, quality=Session(SessionType.INTERVALS, reps=11, km=1)), load=big_week)
+     warnings = list(interval_volume(plan))
+@@ -177,18 +178,18 @@ def test_c7_fires_above_10_km_in_a_big_week():
+     assert "at most 10" in warnings[0].message
+ 
+ 
+-# --- C8 pace consistency -------------------------------------------------------------------
++# --- W-8 pace consistency -------------------------------------------------------------------
+ 
+ 
+-def test_c8_quiet_without_a_threshold_override_or_close_to_the_derived_pace():
++def test_w8_quiet_without_a_threshold_override_or_close_to_the_derived_pace():
+     assert list(pace_consistency(plan_of())) == []
+     assert list(pace_consistency(plan_of(paces=replace(PACES, threshold=Pace.parse("4:31"))))) == []
+ 
+ 
+ @pytest.mark.parametrize(("threshold", "direction"), [("4:30", "faster"), ("4:51", "slower")])
+-def test_c8_fires_more_than_10_seconds_off(threshold, direction):
++def test_w8_fires_more_than_10_seconds_off(threshold, direction):
+     warnings = list(pace_consistency(plan_of(paces=replace(PACES, threshold=Pace.parse(threshold)))))
+-    assert [(w.code, w.week) for w in warnings] == [(C8, None)]
++    assert [(w.code, w.week) for w in warnings] == [(W8, None)]
+     assert direction in warnings[0].message
+ 
+ 
+@@ -198,11 +199,12 @@ def test_c8_fires_more_than_10_seconds_off(threshold, direction):
+ def test_2026_gives_the_expected_warnings():
+     warnings = expand(load_season(SEASONS / "2026.toml"), TODAY).warnings
+     assert [(w.code, w.week) for w in warnings] == [
+-        (C8, None),  # T 4:30 vs derived 4:40
+-        (C4, 13),  # 33 of 64 km: the hill session's estimate is low
+-        (C3, 14),  # the 40 km long-run override: easy runs + long run 57 → 64 km
+-        (C4, 14),  # 40 of 75 km
+-        (C1, 23),  # the marathon's specific block shortened to 2 weeks
++        (W13, None),  # 12 km easy runs, 2 of them a week
++        (W8, None),  # T 4:30 vs derived 4:40
++        (W4, 13),  # 33 of 64 km: the hill session's estimate is low
++        (W3, 14),  # the 40 km long-run override: easy runs + long run 57 → 64 km
++        (W4, 14),  # 40 of 75 km
++        (W1, 23),  # the marathon's specific block shortened to 2 weeks
+     ]
+ 
+ 
+@@ -219,14 +221,14 @@ def plan(race: Race, load: Load = LOAD, **fields) -> Plan:
+     return expand(support_season(race, load=load, **fields), TODAY)
+ 
+ 
+-def test_c10_fires_when_the_quality_run_is_longer_than_the_long_run():
++def test_w10_fires_when_the_quality_run_is_longer_than_the_long_run():
+     small = plan(TEN_K, load=Load(easy_run_km=1, long_run_km=3))
+     warnings = list(quality_longer_than_long_run(small))
+     assert warnings and warnings[0].week == 1  # H 6×1′, about 4 km, beside a 3 km long run
+     assert "longer than the 3 km long run" in warnings[0].message
+ 
+ 
+-def test_c10_quiet_for_the_default_plan_and_in_a_taper():
++def test_w10_quiet_for_the_default_plan_and_in_a_taper():
+     assert list(quality_longer_than_long_run(plan(MARATHON))) == []
+     # A half's taper: T 6 × 1 km (about 11 km) beside a 7 km long run.
+     tapered = plan(
+@@ -244,8 +246,44 @@ def _taper_weeks(the_plan: Plan) -> set[int]:
+ @pytest.mark.parametrize(
+     ("race", "long_run_km", "fires"), [(TEN_K, 4, True), (TEN_K, 5, False), (MARATHON, 9, True), (MARATHON, 15, False)]
+ )
+-def test_c11_suggests_the_beginner_mode_below_the_usual_first_long_run(race, long_run_km, fires):
++def test_w11_suggests_the_beginner_mode_below_the_usual_first_long_run(race, long_run_km, fires):
+     warnings = list(below_starting_level(plan(race, load=Load(easy_run_km=3, long_run_km=long_run_km))))
+     assert bool(warnings) is fires
+     if fires:
+         assert "beginner = true" in warnings[0].message
++
++
++@pytest.mark.parametrize(
++    ("easy_run_km", "runs_per_week", "fires"), [(11, 4, True), (11, 3, True), (10, 4, False), (11, 5, False)]
++)
++def test_w13_suggests_3_easy_runs_once_when_each_is_longer_than_10_km(easy_run_km, runs_per_week, fires):
++    load = Load(easy_run_km=easy_run_km, long_run_km=20, runs_per_week=runs_per_week)
++    warnings = list(long_easy_runs(plan(MARATHON, load=load)))
++    assert [(warning.week, "runs_per_week = 5" in warning.message) for warning in warnings] == (
++        [(None, True)] if fires else []
++    )
++    assert (WarningCode.LONG_EASY_RUNS in {warning.code for warning in check(plan(MARATHON, load=load))}) is fires
++
++
++@pytest.mark.parametrize(
++    ("load", "advice"),
++    [
++        (
++            Load(easy_run_km=2, long_run_km=25, runs_per_week=3),
++            "consider letting the easy runs grow (grow_easy_runs = true)",
++        ),
++        (
++            Load(easy_run_km=2, long_run_km=25, runs_per_week=3, grow_easy_runs=True),
++            "consider extending easy runs by 1–2 km",
++        ),
++        (
++            Load(easy_run_km=10, long_run_km=40),
++            "the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5)",
++        ),
++        (Load(easy_run_km=10, long_run_km=50, runs_per_week=5), None),
++    ],
++)
++def test_w4_advises_longer_easy_runs_up_to_the_cap_and_then_a_third_run(load, advice):
++    message = next(iter(long_run_share(plan(MARATHON, load=load)))).message
++    assert (advice is None) is message.endswith("%)")
++    assert advice is None or advice in message
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index 8e87b32..db665ff 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -28,8 +28,8 @@ def test_build_prints_the_warnings_and_still_succeeds(tmp_path, capsys):
+     assert main(["build", str(ROOT / "seasons" / "2026.toml"), "-o", str(tmp_path)]) == 0
+ 
+     stderr = capsys.readouterr().err
+-    assert "warning C4 (week 13):" in stderr
+-    assert "warning C8:" in stderr  # a warning without a week names no week
++    assert "warning W-4 (week 13):" in stderr
++    assert "warning W-8:" in stderr  # a warning without a week names no week
+ 
+ 
+ def test_build_creates_the_output_folder(tmp_path):
+diff --git a/tests/test_expand.py b/tests/test_expand.py
+index 003cf54..2dc223f 100644
+--- a/tests/test_expand.py
++++ b/tests/test_expand.py
+@@ -176,7 +176,7 @@ def test_intervals_hold_within_daniels_limit_for_their_week():
+ 
+ def test_a_small_week_gets_fewer_interval_reps_rather_than_passing_daniels_limit():
+     """3 runs a week of 5 km easy (the coach review's intermediate season, S12): 5 × 3′ is about 3 km
+-    at I in a 29 km week, past 8 %; the first step loses reps instead, and no C7 is left."""
++    at I in a 29 km week, past 8 %; the first step loses reps instead, and no W-7 is left."""
+     plan = plan_of(replace(MARATHON, distance_km=18), load=replace(support.LOAD, easy_run_km=5, runs_per_week=3))
+     intervals = [w for w in plan.weeks if isinstance(w.quality, Session) and w.quality.type is I]
+     assert intervals[0].quality == Session(I, reps=3, minutes=3)  # later weeks grow (D-068)
+@@ -229,8 +229,8 @@ def test_a_deload_after_three_long_c_races_reduces_the_starting_long_run():
+ def test_a_c_race_in_a_recovery_block_warns():
+     half = Race("Half", date(2027, 6, 27), 21.0975)  # recovery weeks 9–10
+     tune_up = replace(TUNE_UP, date=date(2027, 7, 4))  # Sunday of week 9
+-    warnings = plan_of(half, tune_up, MARATHON).warnings
+-    assert [(w.code, w.week) for w in warnings] == [(WarningCode.RACES_TOO_CLOSE, 9)]
++    warnings = [w for w in plan_of(half, tune_up, MARATHON).warnings if w.code is WarningCode.RACES_TOO_CLOSE]
++    assert [w.week for w in warnings] == [9]
+     assert '"Tune-up 10 km" falls in the recovery after "Half"' in warnings[0].message
+ 
+ 
+@@ -238,7 +238,7 @@ def test_two_c_races_in_one_week_warn_and_the_first_replaces_the_quality_run():
+     second = replace(TUNE_UP, name="Second", date=TUNE_UP.date - timedelta(days=1), distance_km=5)
+     plan = plan_of(TUNE_UP, second, MARATHON)
+     assert plan.weeks[1].quality == second
+-    assert [(w.code, w.week) for w in plan.warnings] == [(WarningCode.RACES_TOO_CLOSE, 2)]
++    assert [w.week for w in plan.warnings if w.code is WarningCode.RACES_TOO_CLOSE] == [2]
+ 
+ 
+ # --- long runs -------------------------------------------------------------------------------
+diff --git a/tests/test_export.py b/tests/test_export.py
+index 4ef8e46..14384fd 100644
+--- a/tests/test_export.py
++++ b/tests/test_export.py
+@@ -188,7 +188,7 @@ def test_title_footer_and_warnings(plan_2026):
+     assert document["title"] == "marathon training plan"
+     assert document["footer"]["rules"] == list(plan_2026.season.sheet.rules)
+     assert document["footer"]["success"] == "A week counts as fully done at 80 % of its planned km."
+-    assert document["warnings"] == [{"code": "C2", "week": None, "message": "message"}]
++    assert document["warnings"] == [{"code": "W-2", "week": None, "message": "message"}]
+ 
+ 
+ def test_phases_are_numbered_so_adjacent_phases_with_one_label_stay_apart():
+diff --git a/tests/test_grow_easy_runs.py b/tests/test_grow_easy_runs.py
+new file mode 100644
+index 0000000..652ac8b
+--- /dev/null
++++ b/tests/test_grow_easy_runs.py
+@@ -0,0 +1,75 @@
++"""`[load] grow_easy_runs`: the easy runs grow only when asked, in any plan; the long run always does (D-079)."""
++
++from dataclasses import replace
++from datetime import date
++
++import pytest
++
++from ttg.expand import expand
++from ttg.model import Load, Race, WeekKind
++from ttg.spec import parse_season
++from ttg.web import generate
++
++from support import TODAY, season
++
++START = date(2027, 1, 4)
++HALF = Race("Half", date(2027, 6, 27), 21.0975)
++MARATHON = Race("Marathon", date(2027, 10, 17), 42.195)
++
++
++def built(race, load, grow):
++    return expand(season(race, load=replace(load, grow_easy_runs=grow), start=START), TODAY)
++
++
++def easy_runs(plan):
++    return {week.easy for week in plan.weeks if week.kind.is_loading}
++
++
++def long_runs(plan):
++    return [week.long_run_km for week in plan.weeks if week.kind.is_loading]
++
++
++def test_the_easy_runs_do_not_grow_by_default():
++    assert Load(10, 15).grow_easy_runs is False
++
++
++@pytest.mark.parametrize(("race", "load"), [(MARATHON, Load(8, 15)), (HALF, Load(6, 16, runs_per_week=3))])
++def test_a_trained_runners_easy_runs_grow_only_when_asked(race, load):
++    assert easy_runs(built(race, load, grow=False)) == {(load.easy_run_km,) * (load.runs_per_week - 2)}
++    assert len(easy_runs(built(race, load, grow=True))) > 1
++
++
++@pytest.mark.parametrize("race", [Race("10k", date(2027, 3, 7), 10.0), HALF])
++def test_a_beginners_long_run_takes_the_steps_the_easy_runs_leave(race):
++    load = Load(2, 5, runs_per_week=3, beginner=True)
++    kept, grown = built(race, load, grow=False), built(race, load, grow=True)
++    assert {km for runs in easy_runs(kept) for km in runs} == {2}
++    assert max(max(runs) for runs in easy_runs(grown)) > 2
++    assert max(long_runs(kept)) >= max(long_runs(grown))
++
++
++def test_the_long_run_grows_the_same_way_either_way():
++    assert long_runs(built(MARATHON, Load(10, 15), grow=False)) == long_runs(built(MARATHON, Load(10, 15), grow=True))
++
++
++def test_a_lighter_week_still_shortens_the_easy_runs():
++    deload = next(week for week in built(MARATHON, Load(10, 15), grow=False).weeks if week.kind is WeekKind.DELOAD)
++    assert deload.easy == (10, 5)
++
++
++def test_the_season_file_reads_the_flag():
++    race = {"name": "10k", "date": date(2027, 3, 1), "distance_km": 10}
++    paces = {"race_result": {"distance_km": 10, "time": "48:00"}}
++    load = {"easy_run_km": 10, "long_run_km": 15}
++    assert parse_season({"race": [race], "paces": paces, "load": load}).load.grow_easy_runs is False
++    assert parse_season({"race": [race], "paces": paces, "load": {**load, "grow_easy_runs": True}}).load.grow_easy_runs
++
++
++@pytest.mark.parametrize("grow", [True, False])
++def test_the_web_form_writes_it_into_the_season_file(grow):
++    form = {
++        "load": {"grow_easy_runs": grow, "easy_run_km": "10", "long_run_km": "15"},
++        "paces": {"race_result": {"distance_km": "10", "time": "48:00"}},
++        "race": [{"name": "10k", "date": "2027-06-01", "distance_km": "10"}],
++    }
++    assert ("grow_easy_runs = true" in generate(form, TODAY).season_toml) is grow
+diff --git a/tests/test_layout.py b/tests/test_layout.py
+index ba503f7..b3a687b 100644
+--- a/tests/test_layout.py
++++ b/tests/test_layout.py
+@@ -18,7 +18,7 @@ from ttg.spec import load_season
+ from support import SEASONS, TODAY, season
+ 
+ BUILD, SPECIFIC, TAPER, RECOVERY = PhaseKind.BUILD, PhaseKind.SPECIFIC, PhaseKind.TAPER, PhaseKind.RECOVERY
+-C1, C2 = WarningCode.RACES_TOO_CLOSE, WarningCode.PLAN_TOO_SHORT
++W1, W2 = WarningCode.RACES_TOO_CLOSE, WarningCode.PLAN_TOO_SHORT
+ 
+ MARATHON = Race("Marathon", date(2027, 10, 10), 42.195)
+ 
+@@ -51,7 +51,7 @@ def test_reference_2026_matches_the_reference_phases():
+     ]
+     assert warnings(layout) == [
+         (
+-            C1,
++            W1,
+             23,
+             '"Běhej Lesy Lednice": specific block shortened from 6 to 2 weeks '
+             '("Beskydská sedmička" and "Běhej Lesy Lednice" are too close)',
+@@ -71,7 +71,7 @@ def test_2026_with_default_lengths_compresses_the_marathon_block_to_one_week():
+         (SPECIFIC, 21, 21, "Běhej Lesy Lednice"),
+         (TAPER, 22, 23, "Běhej Lesy Lednice"),
+     ]
+-    assert [warning.code for warning in layout.warnings] == [C1]
++    assert [warning.code for warning in layout.warnings] == [W1]
+ 
+ 
+ def test_one_race():
+@@ -92,8 +92,8 @@ def test_two_a_races_three_weeks_apart_keep_the_taper():
+         (TAPER, 12, 13, "Marathon"),
+     ]
+     assert warnings(layout) == [
+-        (C1, 13, '"Half": recovery shortened from 2 to 1 week ("Half" and "Marathon" are too close)'),
+-        (C1, 13, '"Marathon": specific block shortened from 6 to 0 weeks ("Half" and "Marathon" are too close)'),
++        (W1, 13, '"Half": recovery shortened from 2 to 1 week ("Half" and "Marathon" are too close)'),
++        (W1, 13, '"Marathon": specific block shortened from 6 to 0 weeks ("Half" and "Marathon" are too close)'),
+     ]
+ 
+ 
+@@ -109,7 +109,7 @@ def test_six_week_plan_for_a_marathon_keeps_the_taper_and_warns():
+     layout = lay_out(season(MARATHON, weeks=6), TODAY)
+     assert phases(layout) == [(SPECIFIC, 1, 4, "Marathon"), (TAPER, 5, 6, "Marathon")]
+     assert warnings(layout) == [
+-        (C2, 6, '"Marathon": specific block shortened from 6 to 4 weeks (the plan starts too late)'),
++        (W2, 6, '"Marathon": specific block shortened from 6 to 4 weeks (the plan starts too late)'),
+     ]
+ 
+ 
+@@ -147,9 +147,9 @@ def test_races_in_consecutive_weeks():
+         (TAPER, 11, 11, "Half"),
+     ]
+     assert [(code, message.split(" (")[0]) for code, _, message in warnings(layout)] == [
+-        (C1, '"Marathon": recovery shortened from 2 to 0 weeks'),
+-        (C1, '"Half": specific block shortened from 4 to 0 weeks'),
+-        (C1, '"Half": taper shortened from 2 to 1 week'),
++        (W1, '"Marathon": recovery shortened from 2 to 0 weeks'),
++        (W1, '"Half": specific block shortened from 4 to 0 weeks'),
++        (W1, '"Half": taper shortened from 2 to 1 week'),
+     ]
+ 
+ 
+@@ -158,7 +158,7 @@ def test_two_races_in_the_same_week_share_one_race_week():
+     layout = lay_out(season(saturday, MARATHON, start=date(2027, 5, 3)), TODAY)
+     assert phases(layout) == [(BUILD, 1, 15, None), (SPECIFIC, 16, 21, "Marathon"), (TAPER, 22, 23, "Marathon")]
+     assert warnings(layout) == [
+-        (C1, 23, '"10 km" and "Marathon" are in the same week: one race week, no recovery after "10 km"'),
++        (W1, 23, '"10 km" and "Marathon" are in the same week: one race week, no recovery after "10 km"'),
+     ]
+ 
+ 
+diff --git a/tests/test_load_distribution.py b/tests/test_load_distribution.py
+index f664f42..ee4b6d7 100644
+--- a/tests/test_load_distribution.py
++++ b/tests/test_load_distribution.py
+@@ -9,14 +9,14 @@ import pytest
+ from ttg import beginner, checks, long_run
+ from ttg.expand import expand
+ from ttg.model import Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
+-from ttg.sessions import EASY_BALANCE_CAP_KM, session_km, threshold_session, with_added_km
++from ttg.sessions import EASY_RUN_CAP_KM, session_km, threshold_session, with_added_km
+ from ttg.spec import load_season
+ 
+ from support import FIXTURES, PACES, TODAY, season
+ 
+ PROFILE_TODAY = date(2026, 12, 3)
+ TRAIL = Race("Trail", date(2027, 4, 18), 18, hilly=True)
+-C4, C10 = WarningCode.LONG_RUN_SHARE, WarningCode.QUALITY_LONGER_THAN_LONG_RUN
++W4, W10 = WarningCode.LONG_RUN_SHARE, WarningCode.QUALITY_LONGER_THAN_LONG_RUN
+ 
+ 
+ def profile(name):
+@@ -29,7 +29,7 @@ def intermediate():
+ 
+ 
+ def trail_plan(**load):
+-    return expand(season(TRAIL, load=Load(**load), start=date(2027, 1, 4)), TODAY)
++    return expand(season(TRAIL, load=Load(grow_easy_runs=True, **load), start=date(2027, 1, 4)), TODAY)
+ 
+ 
+ def plan_advice(plan):
+@@ -51,7 +51,7 @@ def test_the_easy_run_grows_a_km_a_loading_week_from_the_runners_starting_load(i
+     loading = [week.easy for week in intermediate.weeks[:7] if week.kind.is_loading]
+     # It holds at 8 km in weeks 6 and 7, where the long run is half the week or less.
+     assert loading == [(5,), (6,), (7,), (8,), (8,), (8,)]
+-    assert all(max(week.easy) <= EASY_BALANCE_CAP_KM for week in intermediate.weeks)
++    assert all(max(week.easy) <= EASY_RUN_CAP_KM for week in intermediate.weeks)
+ 
+ 
+ def test_a_deload_keeps_only_as_much_easy_running_as_the_share_needs(intermediate):
+@@ -78,7 +78,7 @@ def test_a_beginners_half_still_peaks_at_18_km():
+     assert max(week.long_run_km for week in profile("beginner_half").weeks) == beginner.HALF_MARATHON_PEAK_KM
+ 
+ 
+-@pytest.mark.parametrize(("name", "tapered"), [("intermediate", (5,)), ("advanced", (12, 6))])
++@pytest.mark.parametrize(("name", "tapered"), [("intermediate", (5,)), ("advanced", (10, 5))])
+ def test_a_taper_and_race_week_halve_the_grown_easy_run(name, tapered):
+     weeks = profile(name).weeks
+     assert [week.easy for week in weeks[-2:]] == [tapered, tapered]
+@@ -111,22 +111,22 @@ def test_volume_returns_in_two_steps_after_a_b_race():
+ 
+ 
+ def test_a_frequent_long_run_warning_suggests_one_more_run(intermediate):
+-    assert plan_advice(intermediate)[C4].endswith("consider 4 runs a week instead of 3 (runs_per_week = 4)")
++    assert plan_advice(intermediate)[W4].endswith("consider 4 runs a week instead of 3 (runs_per_week = 4)")
+     assert intermediate.warnings[0].week is None  # about the whole plan: first
+ 
+ 
+ def test_at_the_most_runs_it_suggests_longer_easy_runs():
+     plan = trail_plan(easy_run_km=1, long_run_km=30, runs_per_week=6)
+-    assert plan_advice(plan)[C4].endswith("consider longer easy runs (easy_run_km)")
++    assert plan_advice(plan)[W4].endswith("consider longer easy runs (easy_run_km)")
+ 
+ 
+ @pytest.mark.parametrize(("count", "advised"), [(2, False), (3, True)])
+ def test_advice_from_a_third_of_the_weeks_on(count, advised):
+     plan = trail_plan(easy_run_km=8, long_run_km=10)
+     nine_weeks = replace(plan, weeks=plan.weeks[:9])
+-    warnings = [PlanWarning(C10, week, "message") for week in range(1, count + 1)]
++    warnings = [PlanWarning(W10, week, "message") for week in range(1, count + 1)]
+     advice = list(checks.plan_advice(nine_weeks, warnings))
+-    assert [(warning.code, warning.week) for warning in advice] == ([(C10, None)] if advised else [])
++    assert [(warning.code, warning.week) for warning in advice] == ([(W10, None)] if advised else [])
+     assert all("starting easy_run_km or long_run_km" in warning.message for warning in advice)
+ 
+ 
+diff --git a/tests/test_maintenance.py b/tests/test_maintenance.py
+index 0be6db4..35dfbf0 100644
+--- a/tests/test_maintenance.py
++++ b/tests/test_maintenance.py
+@@ -24,7 +24,7 @@ PACES = {"race_result": {"distance_km": 10, "time": "48:00"}}
+ 
+ 
+ def data(beginner: bool = False, paces: Any = PACES, **load: Any) -> dict[str, Any]:
+-    load = {"maintenance": True, "easy_run_km": 10, "long_run_km": 15, **load}
++    load = {"maintenance": True, "easy_run_km": 10, "long_run_km": 15, "grow_easy_runs": True, **load}
+     if beginner:
+         return {"load": {"beginner": True, **load}}
+     return {"paces": paces, "load": load}
+@@ -55,11 +55,11 @@ def test_the_first_cycle_is_what_the_runner_runs_now():
+ 
+ 
+ def test_each_cycle_adds_a_km_to_the_long_run_and_to_one_easy_run():
+-    weeks = plan_of(data()).weeks
++    weeks = plan_of(data(easy_run_km=8)).weeks
+     assert [(weeks[n].easy, weeks[n].long_run_km) for n in (0, 4, 8)] == [
+-        ((10, 10), 15),
+-        ((11, 10), 16),
+-        ((11, 11), 17),
++        ((8, 8), 15),
++        ((9, 8), 16),
++        ((9, 9), 17),
+     ]
+ 
+ 
+@@ -145,8 +145,8 @@ def test_an_override_changes_only_its_week():
+ 
+ def test_checks_still_warn_but_none_is_about_a_race():
+     codes = {str(warning.code) for warning in plan_of(data(runs_per_week=2)).warnings}
+-    assert "C4" in codes
+-    assert not codes & {"C1", "C2", "C5", "C11", "C12"}
++    assert "W-4" in codes
++    assert not codes & {"W-1", "W-2", "W-5", "W-11", "W-12"}
+ 
+ 
+ @pytest.mark.parametrize("beginner", [False, True])
+diff --git a/tests/test_refinements.py b/tests/test_refinements.py
+index 97c9c0d..169de26 100644
+--- a/tests/test_refinements.py
++++ b/tests/test_refinements.py
+@@ -1,5 +1,6 @@
+ """The coaching refinements of S13 (D-059–D-067), on the five runner profiles and at their edges."""
+ 
++from dataclasses import replace
+ from datetime import date, timedelta
+ 
+ import pytest
+@@ -68,13 +69,27 @@ def test_a_35_minute_5_km_prints_no_easy_pace():
+ # --- marathon: easy runs, marathon pace ------------------------------------------------
+ 
+ 
+-def test_easy_runs_grow_one_after_each_deload_towards_the_marathon(advanced):
+-    easy = {week.number: week.easy for week in advanced.weeks}
+-    assert easy[25] == (10, 10)
+-    assert easy[27] == (12, 10)
+-    assert easy[31] == easy[43] == (12, 12)
+-    assert easy[42] == (12, 6)  # the deload
+-    assert easy[44] == (12, 6)  # the taper halves the grown run (D-074)
++def marathon_plan(**load):
++    data = {
++        "race": [{"name": "Marathon", "date": date(2027, 10, 17), "distance_km": 42.2}],
++        "paces": {"race_result": {"distance_km": 10, "time": "45:00"}},
++        "load": {"easy_run_km": 8, "long_run_km": 18, "grow_easy_runs": True, **load},
++        "start": START,
++    }
++    return expand(parse_season(data), TODAY)
++
++
++def test_easy_runs_grow_one_after_each_deload_towards_the_marathon():
++    easy = {week.number: week.easy for week in marathon_plan().weeks}
++    assert easy[3] == (8, 8)
++    assert easy[5] == (10, 8)
++    assert easy[9] == easy[38] == (10, 10)
++    assert easy[40] == (10, 5)  # the taper halves the grown run (D-074)
++
++
++def test_easy_runs_do_not_grow_past_10_km(advanced):
++    assert max(max(week.easy) for week in marathon_plan(easy_run_km=10).weeks) == 10
++    assert max(max(week.easy) for week in advanced.weeks) == 10
+ 
+ 
+ def test_easy_runs_do_not_grow_towards_the_shorter_b_race(advanced):
+@@ -91,7 +106,7 @@ def test_easy_runs_do_not_grow_towards_the_shorter_b_race(advanced):
+     ],
+ )
+ def test_easy_runs_stay_without_a_marathon_a_race_4_runs_and_room_to_grow(race, load):
+-    plan = expand(season(race, load=load, start=START), TODAY)
++    plan = expand(season(race, load=replace(load, grow_easy_runs=True), start=START), TODAY)
+     assert {week.easy[0] for week in plan.weeks if week.kind.is_loading} == {load.easy_run_km}
+ 
+ 
+@@ -99,11 +114,11 @@ def test_an_easy_override_keeps_the_weeks_grown_runs():
+     data = {
+         "race": [{"name": "Marathon", "date": date(2027, 10, 17), "distance_km": 42.2}],
+         "paces": {"race_result": {"distance_km": 10, "time": "45:00"}},
+-        "load": {"easy_run_km": 10, "long_run_km": 18},
++        "load": {"easy_run_km": 8, "long_run_km": 18, "grow_easy_runs": True},
+         "start": START,
+         "overrides": {"39": {"easy": "reduced"}},
+     }
+-    assert expand(parse_season(data), TODAY).weeks[38].easy == (12, 6)
++    assert expand(parse_season(data), TODAY).weeks[38].easy == (10, 5)
+ 
+ 
+ def test_the_marathon_block(advanced):
+@@ -111,7 +126,7 @@ def test_the_marathon_block(advanced):
+     assert [w.long_run.mp_km for w in weeks] == [6, 6, 8, 0, 8]  # week 42 is the deload
+     assert [w.quality.reps for w in weeks if w.quality.type is SessionType.MARATHON_PACE] == [3, 4, 4, 4]
+     assert max(w.quality_km for w in weeks) == 17
+-    assert max(w.planned_km for w in advanced.weeks) == 73
++    assert max(w.planned_km for w in advanced.weeks) == 69
+ 
+ 
+ def test_the_late_deload_no_longer_passes_half_the_week(advanced):
+@@ -140,7 +155,7 @@ def test_the_long_run_share_warning_gives_advice_except_in_the_taper():
+     plan = expand(season(HALF, load=Load(2, 25, runs_per_week=3), start=START), TODAY)
+     messages = {w.week: w.message for w in plan.warnings if w.code is WarningCode.LONG_RUN_SHARE}
+     taper = next(week.number for week in plan.weeks if week.kind is WeekKind.TAPER)
+-    assert messages[1].endswith("— consider extending easy runs by 1–2 km if schedule allows to balance load")
++    assert messages[1].endswith("— consider letting the easy runs grow (grow_easy_runs = true)")
+     assert messages[taper].endswith("(more than 50 %)")
+ 
+ 
+diff --git a/tests/test_sessions.py b/tests/test_sessions.py
+index 549fc08..d71454e 100644
+--- a/tests/test_sessions.py
++++ b/tests/test_sessions.py
+@@ -106,7 +106,7 @@ def test_a_week_too_small_for_the_first_interval_step_gets_fewer_reps():
+     # Other km 20: the week is about 29 km, 8 % = 2.3 (2). 5 × 3′ at 4:15 is 3.5 km (4) and 4 × 3′
+     # 2.8 km (3): too much; 3 × 3′ is 2.1 km (2) and fits (coach S12).
+     assert progression(I, 5, other_week_km=20) == Session(I, reps=3, minutes=3)
+-    # Other km 5: not even 3 × 3′ fits; the session stays at the floor, and C7 says so.
++    # Other km 5: not even 3 × 3′ fits; the session stays at the floor, and W-7 says so.
+     assert progression(I, 0, other_week_km=5) == Session(I, reps=MIN_INTERVAL_REPS, minutes=3)
+ 
+ 
+diff --git a/tests/test_web.py b/tests/test_web.py
+index b52620a..1533102 100644
+--- a/tests/test_web.py
++++ b/tests/test_web.py
+@@ -261,7 +261,7 @@ def test_a_chosen_level_is_kept():
+         ({}, False),
+         ({"paces": {"race_result": {"distance_km": "", "time": ""}}}, True),  # no race time
+         ({"race": []}, True),  # just start running
+-        ({"load": {"easy_run_km": "3", "long_run_km": "8"}}, True),  # below a marathon's 10 km (C11)
++        ({"load": {"easy_run_km": "3", "long_run_km": "8"}}, True),  # below a marathon's 10 km (W-11)
+         ({"load": {"easy_run_km": "3", "long_run_km": "10"}}, False),
+     ],
+ )

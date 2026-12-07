@@ -5,3 +5,4 @@ beginner = true
 easy_run_km = 1
 long_run_km = 1
 runs_per_week = 2
+grow_easy_runs = true
