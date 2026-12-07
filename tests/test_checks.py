@@ -256,10 +256,10 @@ def test_w11_suggests_the_beginner_mode_below_the_usual_first_long_run(race, lon
 @pytest.mark.parametrize(
     ("easy_run_km", "runs_per_week", "fires"), [(11, 4, True), (11, 3, True), (10, 4, False), (11, 5, False)]
 )
-def test_w13_suggests_3_easy_runs_once_when_each_is_longer_than_10_km(easy_run_km, runs_per_week, fires):
+def test_w13_suggests_one_more_run_once_when_each_easy_run_is_longer_than_10_km(easy_run_km, runs_per_week, fires):
     load = Load(easy_run_km=easy_run_km, long_run_km=20, runs_per_week=runs_per_week)
     warnings = list(long_easy_runs(plan(MARATHON, load=load)))
-    assert [(warning.week, "runs_per_week = 5" in warning.message) for warning in warnings] == (
+    assert [(warning.week, f"(runs_per_week = {runs_per_week + 1})" in warning.message) for warning in warnings] == (
         [(None, True)] if fires else []
     )
     assert (WarningCode.LONG_EASY_RUNS in {warning.code for warning in check(plan(MARATHON, load=load))}) is fires
@@ -278,12 +278,12 @@ def test_w13_suggests_3_easy_runs_once_when_each_is_longer_than_10_km(easy_run_k
         ),
         (
             Load(easy_run_km=10, long_run_km=40),
-            "the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5)",
+            "the easy runs are already 10 km or longer: consider 5 runs a week instead of 4 (runs_per_week = 5)",
         ),
         (Load(easy_run_km=10, long_run_km=50, runs_per_week=5), None),
     ],
 )
-def test_w4_advises_longer_easy_runs_up_to_the_cap_and_then_a_third_run(load, advice):
+def test_w4_advises_longer_easy_runs_up_to_the_cap_and_then_one_more_run(load, advice):
     message = next(iter(long_run_share(plan(MARATHON, load=load)))).message
     assert (advice is None) is message.endswith("%)")
     assert advice is None or advice in message

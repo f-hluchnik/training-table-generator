@@ -13,6 +13,7 @@ from ttg.model import (
     PhaseKind,
     SeasonError,
     SessionType,
+    WarningCode,
     WeekKind,
 )
 from ttg.spec import parse_season
@@ -179,3 +180,10 @@ def test_the_web_form_with_the_level_open_goes_by_the_race_time(result, beginner
         "race": [],
     }
     assert generate(form, TODAY).beginner is beginner
+
+
+def test_w4_in_a_deload_week_advises_one_more_run_for_easy_runs_at_the_cap():
+    plan = plan_of(data(easy_run_km=12, long_run_km=22, runs_per_week=3))
+    deload = next(week.number for week in plan.weeks if week.kind is WeekKind.DELOAD)
+    message = next(w.message for w in plan.warnings if w.code is WarningCode.LONG_RUN_SHARE and w.week == deload)
+    assert message.endswith("consider 4 runs a week instead of 3 (runs_per_week = 4)")

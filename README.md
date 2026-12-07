@@ -245,7 +245,7 @@ Warnings never stop the build; they go to the terminal, not on the sheet. When W
 | W-1 | Races are too close: a block was shortened because of the previous race, two races fall in one week, or a C race falls in a recovery block. |
 | W-2 | The plan is too short: a block before the first A or B race was shortened. |
 | W-3 | Easy runs + long run grow by more than 10 % from one loading week to the next. |
-| W-4 | The long run is more than half of the week's planned km. Outside taper and recovery weeks it advises growing the easy runs (`grow_easy_runs = true`), or, with easy runs at 10 km, a third easy run. |
+| W-4 | The long run is more than half of the week's planned km. Outside taper and recovery weeks it advises growing the easy runs (`grow_easy_runs = true`), or, with easy runs of 10 km or more, one more run a week. |
 | W-5 | The long run is above the race's cap: an override, or a starting `long_run_km` above it. |
 | W-6 | More than 40′ at threshold pace in one session. |
 | W-7 | More than 10 km, or 8 % of the week, at interval pace in one session. |
@@ -254,7 +254,7 @@ Warnings never stop the build; they go to the terminal, not on the sheet. When W
 | W-10 | A quality run (with warm-up and cool-down) longer than the long run in a building week. |
 | W-11 | A first long run shorter than plans for the race usually start from: try `beginner = true`. |
 | W-12 | A beginner's marathon plan whose biggest week stays under 30 km (the only warning a beginner gets). |
-| W-13 | Fewer than 3 easy runs a week, each longer than 10 km: consider 3 easy runs (`runs_per_week = 5`). |
+| W-13 | Fewer than 3 easy runs a week, each longer than 10 km: consider one more run a week (`runs_per_week`) rather than longer easy runs. |
 
 ## How it works inside
 
