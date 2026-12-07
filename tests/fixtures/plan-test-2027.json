@@ -2122,7 +2122,7 @@
     {
       "code": "W-13",
       "week": null,
-      "message": "from week 1 the easy runs are each longer than 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+      "message": "from week 1 the easy runs are each longer than 10 km: consider 5 runs a week instead of 4 (runs_per_week = 5)"
     }
   ]
 }

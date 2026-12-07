@@ -73,12 +73,9 @@ STARTING_LONG_RUN_KM: Mapping[RaceType, int] = MappingProxyType(
 # W-12: marathoners who ran under 30 km a week had about twice the injury risk, a retrospective
 # association [source 43]. The beginner's only warning, worded to encourage (owner, S11).
 MARATHON_BASE_WEEK_KM = 30
-# W-13 [owner, S15]: easy runs longer than the cap each are better shared among 3 easy runs (D-079).
-SUGGESTED_EASY_RUNS = 3
-THIRD_EASY_RUN_ADVICE = (
-    f"consider {SUGGESTED_EASY_RUNS} easy runs a week "
-    f"(runs_per_week = {SUGGESTED_EASY_RUNS + RUNS_THAT_ARE_NOT_EASY}) rather than longer ones"
-)
+# W-13 [owner, S15]: easy runs longer than the cap each are better shared among more easy runs, up to
+# 3 of them (D-079).
+MAX_SUGGESTED_EASY_RUNS = 3
 
 
 def check(plan: Plan) -> tuple[PlanWarning, ...]:
@@ -220,7 +217,7 @@ def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
                 WarningCode.LONG_EASY_RUNS,
                 None,
                 f"from week {week.number} the easy runs are each longer than {EASY_RUN_CAP_KM} km: "
-                f"{THIRD_EASY_RUN_ADVICE}",
+                f"{_more_running(plan)}",
             )
             return
 
@@ -300,17 +297,26 @@ def _percent(share: float, sign: bool = False) -> str:
 
 
 def _share_advice(plan: Plan, week: Week) -> str:
-    """What W-4 suggests: longer easy runs, up to the cap; at the cap, a third easy run instead (D-079)."""
+    """What W-4 suggests: longer easy runs, up to the cap; at the cap, one more easy run instead (D-079)."""
     if week.kind in NO_ADVICE_WEEKS:
         return ""
-    if week.easy and min(week.easy) >= EASY_RUN_CAP_KM:
-        advice = f" — the easy runs are at {EASY_RUN_CAP_KM} km: {THIRD_EASY_RUN_ADVICE}"
+    easy = _regular_easy_runs(plan, week)
+    if easy and min(easy) >= EASY_RUN_CAP_KM:
+        advice = f" — the easy runs are already {EASY_RUN_CAP_KM} km or longer: {_more_running(plan)}"
         return advice if _fewer_than_suggested_easy_runs(plan) else ""
     return LONG_RUN_SHARE_ADVICE if plan.season.load.grow_easy_runs else LET_EASY_RUNS_GROW_ADVICE
 
 
+def _regular_easy_runs(plan: Plan, week: Week) -> tuple[int, ...]:
+    """The easy runs of the week; in a lighter one, those of the loading week before it."""
+    if week.kind.is_loading:
+        return week.easy
+    before = [earlier.easy for earlier in plan.weeks[: week.number - 1] if earlier.kind.is_loading]
+    return before[-1] if before else week.easy
+
+
 def _fewer_than_suggested_easy_runs(plan: Plan) -> bool:
-    return plan.season.load.runs_per_week - RUNS_THAT_ARE_NOT_EASY < SUGGESTED_EASY_RUNS
+    return plan.season.load.runs_per_week - RUNS_THAT_ARE_NOT_EASY < MAX_SUGGESTED_EASY_RUNS
 
 
 def _easy_and_long_km(week: Week) -> int:

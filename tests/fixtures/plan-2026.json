@@ -1541,7 +1541,7 @@
     {
       "code": "W-13",
       "week": null,
-      "message": "from week 5 the easy runs are each longer than 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+      "message": "from week 5 the easy runs are each longer than 10 km: consider 5 runs a week instead of 4 (runs_per_week = 5)"
     },
     {
       "code": "W-8",
@@ -1551,7 +1551,7 @@
     {
       "code": "W-4",
       "week": 13,
-      "message": "the long run is 52 % of the week's 64 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+      "message": "the long run is 52 % of the week's 64 km (more than 50 %) — the easy runs are already 10 km or longer: consider 5 runs a week instead of 4 (runs_per_week = 5)"
     },
     {
       "code": "W-3",
@@ -1561,7 +1561,7 @@
     {
       "code": "W-4",
       "week": 14,
-      "message": "the long run is 53 % of the week's 75 km (more than 50 %) — the easy runs are at 10 km: consider 3 easy runs a week (runs_per_week = 5) rather than longer ones"
+      "message": "the long run is 53 % of the week's 75 km (more than 50 %) — the easy runs are already 10 km or longer: consider 5 runs a week instead of 4 (runs_per_week = 5)"
     },
     {
       "code": "W-1",
