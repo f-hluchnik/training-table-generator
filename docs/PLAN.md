@@ -98,7 +98,7 @@ All fields:
 | `[[race]] specific_weeks` | integer ≥ 0 | by distance | Race-specific block. Not for C races. |
 | `[[race]] recovery_weeks` | integer ≥ 0 | by distance | Recovery after the race. Not for C races. |
 | `[[race]] goal` | `true`, `false` | `false` | A distance by a date, not an event: printed `GOAL 10 km` (D-054). |
-| `[[race]] hilly` | `true`, `false` | `false` | Climbs, not a steady pace, decide the effort; the race-specific block leans into hill repeats (D-041). Not for C races. |
+| `[[race]] hilly` | `true`, `false` | `false` | Climbs, not a steady pace, decide the effort; the race-specific block leans into hill repeats (D-041). On a C race it only labels it (D-085). |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | Anchor for the default paces (D-015); `time` is `"h:mm:ss"` or `"m:ss"`. A beginner may leave out `[paces]` altogether (D-054). |
 | `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Overrides (D-005). |
 | `[load] beginner` | `true`, `false` | `false` | The beginner's rules, TRAINING_MODEL §11 (D-054). |

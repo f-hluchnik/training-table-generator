@@ -274,3 +274,6 @@ The ticket is a title only: no requirement and no done-criterion. *Owner, S7:* k
 - **Out of scope:** descent, time-on-feet long runs, per-session elevation, weekly totals.
 - **Cost:** about one session (spec, model, expand, export, tests). Check that the LR column (27 mm) fits `32 km (1700 m+)`. `seasons/2026.toml` can stay without elevation so the golden test is untouched.
 - **Recommendation:** park it until a season has a mountain race; then do points 1–3.
+
+### T-43 `hilly` on C races — in review
+D-085. The parser no longer rejects it; it labels the race and adds the hilly rule line.

@@ -156,7 +156,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 | `[load] grow_easy_runs` | `true`, `false` | `false` | Let the easy runs grow (towards a marathon, while the long run is more than half of the week, in a maintenance plan, in a beginner's plan), never past 10 km a run: for more, add a third easy run. By default they keep their length through the whole plan and only the long run grows; a lighter week still shortens them. |
 | `[load] runs_per_week` | 3–6; a beginner 2–4; maintenance 2–6 | 4; a beginner 3 | Always one quality run and one long run; the rest are easy runs. A beginner with 2 runs does the quality run inside the short run. |
 
-The phase lengths and `hilly = true` are not allowed on a C race, because a C race has no phases of its own.
+The phase lengths are not allowed on a C race, because it has no phases of its own. `hilly = true` is: it only labels the race on the sheet and adds the hilly note.
 
 **Overrides** change single weeks, keyed by week number. An override changes only its own week; the following weeks are still computed from the rules.
 

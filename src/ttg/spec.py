@@ -151,14 +151,12 @@ def _parse_race(table: "_Table") -> Race:
 
 
 def _check_c_race_fields(race: Race, table: "_Table") -> None:
-    """C races get no taper, specific or recovery block (D-017), so nothing to make hilly (D-041)."""
+    """C races get no taper, specific or recovery block (D-017). `hilly` is allowed on them (D-085)."""
     if race.is_key:
         return
     for key in _PHASE_LENGTH_FIELDS:
         if getattr(race, key) is not None:
             _fail(table.path_of(key), "a C race has no taper, specific or recovery block (D-017)")
-    if race.hilly:
-        _fail(table.path_of("hilly"), "a C race has no race-specific block to lean into hills (D-041)")
 
 
 def _check_goal_times(races: tuple[Race, ...], load: Load) -> None:
