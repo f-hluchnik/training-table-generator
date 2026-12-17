@@ -540,3 +540,19 @@ test-2027 is frozen as the snapshot `tests/fixtures/plan-test-2027.json` with th
 
 ### D-049 The table's text shrinks with its rows — Agreed (owner, S8)
 *Owner, S8:* the font should be a bit smaller for long plans, a 40-week plan as the example. Rows shrink from 6.4 mm (up to about 22 weeks) to 3.7 mm (about 40 weeks, D-028); at 3.7 mm the 8 pt mono's descenders touched the lines. The table's text now shrinks in proportion to the row height: 8 pt at full rows, 7 pt at the smallest (a 30-week plan: about 7.4 pt). Compared on the 40-week plan at 8, 7, 6.5 and 6 pt: 7 pt clears the lines and still reads easily. The note column, the gauge labels and the band labels' largest size follow it; the title and the footer keep their sizes. `plan.json` is unchanged.
+
+---
+
+## Goal times, ultra rules, advanced (T-42) — Agreed in chat (owner, 17 Dec 2026); numbers ours, to be reviewed
+
+### D-081 The site and README say what the tool is not
+The tool computes a plan; it promises no result and its warnings are not complete. Said on all four pages and in the README.
+
+### D-082 Ultra rules
+Longer recovery from 80 km, no intervals just after a big ultra (50 km or more) or just before a hilly one, and W-14/W-15. *Owner:* every training helps every race, so only intervals are limited; a short long run warns and never overrides the safe increase.
+
+### D-083 Paces move towards `[[race]] goal_time`
+New input, optional. *Owner:* paces should progress from the current ones to the goal ones, and be written under the plan, since a printed sheet can't be updated. Without it nothing changes. Manual paces stay fixed. Details in `TRAINING_MODEL.md` §2. `plan.json` 7.
+
+### D-084 `[load] advanced`
+A flag beside `beginner`, not a `level` field, so existing season files stay valid. It changes only the MP km of marathon long runs.

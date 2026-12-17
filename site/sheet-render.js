@@ -199,7 +199,10 @@ function footer(plan) {
     element("span", { class: "entry" }, element("b", { class: "data" }, race.dates), `: ${race.name} `, element("i", {}, `(${race.details})`))
   );
   const rules = [...plan.footer.rules, plan.footer.success].map((rule) => element("span", { class: "entry" }, rule));
-  const lines = [paces, races, rules].filter((entries) => entries.length); // a maintenance plan has no races
+  const stages = plan.footer.pace_stages.map((stage) =>
+    element("span", { class: "entry" }, element("b", { class: "data" }, stage.weeks), ": ", element("span", { class: "data" }, stage.text))
+  );
+  const lines = [paces, races, stages, rules].filter((entries) => entries.length); // a maintenance plan has no races
   return element("div", { class: "sheet-footer" }, ...lines.map(line));
 }
 

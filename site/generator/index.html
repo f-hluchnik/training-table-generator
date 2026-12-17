@@ -108,6 +108,12 @@
                 <strong>Let the easy runs grow.</strong> Otherwise they keep the length you give above for the whole plan and only the long run grows.
               </span>
             </label>
+            <label class="choice">
+              <input name="load.advanced" type="checkbox" />
+              <span>
+                <strong>Experienced marathoner.</strong> More marathon pace in the long runs before a marathon. Only with “I train regularly”.
+              </span>
+            </label>
           </fieldset>
 
           <fieldset>
@@ -220,6 +226,11 @@
               <label class="field wide check">
                 <input name="goal" type="checkbox" />
                 <span>A goal of my own (such as 10&nbsp;km by this date), not a race event</span>
+              </label>
+              <label class="field">
+                <span>Goal time</span>
+                <input name="goal_time" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3:25:00" />
+                <small>Optional. Paces rise towards it. Flat races up to a marathon.</small>
               </label>
             </div>
             <details class="fold">
@@ -398,6 +409,12 @@
           This project was made with a lot of help from AI, as was the 2026 training plan it grew from. The idea
           of a sheet you colour in comes from the author’s own running, and he checked the AI’s suggestions along
           the way, pushing back where they did not fit.
+        </p>
+        <p>
+          This tool only computes a training plan. Following it doesn’t guarantee you’ll reach your goals, and its
+          warnings won’t catch every unrealistic expectation. For example, if your longest run is 8&nbsp;km today and
+          your half marathon is a month away, the long run still grows only gradually, so it may stay too short for
+          the race.
         </p>
         <p>The tables are an outline for healthy runners, not medical or coaching advice.</p>
       </footer>

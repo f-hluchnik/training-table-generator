@@ -16,8 +16,10 @@ from ttg.easy_runs import EasyRunPlanner
 from ttg.layout import Layout
 from ttg.model import (
     LOADING_WEEKS_PER_DELOAD,
+    NO_INTERVAL_WEEKS_AFTER_ULTRA,
     EasyRuns,
     LongRun,
+    PaceStage,
     Phase,
     PhaseKind,
     PlanWarning,
@@ -30,6 +32,7 @@ from ttg.model import (
     Week,
     WeekKind,
     counted_long_run_km,
+    paces_at,
     round_km,
 )
 from ttg.overrides import apply_overrides
@@ -72,6 +75,9 @@ HILLY_SPECIFIC_ROTATION: Mapping[RaceType, tuple[SessionType, ...]] = MappingPro
 # marathon up it is the week's long, hard effort: it replaces the long run, and the week has
 # no other quality run.
 SHORT_C_RACE = RaceType.TEN_K
+# [default, D-082] In the last weeks of a hilly big ultra's specific block, hill repeats replace
+# intervals: no road sharpening just before a mountain race.
+NO_INTERVAL_WEEKS_BEFORE_HILLY_ULTRA = 4
 
 
 @dataclass
@@ -95,10 +101,13 @@ class _Progress:
 class RaceExpander:
     """The weeks of a trained runner's plan, built in order; `ttg.beginner_plan` overrides its hooks."""
 
-    def __init__(self, season: Season, layout: Layout, paces: TrainingPaces) -> None:
+    def __init__(
+        self, season: Season, layout: Layout, paces: TrainingPaces, stages: tuple[PaceStage, ...] = ()
+    ) -> None:
         self.season = season
         self.layout = layout
         self.paces = paces
+        self._stages = stages
         self._progress = _Progress()
         self._race_weeks = _race_weeks(layout.phases)
         self._c_races = _c_races_by_week(season, layout)
@@ -140,7 +149,7 @@ class RaceExpander:
     ) -> tuple[tuple[int, ...], Session | Race]:
         """The week's easy runs and quality run; advances the rotation and the easy runs' growth."""
         easy = self._easy.plan_week(kind, number, target)
-        quality = self._quality(kind, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        quality = self._quality(kind, number, phase, target, c_race, other_week_km=sum(easy) + long_km)
         if c_race is None or not _replaces_long_run(c_race):  # a race is not a long run (D-039)
             easy = self._easy.balance(kind, number, easy, long_km, self._quality_km(quality, number))
         return easy, quality
@@ -174,9 +183,9 @@ class RaceExpander:
         easy_run_km = self._easy_run_km()
         match kind:
             case WeekKind.BUILD | WeekKind.SPECIFIC:
-                return self._loading_long_run(kind, target, tune_up_week=c_race is not None)
+                return self._loading_long_run(kind, number, target, tune_up_week=c_race is not None)
             case WeekKind.BRIDGE:
-                return self._bridge_long_run(kind, target)
+                return self._bridge_long_run(kind, number, target)
             case WeekKind.DELOAD:
                 # Long C races can have taken the place of every loading long run since the last race.
                 last_km = self._progress.long_run_km or self._first_long_run_km(target)
@@ -190,17 +199,17 @@ class RaceExpander:
         raise ValueError(f"unknown week kind {kind}")
 
     def _quality(
-        self, kind: WeekKind, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
+        self, kind: WeekKind, number: int, phase: Phase, target: Race, c_race: Race | None, other_week_km: int
     ) -> Session | Race:
         """The week's quality run; advances the rotation unless a C race takes its place."""
         if c_race is not None:
             return quality_beside(c_race, kind)
         match kind:
             case WeekKind.BUILD | WeekKind.SPECIFIC:
-                return self._next_quality(_rotation(phase, target), other_week_km)
+                return self._next_quality(number, phase, target, other_week_km)
             case WeekKind.BRIDGE:
                 # The rotation advances as in any week of the phase, at half the volume (D-050).
-                return bridge_session(self._next_quality(_rotation(phase, target), other_week_km))
+                return bridge_session(self._next_quality(number, phase, target, other_week_km))
             case WeekKind.DELOAD:
                 return strides_session()
             case WeekKind.TAPER:
@@ -211,16 +220,42 @@ class RaceExpander:
                 return no_session()
         raise ValueError(f"unknown week kind {kind}")
 
-    def _next_quality(self, rotation: tuple[SessionType, ...], other_week_km: int) -> Session:
+    def _next_quality(self, number: int, phase: Phase, target: Race, other_week_km: int) -> Session:
         """The next session of a rotation; each type progresses each time it occurs [2026]."""
         progress = self._progress
+        rotation = _rotation(phase, target)
         session_type = rotation[progress.rotation_positions[rotation] % len(rotation)]
         progress.rotation_positions[rotation] += 1
+        if session_type is SessionType.INTERVALS:
+            session_type = self._instead_of_intervals(number, phase)
         occurrence = progress.occurrences[session_type]
         progress.occurrences[session_type] += 1
-        return progression_session(session_type, occurrence, self.paces, self.season.load.easy_run_km, other_week_km)
+        paces = self._paces_at(number)
+        return progression_session(session_type, occurrence, paces, self.season.load.easy_run_km, other_week_km)
 
-    def _loading_long_run(self, kind: WeekKind, target: Race, tune_up_week: bool) -> LongRun:
+    def _instead_of_intervals(self, number: int, phase: Phase) -> SessionType:
+        """Intervals, unless a big ultra was just run (T) or a hilly one is close (H) (D-082)."""
+        calendar = self.layout.calendar
+        if any(
+            race.is_big_ultra and 0 < number - calendar.week_of(race.last_day) <= NO_INTERVAL_WEEKS_AFTER_ULTRA
+            for race in self.season.races
+        ):
+            return SessionType.THRESHOLD
+        race = phase.race
+        if (
+            phase.kind is PhaseKind.SPECIFIC
+            and race is not None
+            and race.hilly
+            and race.is_big_ultra
+            and number > phase.last_week - NO_INTERVAL_WEEKS_BEFORE_HILLY_ULTRA
+        ):
+            return SessionType.HILLS
+        return SessionType.INTERVALS
+
+    def _paces_at(self, number: int) -> TrainingPaces:
+        return paces_at(self._stages, number, self.paces)
+
+    def _loading_long_run(self, kind: WeekKind, number: int, target: Race, tune_up_week: bool) -> LongRun:
         """+2 km a loading week up to the cap; after a race, a restart (TRAINING_MODEL.md §4, §6)."""
         progress = self._progress
         if progress.long_run_km is not None:
@@ -230,9 +265,9 @@ class RaceExpander:
         else:
             km = self._first_long_run_km(target)
         progress.record_loading_long_run(km)
-        return LongRun(km, self._long_run_mp_km(kind, target, km, tune_up_week))
+        return LongRun(km, self._long_run_mp_km(kind, number, target, km, tune_up_week))
 
-    def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:
+    def _bridge_long_run(self, kind: WeekKind, number: int, target: Race) -> LongRun:
         """Halfway from the recovery's long run to the restart, which the next loading week runs (D-070)."""
         return LongRun(halfway_km(self._easy_run_km(), self._first_long_run_km(target)))
 
@@ -243,12 +278,13 @@ class RaceExpander:
             return self.season.load.long_run_km
         return long_run.restart(previous_peak_km, target.type, self._easy_run_km())
 
-    def _long_run_mp_km(self, kind: WeekKind, target: Race, km: int, tune_up_week: bool) -> int:
+    def _long_run_mp_km(self, kind: WeekKind, number: int, target: Race, km: int, tune_up_week: bool) -> int:
         """MP km in every marathon-specific long run (D-060), none in a tune-up race's week (D-033)."""
         if kind is not WeekKind.SPECIFIC or target.type is not RaceType.MARATHON or target.hilly or tune_up_week:
             return 0
         progress = self._progress
-        mp_km = marathon_long_run_mp_km(progress.mp_long_runs, self.paces.mp)
+        mp = self._paces_at(number).mp
+        mp_km = marathon_long_run_mp_km(progress.mp_long_runs, mp, self.season.load.advanced)
         progress.mp_long_runs += 1
         return min(mp_km, km)
 
@@ -288,7 +324,7 @@ class RaceExpander:
     def _quality_km(self, quality: Session | Race, week_number: int) -> int:
         if isinstance(quality, Race):
             return round_km(quality.distance_km)  # a C race counts (owner, S5)
-        return round_km(session_km(quality, self.paces, self.season.load.easy_run_km))
+        return round_km(session_km(quality, self._paces_at(week_number), self.season.load.easy_run_km))
 
     def warnings(self, weeks: Sequence[Week]) -> tuple[PlanWarning, ...]:
         """W-1 for C races that share a week or fall in a recovery block (TRAINING_MODEL.md §4)."""

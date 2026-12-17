@@ -45,7 +45,7 @@ class BeginnerExpander(RaceExpander):
         self._built_slots: dict[int, tuple[int, ...]] = {}
         self._run_slots: dict[int, tuple[int, ...]] = {}
 
-    def _loading_long_run(self, kind: WeekKind, target: Race, tune_up_week: bool) -> LongRun:
+    def _loading_long_run(self, kind: WeekKind, number: int, target: Race, tune_up_week: bool) -> LongRun:
         progress = self._progress
         last_km = progress.long_run_km
         km = self._first_long_run_km(target) if last_km is None else self._step(kind, target, last_km)
@@ -53,8 +53,8 @@ class BeginnerExpander(RaceExpander):
         progress.record_loading_long_run(km)
         return LongRun(km)  # no marathon-pace km: a beginner has no MP work
 
-    def _bridge_long_run(self, kind: WeekKind, target: Race) -> LongRun:
-        return self._loading_long_run(kind, target, tune_up_week=False)  # a beginner's bridge steps (§11)
+    def _bridge_long_run(self, kind: WeekKind, number: int, target: Race) -> LongRun:
+        return self._loading_long_run(kind, number, target, tune_up_week=False)  # a beginner's bridge steps (§11)
 
     def _total_beginner_step(self, kind: WeekKind, target: Race, last_km: int) -> int:
         """A step every loading week, to the long run and an easy run in turn (D-069)."""

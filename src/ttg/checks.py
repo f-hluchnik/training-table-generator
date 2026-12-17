@@ -1,4 +1,4 @@
-"""Warnings W-3 to W-13 (TRAINING_MODEL.md §7, D-031, D-043, D-054, D-079).
+"""Warnings W-3 to W-15 (TRAINING_MODEL.md §7, D-031, D-043, D-054, D-079, D-082); W-16 also here.
 
 Each check is a small function of the plan with a named threshold. W-1 and W-2
 come from the layout (D-029) and the expansion; `ttg.expand` merges them with these.
@@ -14,10 +14,13 @@ from types import MappingProxyType
 
 from ttg import long_run
 from ttg.model import (
+    LONG_ULTRA_FROM_KM,
     MAX_RUNS_PER_WEEK,
+    NO_INTERVAL_WEEKS_AFTER_ULTRA,
     LongRun,
     Plan,
     PlanWarning,
+    Race,
     RaceType,
     Session,
     SessionType,
@@ -76,6 +79,8 @@ MARATHON_BASE_WEEK_KM = 30
 # W-13 [owner, S15]: easy runs longer than the cap each are better shared among more easy runs, up to
 # 3 of them (D-079).
 MAX_SUGGESTED_EASY_RUNS = 3
+# W-14 [default, D-082]: the longest run before a big ultra, at least this; more before a long one.
+MIN_ULTRA_PEAK_LONG_RUN_KM, MIN_LONG_ULTRA_PEAK_LONG_RUN_KM = 25, 30
 
 
 def check(plan: Plan) -> tuple[PlanWarning, ...]:
@@ -86,6 +91,9 @@ def check(plan: Plan) -> tuple[PlanWarning, ...]:
     warnings += pace_consistency(plan)
     warnings += below_starting_level(plan)
     warnings += long_easy_runs(plan)
+    warnings += short_ultra_long_run(plan)
+    warnings += intervals_after_ultra(plan)
+    warnings += fast_manual_mp(plan)
     warnings += plan_advice(plan, warnings)
     return tuple(warnings)
 
@@ -225,7 +233,7 @@ def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
 def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
     """W-6."""
     for week, session in _sessions_of(plan, SessionType.THRESHOLD):
-        minutes = work_minutes(session, plan.paces.threshold)
+        minutes = work_minutes(session, plan.paces_at(week.number).threshold)
         if minutes > MAX_THRESHOLD_SESSION_MINUTES:
             yield PlanWarning(
                 WarningCode.THRESHOLD_VOLUME,
@@ -237,7 +245,7 @@ def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
 def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
     """W-7."""
     for week, session in _sessions_of(plan, SessionType.INTERVALS):
-        km = round_km(work_km(session, plan.paces.interval))
+        km = round_km(work_km(session, plan.paces_at(week.number).interval))
         limit = interval_limit_km(week.planned_km)
         if km > limit:
             yield PlanWarning(
@@ -276,6 +284,70 @@ def pace_consistency(plan: Plan) -> Iterator[PlanWarning]:
             None,
             f"threshold pace {paces.threshold.format()} is {abs(deviation):.1f} s/km {direction} than "
             f"{derived.format()}, derived from the race result (more than {MAX_THRESHOLD_DEVIATION_SECONDS})",
+        )
+
+
+def short_ultra_long_run(plan: Plan) -> Iterator[PlanWarning]:
+    """W-14: the longest run since the previous A or B race, against what a big ultra asks for."""
+    previous_race_week = 0
+    for week in plan.weeks:
+        race = week.long_run
+        if week.kind is not WeekKind.RACE or not isinstance(race, Race):
+            continue
+        if race.is_big_ultra:
+            minimum = (
+                MIN_LONG_ULTRA_PEAK_LONG_RUN_KM
+                if race.distance_km >= LONG_ULTRA_FROM_KM
+                else MIN_ULTRA_PEAK_LONG_RUN_KM
+            )
+            before = plan.weeks[previous_race_week : week.number - 1]
+            peak_km = max((earlier.long_run_km for earlier in before), default=0)
+            if peak_km < minimum:
+                yield PlanWarning(
+                    WarningCode.SHORT_ULTRA_LONG_RUN,
+                    week.number,
+                    f'the longest run before "{race.name}" is {peak_km} km (less than {minimum} km): '
+                    "the plan builds up gradually and will not jump further",
+                )
+        previous_race_week = week.number
+
+
+def intervals_after_ultra(plan: Plan) -> Iterator[PlanWarning]:
+    """W-15: only an override can put intervals this soon after a big ultra."""
+    ultra_weeks = [
+        (week.number, week.long_run)
+        for week in plan.weeks
+        if isinstance(week.long_run, Race) and week.long_run.is_big_ultra
+    ]
+    for week, _ in _sessions_of(plan, SessionType.INTERVALS):
+        for race_week, race in ultra_weeks:
+            if 0 < week.number - race_week <= NO_INTERVAL_WEEKS_AFTER_ULTRA:
+                yield PlanWarning(
+                    WarningCode.INTERVALS_AFTER_ULTRA,
+                    week.number,
+                    f'intervals {week.number - race_week} weeks or less after "{race.name}": '
+                    "run easy, strides or threshold first",
+                )
+
+
+def fast_manual_mp(plan: Plan) -> Iterator[PlanWarning]:
+    """W-16: a given marathon pace well ahead of the race result, used from the start."""
+    paces = plan.season.paces
+    uses_mp = any(
+        (isinstance(week.quality, Session) and week.quality.type is SessionType.MARATHON_PACE)
+        or (isinstance(week.long_run, LongRun) and week.long_run.mp_km)
+        for week in plan.weeks
+    )
+    if paces.mp is None or paces.race_result is None or not uses_mp:
+        return
+    derived = derive_paces(paces.race_result.distance_km, paces.race_result.time).mp
+    lead = derived.seconds_per_km - paces.mp.seconds_per_km
+    if lead > MAX_THRESHOLD_DEVIATION_SECONDS:
+        yield PlanWarning(
+            WarningCode.GOAL_PACE,
+            None,
+            f"marathon pace {paces.mp.format()} is {lead:.0f} s/km faster than {derived.format()}, what your race "
+            "result suggests, and is used from the first week: remove mp and give the race a goal_time instead",
         )
 
 

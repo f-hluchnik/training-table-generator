@@ -301,5 +301,9 @@
   #v(0.5mm)
   #race-list
   #v(0.5mm)
+  #if plan.footer.pace_stages.len() > 0 [
+    #plan.footer.pace_stages.map(stage => unbroken[#data(strong(stage.weeks)): #data(stage.text)]).join(list-separator)
+    #v(0.5mm)
+  ]
   #footer-rules
 ]

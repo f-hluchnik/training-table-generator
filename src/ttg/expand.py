@@ -14,8 +14,9 @@ from ttg.beginner_plan import BeginnerExpander
 from ttg.checks import check, check_beginner
 from ttg.layout import lay_out
 from ttg.maintenance import MaintenanceExpander
-from ttg.model import Plan, PlanWarning, Season, Week
+from ttg.model import PaceStage, Plan, PlanWarning, Season, Week
 from ttg.paces import TrainingPaces
+from ttg.progression import pace_stages
 from ttg.race_plan import RaceExpander
 
 
@@ -46,13 +47,22 @@ def expand(season: Season, today: date) -> Plan:
     if season.load.beginner:
         season = beginner.with_a_goal(season, today)  # "just start running": 5 km in 9 weeks
     layout = lay_out(season, today)
-    expander_class = BeginnerExpander if season.load.beginner else RaceExpander
-    return _plan(season, expander_class(season, layout, paces), layout.warnings)
+    if season.load.beginner:
+        return _plan(season, BeginnerExpander(season, layout, paces), layout.warnings)
+    stages, goal_warnings = pace_stages(season, layout)
+    expander = RaceExpander(season, layout, paces, stages)
+    return _plan(season, expander, (*layout.warnings, *goal_warnings), stages)
 
 
-def _plan(season: Season, expander: Expander, layout_warnings: tuple[PlanWarning, ...] = ()) -> Plan:
+def _plan(
+    season: Season,
+    expander: Expander,
+    layout_warnings: tuple[PlanWarning, ...] = (),
+    stages: tuple[PaceStage, ...] = (),
+) -> Plan:
     weeks = tuple(expander.weeks())
-    plan = Plan(season=season, paces=expander.paces, weeks=expander.with_overrides(weeks), warnings=())
+    paces = stages[0].paces if stages else expander.paces
+    plan = Plan(season=season, paces=paces, weeks=expander.with_overrides(weeks), warnings=(), pace_stages=stages)
     if season.load.beginner:
         return replace(plan, warnings=_by_week(check_beginner(plan)))
     warnings = (*layout_warnings, *expander.warnings(weeks), *check(plan))

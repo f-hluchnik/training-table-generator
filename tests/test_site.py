@@ -156,7 +156,7 @@ INPUT_TAG = re.compile(r"<input\b[^>]*>")
 def test_a_field_for_a_time_or_pace_keeps_the_full_keyboard(page):
     """Phone keypads for `inputmode` numeric, decimal or tel have no colon, so `3:30` can't be typed (T-26)."""
     timed = [tag for tag in INPUT_TAG.findall(page_text(page)) if re.search(r'placeholder="[^"]*:', tag)]
-    assert len(timed) == 5  # the race time and the four paces
+    assert len(timed) == 6  # the race time, the four paces and a goal time
     assert [tag for tag in timed if "inputmode=" in tag] == []
 
 

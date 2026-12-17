@@ -22,6 +22,7 @@ from ttg.model import (
     DEFAULT_RULES,
     DEFAULT_RUNS_PER_WEEK,
     DEFAULT_TITLE,
+    GOAL_PACE_RULE,
     HILLY_RULE,
     MAINTENANCE_RULES,
     MAINTENANCE_TITLE,
@@ -36,6 +37,7 @@ from ttg.model import (
     Priority,
     Race,
     RaceResult,
+    RaceType,
     Season,
     SeasonError,
     Session,
@@ -103,6 +105,7 @@ def parse_season(data: dict[str, Any]) -> Season:
         overrides=_parse_overrides(root.table("overrides")),
     )
     root.close()
+    _check_goal_times(races, load)
     _check_races_not_before_start(races, start)
     return season
 
@@ -140,6 +143,7 @@ def _parse_race(table: "_Table") -> Race:
         recovery_weeks=table.integer("recovery_weeks", minimum=0),
         hilly=table.boolean("hilly", False),
         goal=table.boolean("goal", False),
+        goal_time=table.duration("goal_time"),
     )
     table.close()
     _check_c_race_fields(race, table)
@@ -155,6 +159,20 @@ def _check_c_race_fields(race: Race, table: "_Table") -> None:
             _fail(table.path_of(key), "a C race has no taper, specific or recovery block (D-017)")
     if race.hilly:
         _fail(table.path_of("hilly"), "a C race has no race-specific block to lean into hills (D-041)")
+
+
+def _check_goal_times(races: tuple[Race, ...], load: Load) -> None:
+    """A goal time sets training paces, so only where paces mean something (D-083)."""
+    for race in races:
+        if race.goal_time is None:
+            continue
+        where = f'race "{race.name}".goal_time'
+        if load.beginner:
+            _fail(where, "the beginner plan has no paces to move towards a goal")
+        if not race.is_key:
+            _fail(where, "give it to an A or B race, not a C race")
+        if race.hilly or race.type is RaceType.ULTRA:
+            _fail(where, "a goal time needs a flat race up to a marathon: there is no pace to derive otherwise")
 
 
 def _check_unique_names(races: list[Race], tables: list["_Table"]) -> None:
@@ -204,6 +222,9 @@ def _parse_load(table: "_Table") -> Load:
     beginner = table.boolean("beginner", False)
     maintenance = table.boolean("maintenance", False)
     grow_easy_runs = table.boolean("grow_easy_runs", False)
+    advanced = table.boolean("advanced", False)
+    if advanced and (beginner or maintenance):
+        _fail(table.path_of("advanced"), "goes with neither beginner nor maintenance")
     easy_run_km = table.integer("easy_run_km", minimum=1)
     if easy_run_km is None and not beginner:
         _fail(table.path_of("easy_run_km"), "missing (required)")
@@ -218,6 +239,7 @@ def _parse_load(table: "_Table") -> Load:
         beginner=beginner,
         maintenance=maintenance,
         grow_easy_runs=grow_easy_runs,
+        advanced=advanced,
     )
     table.close()
     return load
@@ -227,8 +249,12 @@ def _default_rules(load: Load, races: tuple[Race, ...]) -> tuple[str, ...]:
     """The level's footer rules, with the hilly cue when a race is hilly (D-061)."""
     if load.maintenance:
         return BEGINNER_MAINTENANCE_RULES if load.beginner else MAINTENANCE_RULES
-    rules = BEGINNER_RULES if load.beginner else DEFAULT_RULES
-    return (*rules, HILLY_RULE) if any(race.hilly for race in races) else rules
+    rules: tuple[str, ...] = BEGINNER_RULES if load.beginner else DEFAULT_RULES
+    if any(race.hilly for race in races):
+        rules = (*rules, HILLY_RULE)
+    if any(race.goal_time for race in races):
+        rules = (*rules, GOAL_PACE_RULE)
+    return rules
 
 
 def _parse_sheet(table: "_Table | None", load: Load, races: tuple[Race, ...]) -> Sheet:
@@ -422,9 +448,15 @@ class _Table:
         except ValueError as error:
             _fail(self.path_of(key), str(error))
 
-    def duration(self, key: str, default: _Required) -> dt.timedelta:
-        """A required time, "h:mm:ss" or "m:ss" (the season file's only time is required)."""
-        text = self.text(key, default)
+    @overload
+    def duration(self, key: str, default: _Required) -> dt.timedelta: ...
+    @overload
+    def duration(self, key: str, default: None = None) -> dt.timedelta | None: ...
+    def duration(self, key: str, default: _Required | None = None) -> dt.timedelta | None:
+        """A time, "h:mm:ss" or "m:ss"."""
+        text = self.text(key)
+        if text is None:
+            return self._missing(key, default)
         try:
             return _parse_duration(text)
         except ValueError as error:

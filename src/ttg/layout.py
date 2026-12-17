@@ -14,7 +14,7 @@ from enum import Enum
 from types import MappingProxyType
 
 from ttg.calendar import Calendar, plan_calendar
-from ttg.model import Phase, PhaseKind, PlanWarning, Priority, Race, RaceType, Season, WarningCode
+from ttg.model import LONG_ULTRA_FROM_KM, Phase, PhaseKind, PlanWarning, Priority, Race, RaceType, Season, WarningCode
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,9 @@ DEFAULT_PHASE_LENGTHS: Mapping[RaceType, PhaseLengths] = MappingProxyType(
         RaceType.ULTRA: PhaseLengths(taper=3, specific=6, recovery=3),
     }
 )
+
+# [default, D-082] A long ultra (80 km and up) takes a week more to recover from [source 19].
+LONG_ULTRA_RECOVERY_WEEKS = 4
 
 # D-017: a B race's default taper is one week shorter.
 B_RACE_TAPER_CUT_WEEKS = 1
@@ -92,12 +95,13 @@ def phase_lengths(race: Race) -> PhaseLengths:
     """The race's phase lengths: its overrides, else the defaults for its type (D-009, D-017)."""
     default = DEFAULT_PHASE_LENGTHS[race.type]
     taper = default.taper
+    recovery = LONG_ULTRA_RECOVERY_WEEKS if race.distance_km >= LONG_ULTRA_FROM_KM else default.recovery
     if race.priority is Priority.B:
         taper = max(RACE_WEEK, taper - B_RACE_TAPER_CUT_WEEKS)
     return PhaseLengths(
         taper=_override(race.taper_weeks, taper),
         specific=_override(race.specific_weeks, default.specific),
-        recovery=_override(race.recovery_weeks, default.recovery),
+        recovery=_override(race.recovery_weeks, recovery),
     )
 
 

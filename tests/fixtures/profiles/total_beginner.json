@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "title": "training plan",
   "paces": [
     {
@@ -601,6 +601,7 @@
         "details": "goal"
       }
     ],
+    "pace_stages": [],
     "rules": [
       "Can't run the whole way yet? Run and walk, and cover the distance: walk breaks are part of the plan.",
       "F and H go inside a run. Start them once you can run it without walking; until then, your walk breaks are the intervals.",

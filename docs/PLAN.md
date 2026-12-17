@@ -174,6 +174,7 @@ Everything the sheet shows, computed in Python, including the display strings. T
 | `weeks[].quality.km` | The estimate of `TRAINING_MODEL.md` §3; a C race counts its distance (D-030). |
 | `weeks[].long.km` | The long run. A race replaces it in its race week, or a C race from the half marathon up; an A or B race counts 0, a C race its distance (D-030). |
 | `footer.races` | Every race, in date order, printed under the pace legend as `28–29 aug: Beskydská sedmička (B)`; empty in a maintenance plan: `dates`, `name`, and `details`, the priority and `hilly` if marked (D-030, D-041, D-047). |
+| `footer.pace_stages` | Empty unless a race has a `goal_time`; else `{weeks, text}` per stage, printed `wk 1–11: MP 4:59, T 4:40, I 4:18`, and the legend's moving paces read `4:59 → 4:44` (D-083; `schema_version` 7). |
 | `weeks[].note` | The text of the last column: the planned km in build, deload and specific weeks; *taper*, *race* or *recovery* otherwise; or the override's `note` (D-030). |
 | `warnings` | Not printed on the sheet; `week` may be `null`. |
 

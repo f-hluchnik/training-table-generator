@@ -67,8 +67,7 @@ def test_2026_with_default_lengths_compresses_the_marathon_block_to_one_week():
         (BUILD, 1, 9, None),
         (SPECIFIC, 10, 15, "Beskydská sedmička"),
         (TAPER, 16, 17, "Beskydská sedmička"),
-        (RECOVERY, 18, 20, "Beskydská sedmička"),
-        (SPECIFIC, 21, 21, "Běhej Lesy Lednice"),
+        (RECOVERY, 18, 21, "Beskydská sedmička"),  # 101 km: 4 weeks (D-082)
         (TAPER, 22, 23, "Běhej Lesy Lednice"),
     ]
     assert [warning.code for warning in layout.warnings] == [W1]
