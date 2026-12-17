@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "title": "training plan",
   "paces": [
     {
@@ -2937,6 +2937,7 @@
         "details": "A"
       }
     ],
+    "pace_stages": [],
     "rules": [
       "Short on time: drop an easy run → intensity → long run.",
       "Tired or ill: drop intensity first.",

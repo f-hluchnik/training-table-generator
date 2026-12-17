@@ -151,6 +151,7 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
             "taper_weeks": _integer,
             "specific_weeks": _integer,
             "recovery_weeks": _integer,
+            "goal_time": _text,
         },
     )
     for flag in ("hilly", "goal"):
@@ -161,7 +162,7 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
 
 def _load(form: Mapping[str, Any]) -> dict[str, Any]:
     load = _convert(form, "load", {"easy_run_km": _integer, "long_run_km": _integer, "runs_per_week": _integer})
-    flags = {flag: True for flag in ("beginner", "maintenance", "grow_easy_runs") if form.get(flag) is True}
+    flags = {flag: True for flag in ("beginner", "maintenance", "grow_easy_runs", "advanced") if form.get(flag) is True}
     return {**flags, **load}
 
 

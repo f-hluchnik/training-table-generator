@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "title": "marathon training plan",
   "paces": [
     {
@@ -291,6 +291,7 @@
     }
   ],
   "footer": {
+    "pace_stages": [],
     "races": [
       {"dates": "28–29 aug", "name": "Beskydská sedmička", "details": "B"},
       {"dates": "10 oct", "name": "Běhej Lesy Lednice", "details": "A"}

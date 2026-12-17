@@ -43,6 +43,9 @@ MAX_MP_REPS = 4
 # runs, since every long run of the block has them [default, coach S13] (D-060).
 LONG_RUN_MP_START_KM, LONG_RUN_MP_STEP_KM = 6, 2
 LONG_RUNS_PER_MP_STEP = 2
+# [default, D-084] An advanced runner's: 8, 10, 12, 14, 16 km, a step every long run; Pfitzinger's
+# marathon-pace long runs reach about 22 km [source 23, 24].
+ADVANCED_LONG_RUN_MP_START_KM, ADVANCED_LONG_RUN_MP_MAX_KM = 8, 16
 # Daniels: running at I pace in one session is at most the lesser of 10 km and 8 % of the
 # week [source 11]. The I progression holds at the last step within it (owner, S5); compared in
 # whole km, the sheet's precision (D-025).
@@ -182,8 +185,12 @@ def marathon_pace_session(occurrence: int, mp: Pace) -> Session:
     return Session(SessionType.MARATHON_PACE, reps=reps, km=MP_REP_KM)
 
 
-def marathon_long_run_mp_km(occurrence: int, mp: Pace) -> int:
-    """The MP km at the end of the `occurrence`-th marathon-specific long run: 6, 6, 8, 8, … up to the MP cap."""
+def marathon_long_run_mp_km(occurrence: int, mp: Pace, advanced: bool = False) -> int:
+    """The MP km at the end of the `occurrence`-th marathon-specific long run: 6, 6, 8, 8, … up to the MP cap;
+    an advanced runner's 8, 10, 12, … up to 16 km."""
+    if advanced:
+        km = ADVANCED_LONG_RUN_MP_START_KM + LONG_RUN_MP_STEP_KM * occurrence
+        return min(km, ADVANCED_LONG_RUN_MP_MAX_KM, _max_marathon_pace_km(mp))
     steps = occurrence // LONG_RUNS_PER_MP_STEP
     return min(LONG_RUN_MP_START_KM + LONG_RUN_MP_STEP_KM * steps, _max_marathon_pace_km(mp))
 

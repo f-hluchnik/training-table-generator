@@ -24,6 +24,7 @@ const FIELDS = [
   "load.beginner",
   "load.maintenance",
   "load.grow_easy_runs",
+  "load.advanced",
   "load.easy_run_km",
   "load.long_run_km",
   "load.runs_per_week",
@@ -43,13 +44,14 @@ const ROW_FIELDS = {
     "taper_weeks",
     "specific_weeks",
     "recovery_weeks",
+    "goal_time",
     "hilly",
     "goal",
   ],
   override: ["week", "easy", "quality.type", "quality.reps", "quality.minutes", "quality.km", "long_run_km", "note"],
 };
 // What a race that is only a tune-up (priority C) has no use for: it has no phases of its own.
-const PHASE_FIELDS = ["taper_weeks", "specific_weeks", "recovery_weeks", "hilly"];
+const PHASE_FIELDS = ["taper_weeks", "specific_weeks", "recovery_weeks", "hilly", "goal_time"];
 // The quality fields of a session without repetitions (strides, none).
 const REPETITION_FIELDS = ["quality.reps", "quality.minutes", "quality.km"];
 

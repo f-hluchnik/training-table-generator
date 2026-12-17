@@ -229,7 +229,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <code>priority = "B"</code>.
             </li>
             <li><strong>A trail or mountain race.</strong> Add <code>hilly = true</code> to its section.</li>
-            <li><strong>A goal marathon pace.</strong> Add <code>mp = "4:55"</code> under <code>[paces]</code>.</li>
+            <li><strong>A goal time.</strong> Add <code>goal_time = "3:25:00"</code> to the race: the paces rise towards it.</li>
             <li><strong>More runs a week.</strong> Add <code>runs_per_week = 5</code> under <code>[load]</code>; the default is 4.</li>
             <li>
               <strong>One week different.</strong> Add <code>[overrides]</code> with, for example,
@@ -308,6 +308,13 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 A distance you aim to cover by the date, not an event: the sheet prints <code>GOAL 10 km</code>
                 instead of <code>RACE 10 km</code>. The plan is the same.
               </dd>
+              <dt><code>goal_time</code> <span>"h:mm:ss" or "m:ss", optional</span></dt>
+              <dd>
+                The time you want to run here. Marathon, threshold and interval paces then start at your current
+                ones and rise in a few steps, reaching the goal as the block aimed at this race begins; easy pace
+                stays. The paces by week are printed under the table. A and B races on flat courses up to a
+                marathon, not for beginners. A <code>[paces]</code> value you set yourself stays fixed.
+              </dd>
             </dl>
 
             <h4>Paces: <code>[paces]</code></h4>
@@ -322,8 +329,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" per km</span></dt>
               <dd>
                 Set a pace yourself instead of the worked-out one: easy runs, marathon pace, threshold, intervals.
-                <code>mp</code> is the place for a goal marathon pace. A threshold pace far from the worked-out one
-                gets a warning.
+                A pace set here is used from the first week; for a goal you are still working towards, give the race a
+                <code>goal_time</code> instead. A threshold or marathon pace far from the worked-out one gets a warning.
               </dd>
             </dl>
 
@@ -360,6 +367,12 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 By default every easy run keeps its starting length through the whole plan and only the long run
                 grows. <code>grow_easy_runs = true</code> lets the easy runs grow, for example while the long run is more
                 than half of the week.
+              </dd>
+              <dt><code>advanced</code> <span>true or false, default false</span></dt>
+              <dd>
+                <code>advanced = true</code> gives an experienced marathoner more marathon pace in the long runs of the
+                race-specific block: 8, 10, 12 … up to 16&nbsp;km instead of 6, 6, 8, 8 … Not with
+                <code>beginner</code> or <code>maintenance</code>.
               </dd>
               <dt><code>long_run_km</code> <span>number, required</span></dt>
               <dd>
@@ -429,6 +442,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 </tbody>
               </table>
             </div>
+            <p>An ultra of 80&nbsp;km or more gets 4 weeks of recovery. No intervals in the three weeks after an ultra of 50&nbsp;km or more, nor in the last four weeks of the block before a hilly one.</p>
             <p>
               When there isn’t room for all of it, the build weeks give way first, then the race-specific block,
               then the recovery after the previous race down to one week, then the taper down to the race week,
@@ -466,6 +480,12 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <dd>A beginner's plan for a marathon or longer whose biggest week stays under 30&nbsp;km.</dd>
               <dt id="w-13"><code>W-13</code></dt>
               <dd>Fewer than three easy runs a week, each longer than 10&nbsp;km. Consider one more run a week instead of longer easy runs.</dd>
+              <dt id="w-14"><code>W-14</code></dt>
+              <dd>The longest run before an ultra is short: under 25&nbsp;km for 50&nbsp;km or more, under 30&nbsp;km for 80&nbsp;km or more.</dd>
+              <dt id="w-15"><code>W-15</code></dt>
+              <dd>Intervals within three weeks after an ultra of 50&nbsp;km or more.</dd>
+              <dt id="w-16"><code>W-16</code></dt>
+              <dd>A goal or marathon pace well ahead of your running result: the goal is no faster than it, needs more time, or a pace you set is used from the first week.</dd>
             </dl>
           </details>
         </section>
@@ -480,6 +500,12 @@ long_run_km = 15                <span class="comment"># your long run now</span>
           This project was made with a lot of help from AI, as was the 2026 training plan it grew from. The idea
           of a sheet you colour in comes from the author’s own running, and he checked the AI’s suggestions along
           the way, pushing back where they did not fit.
+        </p>
+        <p>
+          This tool only computes a training plan. Following it doesn’t guarantee you’ll reach your goals, and its
+          warnings won’t catch every unrealistic expectation. For example, if your longest run is 8&nbsp;km today and
+          your half marathon is a month away, the long run still grows only gradually, so it may stay too short for
+          the race.
         </p>
         <p>The tables are an outline for healthy runners, not medical or coaching advice.</p>
       </footer>

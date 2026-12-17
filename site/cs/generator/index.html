@@ -111,6 +111,12 @@
                 <strong>Nechat lehké běhy růst.</strong> Jinak zůstanou po celý plán tak dlouhé, jak je zadáte výše, a přibývá jen dlouhý běh.
               </span>
             </label>
+            <label class="choice">
+              <input name="load.advanced" type="checkbox" />
+              <span>
+                <strong>Zkušený maratonec.</strong> Víc maratonského tempa v&nbsp;dlouhých bězích před maratonem. Jen s&nbsp;volbou pravidelného tréninku.
+              </span>
+            </label>
           </fieldset>
 
           <fieldset>
@@ -223,6 +229,11 @@
               <label class="field wide check">
                 <input name="goal" type="checkbox" />
                 <span>Vlastní cíl (třeba 10&nbsp;km do tohoto dne), ne závod</span>
+              </label>
+              <label class="field">
+                <span>Cílový čas</span>
+                <input name="goal_time" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3:25:00" />
+                <small>Nepovinné. Tempa k&nbsp;němu postupně zrychlují. Rovinaté závody do délky maratonu.</small>
               </label>
             </div>
             <details class="fold">
@@ -406,6 +417,11 @@
           Tento projekt vznikl s&nbsp;velkou pomocí AI, stejně jako tréninkový plán na sezónu 2026, ze kterého
           vychází. Nápad s&nbsp;tabulkou k&nbsp;vybarvování pochází z&nbsp;autorova vlastního běhání a návrhy AI
           autor průběžně prověřoval; kde nesedly, odmítl je.
+        </p>
+        <p>
+          Tento nástroj jen spočítá tréninkový plán. Ani když ho budete dodržovat, nezaručuje, že dosáhnete svých
+          cílů, a upozornění nezachytí každé nereálné očekávání. Když například dnes uběhnete nejvýš 8&nbsp;km a
+          půlmaraton máte za měsíc, dlouhý běh se i&nbsp;tak prodlužuje jen postupně a na závod může zůstat krátký.
         </p>
         <p>Tabulky jsou rámec pro zdravé běžce, nenahrazují radu lékaře ani trenéra.</p>
       </footer>

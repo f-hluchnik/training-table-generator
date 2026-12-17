@@ -33,7 +33,8 @@ from ttg.sessions import RECOVERY_JOG_MINUTES, STRIDES_COUNT, STRIDES_SECONDS, h
 # 4: `weeks[].box_80pct` dropped: the gauge has no 80 % marker (D-045).
 # 5: `footer.races` entries are `{dates, name, details}`, so the sheet can set the dates apart (D-047).
 # 6: `weeks[].kind` can be `bridge`, the first week after a recovery block (D-050).
-SCHEMA_VERSION = 6
+# 7: `footer.pace_stages`, the paces by week when they move towards a goal time (D-083).
+SCHEMA_VERSION = 7
 
 # D-019: one box per km (not configurable), labels every 10 km; the gauge covers the highest planned week.
 GAUGE_LABEL_EVERY_KM = 10
@@ -114,11 +115,39 @@ def export(plan: Plan) -> dict[str, Any]:
         "weeks": [_week(week, phase_numbers, plan.season.races) for week in plan.weeks],
         "footer": {
             "races": [race_entry(race) for race in plan.season.races],
+            "pace_stages": _pace_stages(plan),
             "rules": list(sheet.rules),
             "success": MAINTENANCE_SUCCESS_TEXT if plan.season.load.maintenance else SUCCESS_TEXT,
         },
         "warnings": [{"code": str(w.code), "week": w.week, "message": w.message} for w in plan.warnings],
     }
+
+
+def _pace_stages(plan: Plan) -> list[dict[str, str]]:
+    """The footer's paces by week, `wk 1–10`: `MP 4:59, T 4:40, I 4:18`; only the codes on the sheet."""
+    used = _codes_used(plan)
+    return [
+        {
+            "weeks": f"wk {stage.first_week}–{stage.last_week}",
+            "text": ", ".join(
+                f"{code} {pace.format()}"
+                for code, pace in (
+                    (SessionType.MARATHON_PACE, stage.paces.mp),
+                    (SessionType.THRESHOLD, stage.paces.threshold),
+                    (SessionType.INTERVALS, stage.paces.interval),
+                )
+                if code in used
+            ),
+        }
+        for stage in plan.pace_stages
+    ]
+
+
+def _moving_pace(plan: Plan, name: str) -> str:
+    """`4:45`, or `4:59 → 4:45` for a pace that moves over the season."""
+    first = getattr(plan.paces, name).format()
+    last = getattr(plan.pace_stages[-1].paces, name).format() if plan.pace_stages else first
+    return first if first == last else f"{first} → {last}"
 
 
 def phase_label(phase: Phase, week: int) -> str:
@@ -247,7 +276,7 @@ def _codes_used(plan: Plan) -> set[str]:
 
 
 def _legend(plan: Plan) -> list[dict[str, str]]:
-    paces, load = plan.paces, plan.season.load
+    load = plan.season.load
     recovery = f" + {RECOVERY_JOG_MINUTES}{MINUTES} jog"
     easy = _easy_pace_text(plan)
     return [
@@ -256,9 +285,9 @@ def _legend(plan: Plan) -> list[dict[str, str]]:
         # Effort-based, no pace (D-015, D-054).
         {"code": "F", "pace": "", "label": FARTLEK_LABEL},
         {"code": "H", "pace": "", "label": BEGINNER_HILLS_LABEL if load.beginner else HILLS_LABEL},
-        {"code": "I", "pace": paces.interval.format() + recovery, "label": INTERVAL_LABEL},
-        {"code": "T", "pace": paces.threshold.format() + recovery, "label": THRESHOLD_LABEL},
-        {"code": "MP", "pace": paces.mp.format(), "label": ""},
+        {"code": "I", "pace": _moving_pace(plan, "interval") + recovery, "label": INTERVAL_LABEL},
+        {"code": "T", "pace": _moving_pace(plan, "threshold") + recovery, "label": THRESHOLD_LABEL},
+        {"code": "MP", "pace": _moving_pace(plan, "mp"), "label": ""},
         {"code": "LR", "pace": easy, "label": BEGINNER_LONG_RUN_LABEL if load.beginner else EASY_LABEL},
     ]
 

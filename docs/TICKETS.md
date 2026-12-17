@@ -252,6 +252,9 @@ Built: the note ("This project was made with a lot of help from AI, …") in the
 
 Checked: tests, HTML and JSON blocks parse, no visible "generator" left on the site; the footers viewed in headless Chrome, and the form page's footer is hidden under print media.
 
+### T-42 Goal times, ultra rules, advanced option, disclaimer — in review
+D-081 to D-084. Reference and profile plans are unchanged apart from `schema_version` 7 and the empty `pace_stages`. Numbers marked [default] await the owner's review.
+
 ### Later (not scheduled)
 - **Threshold volume in small weeks** (S12 review): T grows to 40′ whatever the week, while I is held to 8 % of it; check Daniels' T limit per session (said to be about 10 % of the week) in the book, then decide (D-057).
 - **A deload just before a taper** (S12 review): the taper week can be no lighter than the deload before it (a 5-run half: 52 then 53 km).

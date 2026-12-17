@@ -308,6 +308,14 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 Vzdálenost, kterou chcete do daného dne zvládnout, ne závod: v&nbsp;tabulce stojí
                 <code>GOAL 10 km</code> místo <code>RACE 10 km</code>. Plán je stejný.
               </dd>
+              <dt><code>goal_time</code> <span>"h:mm:ss" nebo "m:ss", nepovinné</span></dt>
+              <dd>
+                Čas, který tu chcete zaběhnout. Maratonské, prahové a intervalové tempo pak začínají na vašich
+                současných a v&nbsp;několika krocích zrychlují; cílové hodnoty dosáhnou se začátkem bloku
+                zaměřeného na tento závod. Lehké tempo se nemění. Tempa po týdnech jsou vytištěná pod tabulkou.
+                Jen pro závody A a B na rovinaté trati do délky maratonu, ne pro začátečníky. Tempo, které si sami
+                nastavíte v&nbsp;<code>[paces]</code>, zůstává.
+              </dd>
             </dl>
 
             <h4>Tempa: <code>[paces]</code></h4>
@@ -322,9 +330,10 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" na km</span></dt>
               <dd>
-                Vlastní tempo místo spočítaného: lehký běh, maratonské tempo, prahové tempo, intervaly. Do
-                <code>mp</code> patří cílové maratonské tempo. Prahové tempo, které se od spočítaného
-                výrazně liší, vyvolá upozornění.
+                Vlastní tempo místo spočítaného: lehký běh, maratonské tempo, prahové tempo, intervaly. Tempo
+                zadané tady platí od prvního týdne; pro cíl, ke kterému teprve směřujete, zadejte u&nbsp;závodu
+                <code>goal_time</code>. Prahové nebo maratonské tempo, které se od spočítaného výrazně liší, vyvolá
+                upozornění.
               </dd>
             </dl>
 
@@ -361,6 +370,12 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 Ve výchozím nastavení si každý lehký běh drží po celý plán výchozí délku a přibývá jen dlouhý běh.
                 <code>grow_easy_runs = true</code> nechá lehké běhy růst, například když je dlouhý běh víc než
                 polovina týdne.
+              </dd>
+              <dt><code>advanced</code> <span>true nebo false, výchozí false</span></dt>
+              <dd>
+                <code>advanced = true</code> přidá zkušenému maratonci víc maratonského tempa v&nbsp;dlouhých bězích
+                bloku zaměřeného na závod: 8, 10, 12 … až 16&nbsp;km místo 6, 6, 8, 8 … Nejde spolu s&nbsp;<code>beginner</code>
+                ani <code>maintenance</code>.
               </dd>
               <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
               <dd>
@@ -432,6 +447,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
                 </tbody>
               </table>
             </div>
+            <p>Po ultramaratonu o&nbsp;délce 80&nbsp;km a více trvá zotavení 4 týdny. Po závodě o&nbsp;délce 50&nbsp;km a více nejsou tři týdny intervaly, stejně jako v&nbsp;posledních čtyřech týdnech bloku před kopcovitým ultramaratonem.</p>
             <p>
               Když se všechno nevejde, ustoupí nejdřív zátěžové týdny, pak blok zaměřený na závod, pak zotavení po
               předchozím závodě až na jeden týden, pak vyladění až na závodní týden a nakonec i&nbsp;ten jeden týden
@@ -469,6 +485,12 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <dd>Začátečnický plán na maraton nebo delší závod, ve kterém ani nejnáročnější týden nedosáhne 30&nbsp;km.</dd>
               <dt id="w-13"><code>W-13</code></dt>
               <dd>Méně než tři lehké běhy týdně, každý delší než 10&nbsp;km. Zvažte o jeden běh týdně víc místo delších lehkých běhů.</dd>
+              <dt id="w-14"><code>W-14</code></dt>
+              <dd>Nejdelší běh před ultramaratonem je krátký: pod 25&nbsp;km u&nbsp;50&nbsp;km a více, pod 30&nbsp;km u&nbsp;80&nbsp;km a více.</dd>
+              <dt id="w-15"><code>W-15</code></dt>
+              <dd>Intervaly do tří týdnů po ultramaratonu o&nbsp;délce 50&nbsp;km a více.</dd>
+              <dt id="w-16"><code>W-16</code></dt>
+              <dd>Problém s&nbsp;cílovým nebo maratonským tempem: cíl není rychlejší než váš výsledek, potřebuje víc času, nebo se vámi zadané výrazně rychlejší tempo používá od prvního týdne.</dd>
             </dl>
           </details>
         </section>
@@ -483,6 +505,11 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
           Tento projekt vznikl s&nbsp;velkou pomocí AI, stejně jako tréninkový plán na sezónu 2026, ze kterého
           vychází. Nápad s&nbsp;tabulkou k&nbsp;vybarvování pochází z&nbsp;autorova vlastního běhání a návrhy AI
           autor průběžně prověřoval; kde nesedly, odmítl je.
+        </p>
+        <p>
+          Tento nástroj jen spočítá tréninkový plán. Ani když ho budete dodržovat, nezaručuje, že dosáhnete svých
+          cílů, a upozornění nezachytí každé nereálné očekávání. Když například dnes uběhnete nejvýš 8&nbsp;km a
+          půlmaraton máte za měsíc, dlouhý běh se i&nbsp;tak prodlužuje jen postupně a na závod může zůstat krátký.
         </p>
         <p>Tabulky jsou rámec pro zdravé běžce, nenahrazují radu lékaře ani trenéra.</p>
       </footer>

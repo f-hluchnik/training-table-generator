@@ -207,4 +207,4 @@ def test_a_total_beginner_starts_strides_in_week_5_with_4_of_them():
 def test_a_plan_is_deterministic_and_keeps_the_schema(name):
     first = export(profile(name))
     assert first == export(profile(name))
-    assert first["schema_version"] == 6
+    assert first["schema_version"] == 7

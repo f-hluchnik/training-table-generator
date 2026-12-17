@@ -131,10 +131,11 @@ def test_specific_block_quality_by_race_type(distance_km, expected):
     ("distance_km", "expected"),
     # The loading weeks of each block: 6 weeks with a deload, the half's 4 with a deload, the 10 km's 3
     # with a deload (the 3:1 cycle runs on from the build).
-    [(42.195, [H, T, H, T]), (30, [H, T, H, T]), (21.0975, [H, T, H]), (10, [H, I]), (101, [H, I, H, T])],
+    [(42.195, [H, T, H, T]), (30, [H, T, H, T]), (21.0975, [H, T, H]), (10, [H, I]), (101, [H, H, H, T])],
 )
 def test_a_hilly_races_specific_block_alternates_hill_repeats_with_its_own_intensity(distance_km, expected):
-    """D-041: hills every other quality run; threshold instead of marathon pace."""
+    """D-041: hills every other quality run; threshold instead of marathon pace. D-082: a big hilly ultra
+    runs hills instead of intervals in its last weeks."""
     plan = plan_of(replace(MARATHON, distance_km=distance_km, hilly=True))
     assert quality_types([week for week in plan.weeks if week.kind is SPECIFIC]) == expected
 

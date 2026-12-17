@@ -69,6 +69,12 @@ HALF_MARATHON_KM = 21.0975
 RACE_DISTANCE_SLACK_KM = 0.1
 # [owner, S13] "Marathon distance or longer", counted from a round 42 km (D-059, D-062).
 MARATHON_OR_LONGER_FROM_KM = 42.0
+# [default, D-082] The ultra rules (recovery, intervals, long-run warning) start here; a "long ultra"
+# gets a longer recovery and needs a longer long run.
+BIG_ULTRA_FROM_KM = 50.0
+LONG_ULTRA_FROM_KM = 80.0
+# [default, D-082] No intervals in the weeks after a big ultra.
+NO_INTERVAL_WEEKS_AFTER_ULTRA = 3
 
 
 def round_km(km: float) -> int:
@@ -94,6 +100,9 @@ BEGINNER_MAINTENANCE_RULES = (
     "F and H go inside a run, once you can run it without walking.",
     "Easy means you can talk in full sentences. Slower is always fine.",
 )
+
+# [default, D-083] Added to the rules when a race has a goal time: the later paces are not yet earned.
+GOAL_PACE_RULE = "Goal paces assume you improve: if a session feels too hard, stay with the previous paces."
 
 # [default, coach S13] Added to the default rules, of either level, when a race is hilly (D-061).
 HILLY_RULE = "Hilly race: keep the H runs, and take long runs over rolling terrain to get used to up and down."
@@ -179,6 +188,8 @@ class Race:
     hilly: bool = False
     # A distance the runner aims to cover by the date, not an event: the sheet says GOAL (D-054).
     goal: bool = False
+    # The time the runner wants to run here: MP, T and I move towards it over the season (D-083).
+    goal_time: dt.timedelta | None = None
 
     @property
     def last_day(self) -> dt.date:
@@ -197,6 +208,10 @@ class Race:
     @property
     def is_marathon_or_longer(self) -> bool:
         return self.distance_km >= MARATHON_OR_LONGER_FROM_KM
+
+    @property
+    def is_big_ultra(self) -> bool:
+        return self.distance_km >= BIG_ULTRA_FROM_KM
 
     @property
     def is_key(self) -> bool:
@@ -250,6 +265,7 @@ class Load:
     beginner: bool = False  # the gentle rules of TRAINING_MODEL.md §11 (D-054)
     maintenance: bool = False  # no race: keep fit, TRAINING_MODEL.md §12 (D-075)
     grow_easy_runs: bool = False  # the easy runs may grow, as a mitigation (D-079)
+    advanced: bool = False  # more marathon pace in marathon long runs (D-084)
 
 
 @dataclass(frozen=True)
@@ -399,6 +415,9 @@ class WarningCode(StrEnum):
     BELOW_STARTING_LEVEL = "W-11"
     MARATHON_BASE = "W-12"
     LONG_EASY_RUNS = "W-13"
+    SHORT_ULTRA_LONG_RUN = "W-14"
+    INTERVALS_AFTER_ULTRA = "W-15"
+    GOAL_PACE = "W-16"
 
 
 @dataclass(frozen=True)
@@ -411,8 +430,26 @@ class PlanWarning:
 
 
 @dataclass(frozen=True)
+class PaceStage:
+    """The paces of a run of weeks: towards a goal time they move in steps (D-083)."""
+
+    first_week: int
+    last_week: int
+    paces: TrainingPaces
+
+
+@dataclass(frozen=True)
 class Plan:
     season: Season
     paces: TrainingPaces  # overrides applied
     weeks: tuple[Week, ...]
     warnings: tuple[PlanWarning, ...]  # all of them, ordered by week: layout, expansion and checks
+    # Empty when the paces are the same all season; else consecutive stages covering every week.
+    pace_stages: tuple[PaceStage, ...] = ()
+
+    def paces_at(self, week: int) -> TrainingPaces:
+        return paces_at(self.pace_stages, week, self.paces)
+
+
+def paces_at(stages: tuple[PaceStage, ...], week: int, otherwise: TrainingPaces) -> TrainingPaces:
+    return next((stage.paces for stage in stages if stage.first_week <= week <= stage.last_week), otherwise)

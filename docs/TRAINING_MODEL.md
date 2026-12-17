@@ -27,6 +27,8 @@ Every number here becomes a named constant in code, with the same tag (CLAUDE.md
 - **Input:** one recent race result. Defaults are derived with Daniels' VDOT model **[source 1, 2]**; any pace can be overridden.
 - **MP:** defaults to the race-equivalent marathon pace; a goal pace overrides it.
 
+- **Goal time** (D-083): `[[race]] goal_time` moves MP, T and I from the current VDOT to the goal's in at most 3 equal steps of at least 4 weeks **[default]**; the last starts with the race's specific block. Easy pace stays at the current fitness, and a pace given in `[paces]` stays fixed. More than one VDOT point per 6 weeks warns (W-16) **[default]**. A marathon goal is taken over 42.195 km.
+
 Implemented in `ttg.paces` (T-03). The fractions of VDOT are named constants:
 
 | Pace | Rule | Basis |
@@ -126,6 +128,14 @@ A flat race narrows to its own intensity here; the build weeks before it run H �
 
 Elevation (vertical metres) is out of scope in v1 (Q-5); it stays parked (Q-7).
 
+**Ultra rules (D-082)** **[default]**, for trained runners:
+- An ultra of 80 km or more gets 4 weeks of recovery instead of 3 **[source 19]**.
+- No intervals in the 3 weeks after an ultra of 50 km or more: threshold instead.
+- In the last 4 weeks of a hilly ultra's specific block, hill repeats replace intervals.
+- The long run grows as usual. A peak that stays short only warns (W-14); it is never forced up.
+
+**Advanced (D-084)** **[default]:** with `advanced = true` the MP finishes of marathon-specific long runs are 8, 10, 12 … up to 16 km **[source 23, 24]**, within the 90 min limit, instead of 6, 6, 8, 8 ….
+
 ### taper (ends with the race week)
 - **Marathon (2 weeks including race week):** about 70–75 % of peak volume, then 40–50 % in race week **[source 8]**. Intensity is kept short (e.g. T 6×1 km **[2026]**), and the last LR is about 60 % of the peak LR. 2026 did 69 % and 35 %: close to the guidance.
 - **Rule for every distance (D-030):** each taper week before the race week has T 6 × 1 km **[2026]**, 4 × 1 km before a race under 42 km **[default, S13]** (D-062), and a LR of 75 % of the peak since the last race **[default]**, 60 % in the week just before the race week **[source 8]**, without MP km. The race week keeps strides (S) **[source 23]** (D-033).
@@ -164,7 +174,7 @@ Default lengths in weeks, calibrated in T-04. A "2-week taper" in the sources is
 | 10 km | ≤ 10 km | 1 **[source 14]** | 3 **[default]** | 1 **[source 15]** |
 | half | ≤ half marathon | 2 **[source 14]** | 4 **[default]** | 2 **[source 15]** |
 | marathon | ≤ marathon | 2 **[source 13, 8; 2026]** | 6 **[source 16]** | 2 **[2026; source 9 is longer, see §4 recovery]** |
-| ultra | longer | 3 **[source 17, 18; 2026]** | 6 **[source 18]** | 3 **[source 19]** |
+| ultra | longer | 3 **[source 17, 18; 2026]** | 6 **[source 18]** | 3, from 80 km 4 **[source 19; D-082]** |
 
 - **Race type** from the distance, with 0.1 km slack so that 21.1 or 42.2 count as a half or a full marathon **[default]**.
 - **Taper:** the meta-analysis of Bosquet et al. found a two-week taper optimal **[source 13]**; coaching guides give 7–10 days for 10 km and 10–14 days for a half **[source 14]**. For ultras, coach-written 100 km plans use two taper weeks plus the race week **[source 17]**; Koop places the biggest training block 6–9 weeks before the race **[source 18]**, which leaves 3 weeks.
@@ -194,7 +204,7 @@ Before the first race: build weeks, then the specific block down to 0, then the 
 The taper stays ahead of the specific block: a week or two of race-specific work between two races builds little (Daniels wants at least 3 weeks per phase, **[source 16]**), while a taper week clearly pays **[source 13]**. When time is short, Daniels likewise keeps the final, race-specific phase ahead of the middle ones **[source 16]**.
 
 2026 check: ultra (week 17) → marathon (week 23) leaves 5 weeks in between.
-- **Defaults:** ultra B taper 2, recovery 3; the marathon's specific block becomes 1 week (step 2), with a warning.
+- **Defaults:** ultra B taper 2, recovery 4 (101 km); the marathon gets no specific block (step 2), with a warning.
 - **2026 plan:** recovery 2 + specific 2, and a 3-week ultra taper although the ultra was the B race. The reference season overrides these two lengths; the specific block then shrinks to 2 weeks with a warning. The phase blocks match the reference sheet (base 1–4, strength 5–8, volume 9–14, ultra 15–17, pivot 18–21, race 22–23): build 1–8, ultra specific 9–14, taper 15–17, recovery 18–19, marathon specific 20–21, taper 22–23. Only the labels differ (D-026).
 
 ## 6. Long-run caps [default]
@@ -229,6 +239,9 @@ Overrides above the cap are allowed and produce a warning.
 | W-11 | below a starting level | the first long run below what novice plans start from for the first week's target race: 10 km 5 km, half 6 km, marathon and ultra 10 km; suggests the beginner mode (D-054) | **[source 35, 36, 39]** |
 | W-12 | a beginner's marathon base | a beginner's plan for a marathon or longer whose biggest week stays under 30 km; the beginner's only warning, worded to encourage (D-054) | **[source 43]** |
 | W-13 | long easy runs | the easy runs of a week, fewer than 3 of them, each longer than 10 km; one warning from the first such week, suggesting one more run a week, `runs_per_week` + 1 (D-079) | **[owner]** |
+| W-14 | short long run before an ultra | longest run since the previous A or B race under 25 km (race of 50 km or more) or 30 km (80 km or more) (D-082) | default |
+| W-15 | intervals after an ultra | I within 3 weeks after a race of 50 km or more; only an override can do it (D-082) | default |
+| W-16 | goal pace | a goal time needing more than 1 VDOT point per 6 weeks, or no faster than the result; or a given `mp` more than 10 s/km faster than derived (D-083) | default |
 
 A beginner's plan has only W-12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; W-9 since S8; W-10 to W-12 since S11, W-13 since S15); `ttg.expand` merges them with W-1 and W-2 from the layout, so `Plan.warnings` holds them all. The progressions stay within W-6 and W-7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and W-7 also for a week too small even for I 3 × 3′ (D-057); W-9 fires only for overrides, as the hill progression holds within its limits.
 
