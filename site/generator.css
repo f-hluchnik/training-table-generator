@@ -305,12 +305,21 @@
 
 /* ---------------------------------------------------------------- on paper */
 
+/* A page margin of 0 leaves the browser no room for its own header and footer (date, address, page
+   number): Chrome and Edge print them only in the margin. The 8 mm margin is the body's padding instead,
+   so the sheet sits where the PDF's does (D-088). Safari ignores this; there the print dialog's own
+   option has to be off. */
 @page {
   size: A4 landscape;
-  margin: 8mm;
+  margin: 0;
 }
 
 @media print {
+  body {
+    box-sizing: border-box;
+    padding: 8mm;
+    box-decoration-break: clone; /* the margin on every page, not only around the whole sheet */
+  }
   .no-print {
     display: none !important;
   }

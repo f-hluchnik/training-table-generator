@@ -283,3 +283,6 @@ D-086. Text only, in `site/index.html` and `site/cs/index.html`.
 
 ### T-45 Stepped long-run build cap — in review
 D-087. `long_run.stepped_build_cap`, counter in `race_plan._Progress`; tests in `tests/test_expand.py`; docs in TRAINING_MODEL §6 and README.
+
+### T-46 Clean print from the browser — in review
+D-088. `generator.css` (`@page` margin 0, body padding in print), the hint on both generator pages.

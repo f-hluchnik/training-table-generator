@@ -55,7 +55,7 @@ const PHASE_FIELDS = ["taper_weeks", "specific_weeks", "recovery_weeks", "hilly"
 // The quality fields of a session without repetitions (strides, none).
 const REPETITION_FIELDS = ["quality.reps", "quality.minutes", "quality.km"];
 
-// The printed page, as the PDF's (D-028, D-049): A4 landscape, 8 mm margins; the rows shrink with the
+// The printed page, as the PDF's (D-028, D-049): A4 landscape, 8 mm margins (the body's padding, generator.css); the rows shrink with the
 // number of weeks, and the text with them. `chrome` is the title and the footer, with a margin for
 // error, measured on a printed sheet; `border` is what a row's line adds to it. The browser's rows
 // need a little less than the PDF's to fit 40 weeks on a page.
