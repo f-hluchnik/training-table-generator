@@ -242,6 +242,7 @@ class Paces:
     mp: Pace | None = None
     threshold: Pace | None = None
     interval: Pace | None = None
+    progress: bool = True  # MP, T and I move towards the goal times (D-089)
 
     def resolve(self) -> TrainingPaces:
         """The paces to use: each override where given, otherwise the derived default (D-005, D-015)."""
@@ -418,6 +419,7 @@ class WarningCode(StrEnum):
     SHORT_ULTRA_LONG_RUN = "W-14"
     INTERVALS_AFTER_ULTRA = "W-15"
     GOAL_PACE = "W-16"
+    GOAL_PACE_UNUSED = "W-17"
 
 
 @dataclass(frozen=True)

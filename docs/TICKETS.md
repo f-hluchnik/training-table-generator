@@ -281,11 +281,13 @@ D-085. The parser no longer rejects it; it labels the race and adds the hilly ru
 ### T-44 Explain how C races fit the long-run build — in review
 D-086. Text only, in `site/index.html` and `site/cs/index.html`.
 
-### T-45 Stepped long-run build cap — in review
+### T-45 Stepped long-run build cap — done
 D-087. `long_run.stepped_build_cap`, counter in `race_plan._Progress`; tests in `tests/test_expand.py`; docs in TRAINING_MODEL §6 and README.
 
-### T-46 Clean print from the browser — in review
+### T-46 Clean print from the browser — done
 D-088. `generator.css` (`@page` margin 0, body padding in print), the hint on both generator pages.
 
-### T-47 Paste a season file into the generator page — in review
+### T-47 Paste a season file into the generator page — done
 D-089. `spec.parse_season_text`, `web.generate_from_text` / `generate_text_json`, worker request `generateText`, the box on both generator pages; tests in `tests/test_web.py`.
+### T-48 Given paces are the current fitness; progress switch — in review
+D-090. `progression.py` (rewritten around `_Fitness`), `Paces.progress`, W-17, the checkbox on both generator pages, docs on both landing pages, README and TRAINING_MODEL; tests in `tests/test_goal_ultra_advanced.py` and `tests/test_web.py`.

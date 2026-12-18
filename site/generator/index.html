@@ -137,7 +137,7 @@
             <details class="fold" data-fold>
               <summary>Set the paces yourself</summary>
               <p class="hint">
-                Any pace you give replaces the one worked out from your result, in minutes and seconds per km.
+                Any pace you give is your current pace and replaces the one worked out from your result, in minutes and seconds per km.
               </p>
               <div class="grid">
                 <label class="field">
@@ -147,7 +147,7 @@
                 <label class="field">
                   <span>Marathon pace</span>
                   <input name="paces.mp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4:59" />
-                  <small>Only training for a marathon uses it. Your goal marathon pace goes here.</small>
+                  <small>Only training for a marathon uses it. Your marathon pace now; a goal time on the race moves it from here.</small>
                 </label>
                 <label class="field">
                   <span>Threshold</span>
@@ -159,6 +159,12 @@
                 </label>
               </div>
             </details>
+            <label class="choice">
+              <input name="paces.progress" type="checkbox" checked />
+              <span>
+                <strong>Let the paces rise towards my goal times.</strong> Untick to keep your current paces for the whole plan. Only races with a goal time matter.
+              </span>
+            </label>
           </fieldset>
 
           <details class="fold more" data-fold>

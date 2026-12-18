@@ -309,3 +309,10 @@ def test_the_page_gets_the_same_answer_for_a_pasted_file_as_for_the_form():
     from_text = json.loads(generate_text_json(season_toml(season_data(form)), TODAY.isoformat()))
     assert from_text == from_form
     assert json.loads(generate_text_json("weeks =\nstart = 1", TODAY.isoformat()))["error"].startswith("line 1")
+
+
+def test_an_unticked_progress_box_is_written_to_the_season_file_and_a_ticked_one_is_not():
+    off = season_data(a_form(paces={"progress": False}))
+    on = season_data(a_form(paces={"progress": True}))
+    assert off["paces"]["progress"] is False
+    assert "progress" not in on["paces"]
