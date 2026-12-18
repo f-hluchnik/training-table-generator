@@ -472,12 +472,12 @@
         "text": "T: 3×10′"
       },
       "long": {
-        "km": 16,
+        "km": 18,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "18 km"
       },
-      "planned_km": 34,
-      "note": "34"
+      "planned_km": 36,
+      "note": "36"
     },
     {
       "number": 8,
@@ -535,12 +535,12 @@
         "text": "S"
       },
       "long": {
-        "km": 12,
+        "km": 14,
         "mp_km": 0,
-        "text": "12 km"
+        "text": "14 km"
       },
-      "planned_km": 23,
-      "note": "23"
+      "planned_km": 25,
+      "note": "25"
     },
     {
       "number": 9,
@@ -598,12 +598,12 @@
         "text": "H: 8×1′"
       },
       "long": {
-        "km": 16,
+        "km": 18,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "18 km"
       },
-      "planned_km": 31,
-      "note": "31"
+      "planned_km": 33,
+      "note": "33"
     },
     {
       "number": 10,
@@ -651,9 +651,9 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          9
+          10
         ],
-        "text": "9"
+        "text": "10"
       },
       "quality": {
         "type": "I",
@@ -661,12 +661,12 @@
         "text": "I: 5×3′"
       },
       "long": {
-        "km": 16,
+        "km": 18,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "18 km"
       },
-      "planned_km": 33,
-      "note": "33"
+      "planned_km": 36,
+      "note": "36"
     },
     {
       "number": 11,
@@ -714,9 +714,9 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          9
+          10
         ],
-        "text": "9"
+        "text": "10"
       },
       "quality": {
         "type": "T",
@@ -724,12 +724,12 @@
         "text": "T: 4×8′"
       },
       "long": {
-        "km": 16,
+        "km": 18,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "18 km"
       },
-      "planned_km": 36,
-      "note": "36"
+      "planned_km": 39,
+      "note": "39"
     },
     {
       "number": 12,
@@ -777,9 +777,9 @@
       "phase_short": "bld.",
       "easy": {
         "km": [
-          9
+          10
         ],
-        "text": "9"
+        "text": "10"
       },
       "quality": {
         "type": "S",
@@ -787,12 +787,12 @@
         "text": "S"
       },
       "long": {
-        "km": 12,
+        "km": 14,
         "mp_km": 0,
-        "text": "12 km"
+        "text": "14 km"
       },
-      "planned_km": 24,
-      "note": "24"
+      "planned_km": 27,
+      "note": "27"
     },
     {
       "number": 13,
@@ -850,12 +850,12 @@
         "text": "H: 9×1′"
       },
       "long": {
-        "km": 16,
+        "km": 18,
         "mp_km": 0,
-        "text": "16 km"
+        "text": "18 km"
       },
-      "planned_km": 32,
-      "note": "32"
+      "planned_km": 34,
+      "note": "34"
     },
     {
       "number": 14,
@@ -913,12 +913,12 @@
         "text": "H: 5×2′"
       },
       "long": {
-        "km": 18,
+        "km": 20,
         "mp_km": 0,
-        "text": "18 km"
+        "text": "20 km"
       },
-      "planned_km": 34,
-      "note": "34"
+      "planned_km": 36,
+      "note": "36"
     },
     {
       "number": 15,
@@ -976,12 +976,12 @@
         "text": "T: 4×10′"
       },
       "long": {
-        "km": 20,
+        "km": 21,
         "mp_km": 0,
-        "text": "20 km"
+        "text": "21 km"
       },
-      "planned_km": 42,
-      "note": "42"
+      "planned_km": 43,
+      "note": "43"
     },
     {
       "number": 16,
@@ -1039,12 +1039,12 @@
         "text": "S"
       },
       "long": {
-        "km": 15,
+        "km": 16,
         "mp_km": 0,
-        "text": "15 km"
+        "text": "16 km"
       },
-      "planned_km": 28,
-      "note": "28"
+      "planned_km": 29,
+      "note": "29"
     },
     {
       "number": 17,
@@ -1258,7 +1258,7 @@
     {
       "code": "W-4",
       "week": null,
-      "message": "9 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+      "message": "11 of 19 weeks have a long run over half the week: consider 4 runs a week instead of 3 (runs_per_week = 4)"
     },
     {
       "code": "W-4",
@@ -1283,22 +1283,32 @@
     {
       "code": "W-4",
       "week": 8,
-      "message": "the long run is 52 % of the week's 23 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 56 % of the week's 25 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "W-4",
       "week": 9,
-      "message": "the long run is 52 % of the week's 31 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
+      "message": "the long run is 55 % of the week's 33 km (more than 50 %) — consider extending easy runs by 1–2 km if schedule allows to balance load"
     },
     {
       "code": "W-4",
-      "week": 14,
+      "week": 12,
+      "message": "the long run is 52 % of the week's 27 km (more than 50 %) — the easy runs are already 10 km or longer: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+    },
+    {
+      "code": "W-4",
+      "week": 13,
       "message": "the long run is 53 % of the week's 34 km (more than 50 %) — the easy runs are already 10 km or longer: consider 4 runs a week instead of 3 (runs_per_week = 4)"
     },
     {
       "code": "W-4",
+      "week": 14,
+      "message": "the long run is 56 % of the week's 36 km (more than 50 %) — the easy runs are already 10 km or longer: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+    },
+    {
+      "code": "W-4",
       "week": 16,
-      "message": "the long run is 54 % of the week's 28 km (more than 50 %) — the easy runs are already 10 km or longer: consider 4 runs a week instead of 3 (runs_per_week = 4)"
+      "message": "the long run is 55 % of the week's 29 km (more than 50 %) — the easy runs are already 10 km or longer: consider 4 runs a week instead of 3 (runs_per_week = 4)"
     },
     {
       "code": "W-4",

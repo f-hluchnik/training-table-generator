@@ -203,7 +203,7 @@ When there isn't enough time, blocks give way in this order, each one only as fa
 - **Intervals:** 5×3′ → 6×3′ → 5×4′ → 6×4′ → …, held at no more than 10 km or 8 % of the week at interval pace. A week too small even for 5×3′ gets fewer reps, down to 3×3′.
 - **Threshold:** 3×8′ → 3×10′ → 4×8′ → 4×10′ → 5×8′, at most 40′ in total.
 
-The long run grows by 2 km per loading week up to 75 % of the race's cap.
+The long run grows by 2 km per loading week up to 75 % of the race's cap; a cap held for four loading weeks then rises one step (2 km), up to 87.5 % (marathon: 24, 26, 28 km), so a long plan does not sit on one long run for months. The race-specific block reaches the full cap.
 
 **Deload week:** strides instead of the quality run, the long run at 75 % of the last one, lighter easy runs.
 

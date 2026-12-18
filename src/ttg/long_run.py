@@ -27,6 +27,12 @@ CAP_KM: Mapping[RaceType, int] = MappingProxyType(
 # race-specific block and long plans don't hold the full cap for months.
 BUILD_CAP_SHARE = 0.75
 
+# [default, D-087] A build cap held this many loading weeks rises by one growth step, up to this share of
+# the cap (marathon: 24, 26, 28 km): a long plan does not sit on one long run for months. Daniels advises
+# holding a load for about four weeks before raising it [source 25].
+BUILD_CAP_HOLD_WEEKS = 4
+MAX_BUILD_CAP_SHARE = 0.875
+
 # [default] A deload's long run: 75 % of the last loading week's (TRAINING_MODEL.md §4).
 DELOAD_SHARE = 0.75
 # Taper: the long run of the week before the race week is about 60 % of the peak
@@ -52,6 +58,12 @@ def cap(race_type: RaceType) -> int:
 
 def build_cap(race_type: RaceType) -> int:
     return round_km(BUILD_CAP_SHARE * CAP_KM[race_type])
+
+
+def stepped_build_cap(race_type: RaceType, weeks_held: int) -> int:
+    """The build cap after `weeks_held` loading weeks at the cap: one growth step per hold, to the maximum."""
+    maximum = round_km(MAX_BUILD_CAP_SHARE * CAP_KM[race_type])
+    return min(build_cap(race_type) + GROWTH_KM * (weeks_held // BUILD_CAP_HOLD_WEEKS), maximum)
 
 
 def grow(previous_km: int, cap_km: int) -> int:

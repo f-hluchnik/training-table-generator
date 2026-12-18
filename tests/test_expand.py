@@ -254,7 +254,17 @@ def test_long_run_grows_two_km_a_loading_week_up_to_the_build_cap():
 def test_long_run_reaches_the_full_cap_only_in_the_specific_block():
     weeks = plan_of(MARATHON).weeks
     specific = [week for week in weeks if week.kind in (SPECIFIC, DELOAD) and week.number >= FIRST_SPECIFIC]
-    assert long_run_kms(specific) == [26, 28, 30, 23, 32]
+    assert long_run_kms(specific) == [28, 30, 32, 24, 32]
+    assert max(long_run_kms([week for week in weeks if week.kind is BUILD])) < 32
+
+
+def test_a_build_cap_held_for_four_weeks_rises_by_a_step_up_to_28_km():
+    """D-087: a far-away marathon's build weeks hold 24 km for four loading weeks, then 26, then 28 at most."""
+    far_marathon = replace(MARATHON, date=date(2027, 12, 5))
+    loading = long_run_kms([week for week in plan_of(far_marathon).weeks if week.kind is BUILD])
+    assert loading.count(24) == 4
+    assert loading.index(24) < loading.index(26) < loading.index(28)
+    assert max(loading) == 28
 
 
 def test_every_marathon_specific_long_run_except_deloads_ends_with_mp_km():

@@ -91,6 +91,7 @@ class _Progress:
     peak_km: int | None = None  # the longest loading long run since the last race
     previous_peak_km: int | None = None  # the peak before the last race
     mp_long_runs: int = 0  # marathon-specific long runs with MP km so far
+    weeks_at_build_cap: int = 0  # build weeks since the last race that reached the build cap (D-087)
     previous_kind: WeekKind | None = None  # a bridge week follows a recovery block (D-050)
 
     def record_loading_long_run(self, km: int) -> None:
@@ -260,8 +261,11 @@ class RaceExpander:
         progress = self._progress
         if progress.long_run_km is not None:
             in_specific_block = kind is WeekKind.SPECIFIC
-            cap = long_run.cap(target.type) if in_specific_block else long_run.build_cap(target.type)
+            build_cap = long_run.stepped_build_cap(target.type, progress.weeks_at_build_cap)
+            cap = long_run.cap(target.type) if in_specific_block else build_cap
             km = long_run.grow(progress.long_run_km, cap)
+            if not in_specific_block and km >= build_cap:
+                progress.weeks_at_build_cap += 1
         else:
             km = self._first_long_run_km(target)
         progress.record_loading_long_run(km)
@@ -297,6 +301,7 @@ class RaceExpander:
         progress = self._progress
         progress.previous_peak_km = self._taper_peak()
         progress.peak_km = None
+        progress.weeks_at_build_cap = 0
         progress.long_run_km = None
         self._easy.finish_race()
 
