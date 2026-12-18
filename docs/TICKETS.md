@@ -291,3 +291,6 @@ D-088. `generator.css` (`@page` margin 0, body padding in print), the hint on bo
 D-089. `spec.parse_season_text`, `web.generate_from_text` / `generate_text_json`, worker request `generateText`, the box on both generator pages; tests in `tests/test_web.py`.
 ### T-48 Given paces are the current fitness; progress switch — in review
 D-090. `progression.py` (rewritten around `_Fitness`), `Paces.progress`, W-17, the checkbox on both generator pages, docs on both landing pages, README and TRAINING_MODEL; tests in `tests/test_goal_ultra_advanced.py` and `tests/test_web.py`.
+
+### T-49 Site: how the long run grows — in review
+D-087 on both landing pages: build limit, the step after four weeks, the specific block's full cap, with a table (EN and CS). The other behaviour of this session (goal paces, `progress`, W-16/W-17, C races, ultras, the paste box, the print hint) was documented with its own ticket.
