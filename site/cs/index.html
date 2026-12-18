@@ -335,9 +335,16 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" na km</span></dt>
               <dd>
                 Vlastní tempo místo spočítaného: lehký běh, maratonské tempo, prahové tempo, intervaly. Tempo
-                zadané tady platí od prvního týdne; pro cíl, ke kterému teprve směřujete, zadejte u&nbsp;závodu
-                <code>goal_time</code>. Prahové nebo maratonské tempo, které se od spočítaného výrazně liší, vyvolá
+                zadané tady je vaše <em>současné</em> tempo místo spočítaného a platí od prvního týdne. Má-li závod
+                <code>goal_time</code>, tempo zrychluje z&nbsp;vaší hodnoty na cílovou; hodnota, která je už rychlejší
+                než cílová, zůstává. Prahové nebo maratonské tempo, které se od spočítaného výrazně liší, vyvolá
                 upozornění.
+              </dd>
+              <dt><code>progress</code> <span>true nebo false, výchozí true</span></dt>
+              <dd>
+                Zda maratonské, prahové a intervalové tempo zrychlují k&nbsp;<code>goal_time</code> vašich závodů.
+                S&nbsp;<code>false</code> zůstanou celou sezónu na vašich současných tempech a cíl, který se od nich
+                liší, vyvolá upozornění. Bez <code>goal_time</code> se tempa nemění v&nbsp;obou případech.
               </dd>
             </dl>
 
@@ -494,7 +501,9 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <dt id="w-15"><code>W-15</code></dt>
               <dd>Intervaly do tří týdnů po ultramaratonu o&nbsp;délce 50&nbsp;km a více.</dd>
               <dt id="w-16"><code>W-16</code></dt>
-              <dd>Problém s&nbsp;cílovým nebo maratonským tempem: cíl není rychlejší než váš výsledek, potřebuje víc času, nebo se vámi zadané výrazně rychlejší tempo používá od prvního týdne.</dd>
+              <dd>Problém s&nbsp;cílovým nebo maratonským tempem: cíl není rychlejší než vaše současná forma, potřebuje víc času, nebo je vámi zadané maratonské tempo výrazně před vaším výsledkem.</dd>
+              <dt id="w-17"><code>W-17</code></dt>
+              <dd>Závod má <code>goal_time</code>, který se liší od vašich současných temp, ale <code>progress</code> je vypnuté, takže se tempa nemění.</dd>
             </dl>
           </details>
         </section>

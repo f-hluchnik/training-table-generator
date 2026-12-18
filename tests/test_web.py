@@ -273,3 +273,10 @@ def test_a_level_left_open_is_suggested_by_the_race_time_and_the_long_run(change
 def test_a_level_left_open_still_reports_the_regular_forms_error():
     with pytest.raises(SeasonError, match=r"^load.easy_run_km: missing"):
         generate(a_form(load={"long_run_km": "15"}), TODAY)
+
+
+def test_an_unticked_progress_box_is_written_to_the_season_file_and_a_ticked_one_is_not():
+    off = season_data(a_form(paces={"progress": False}))
+    on = season_data(a_form(paces={"progress": True}))
+    assert off["paces"]["progress"] is False
+    assert "progress" not in on["paces"]

@@ -568,3 +568,10 @@ Checked 18 Dec 2026 on the owner's 2027 season: the long run sat at 24 km for 12
 
 ### D-088 The printed page has no browser header or footer
 *Owner, 18 Dec 2026:* the browser's print adds its own date, address and page number around the sheet. Chrome and Edge print them only in the page margin, so `@page` has margin 0 and the 8 mm margin is the body's padding in print (`generator.css`); the sheet sits where it did. Safari ignores this, so the hint under the sheet tells the reader to switch "Headers and footers" off. Not provable from a headless run (it never prints them); checked there that the sheet sits where it did, on every page (`box-decoration-break: clone` repeats the padding on a second page). `ttg build` already gives a clean PDF.
+
+### D-090 Given paces are the current fitness; `[paces] progress` switches the rise on or off
+*Owner, 18 Dec 2026:* the model is: the race result sets the current fitness; a goal time sets the fitness to reach; a pace given in `[paces]` replaces the result's for that pace, so it is the current fitness for it; the paces rise by default; with no goal time nothing rises. *Replaces* the D-083 rule that a given pace stays fixed (`goal_time` was one day old; a file without it is unchanged, the 2026 reference plan is identical).
+- **Moves:** a derived pace moves in VDOT as before; a given pace moves in seconds per km from its value to the goal's pace for it, in the same steps and weeks. A given pace already faster than the goal's stays (W-16 names it).
+- **`[paces] progress = true|false`**, default true, the one new input; on the form a ticked box, ticked also in a form saved before it existed. False: no stages, the paces stay for the whole plan.
+- **Warnings:** W-16 (goal no faster than the current paces, or more than one VDOT point per 6 weeks; a given pace's gap is counted in the seconds a point is worth), W-17 new (a goal that differs from the current paces while progress is off). W-16's old case, a given `mp` more than 10 s/km ahead of the result, stays.
+- **Not done:** per pace different goal races for the given paces beyond the chain (each goal race moves them on from where the last left them).

@@ -148,7 +148,8 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 | `hilly` | `true`, `false` | `false` | A course where climbs, not a steady pace, decide the effort (trail, mountain): its race-specific block leans into hill repeats. |
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race or timed run; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it, as from a race. No race yet? Run 5 km on your own as fast as you can hold to the end and use that. |
-| `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Override a derived pace, from the first week on. For a goal you are still working towards, use `goal_time`. |
+| `[paces] progress` | `true`/`false` | `true` | Whether MP, T and I rise towards the races' `goal_time`; `false` keeps the current paces and W-17 warns about a goal that differs. |
+| `[paces] easy`, `mp`, `threshold`, `interval` | `"m:ss"` per km | derived | Your current pace in place of the derived one, from the first week on; with a `goal_time` it rises to the goal's pace (D-090). |
 | `[load] beginner` | `true`, `false` | `false` | Build up gently: about 1 km more a week (2 km steps for a long run of 10 km or more in the race-specific block), lighter weeks with a shorter long run, gentle intensity by effort (strides, fartlek, short hills, inside a run of at least 2 km), only warning W-12. A half marathon peaks at 18 km with enough other running; with 2 runs a week half of the build weeks are all easy; with 3 or more, an easy run takes a build step while the long run is more than half the week; a total beginner starts strides in week 5 and, towards at most 5 km, steps up every loading week (`docs/TRAINING_MODEL.md` §11). Makes `race_result`, `easy_run_km` and the race itself optional; without a race the plan works towards 5 km in 9 weeks. |
 | `[load] maintenance` | `true`, `false` | `false` | No race: a [plan for keeping fit](#maintenance-plan). Give no `[[race]]`. |
 | `[load] easy_run_km` | whole number ≥ 1 | required, except for a beginner | The length of an easy run. A beginner's easy runs grow, from ¾ of the long run if not given. |
@@ -266,6 +267,7 @@ Warnings never stop the build; they go to the terminal, not on the sheet. When W
 | W-14 | The longest run before an ultra is short: under 25 km for 50 km or more, under 30 km for 80 km or more. The plan is not stretched to fix it. |
 | W-15 | Intervals (added by an override) within three weeks after an ultra of 50 km or more. |
 | W-16 | The goal time needs more than one VDOT point every 6 weeks or is no faster than your result, or your own `mp` is more than 10 s/km faster than the result suggests. |
+| W-17 | A goal time differs from the current paces but `progress = false`. |
 
 ## How it works inside
 

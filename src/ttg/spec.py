@@ -200,6 +200,7 @@ def _parse_paces(table: "_Table | None", beginner: bool) -> Paces:
         mp=table.pace("mp"),
         threshold=table.pace("threshold"),
         interval=table.pace("interval"),
+        progress=table.boolean("progress", True),
     )
     table.close()
     return paces

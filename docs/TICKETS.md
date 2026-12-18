@@ -286,3 +286,6 @@ D-087. `long_run.stepped_build_cap`, counter in `race_plan._Progress`; tests in 
 
 ### T-46 Clean print from the browser — in review
 D-088. `generator.css` (`@page` margin 0, body padding in print), the hint on both generator pages.
+
+### T-48 Given paces are the current fitness; progress switch — in review
+D-090. `progression.py` (rewritten around `_Fitness`), `Paces.progress`, W-17, the checkbox on both generator pages, docs on both landing pages, README and TRAINING_MODEL; tests in `tests/test_goal_ultra_advanced.py` and `tests/test_web.py`.

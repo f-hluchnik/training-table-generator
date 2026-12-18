@@ -140,7 +140,7 @@
             <details class="fold" data-fold>
               <summary>Nastavit tempa ručně</summary>
               <p class="hint">
-                Tempo, které zadáte, nahradí to spočítané z&nbsp;výsledku; v&nbsp;minutách a sekundách na kilometr.
+                Tempo, které zadáte, je vaše současné a nahradí to spočítané z&nbsp;výsledku; v&nbsp;minutách a sekundách na kilometr.
               </p>
               <div class="grid">
                 <label class="field">
@@ -150,7 +150,7 @@
                 <label class="field">
                   <span>Maratonské</span>
                   <input name="paces.mp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4:59" />
-                  <small>Používá ho jen příprava na maraton. Sem patří cílové maratonské tempo.</small>
+                  <small>Používá ho jen příprava na maraton. Vaše maratonské tempo teď; cílový čas u&nbsp;závodu ho odsud posune.</small>
                 </label>
                 <label class="field">
                   <span>Prahové</span>
@@ -162,6 +162,12 @@
                 </label>
               </div>
             </details>
+            <label class="choice">
+              <input name="paces.progress" type="checkbox" checked />
+              <span>
+                <strong>Tempa nechat zrychlovat k&nbsp;cílovým časům.</strong> Odškrtněte, aby celý plán zůstal na vašich současných tempech. Týká se jen závodů s&nbsp;cílovým časem.
+              </span>
+            </label>
           </fieldset>
 
           <details class="fold more" data-fold>

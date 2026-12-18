@@ -169,6 +169,8 @@ def _load(form: Mapping[str, Any]) -> dict[str, Any]:
 def _paces(form: Mapping[str, Any], beginner: bool) -> dict[str, Any]:
     paces = _convert(form, "paces", {"easy": _text, "mp": _text, "threshold": _text, "interval": _text})
     result = _convert(form.get("race_result", {}), "paces.race_result", {"distance_km": _number, "time": _text})
+    if form.get("progress") is False:  # the default, true, is not written
+        paces["progress"] = False
     if beginner and not result:
         return paces
     return {"race_result": result, **paces}

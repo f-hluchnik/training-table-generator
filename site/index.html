@@ -317,7 +317,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 The time you want to run here. Marathon, threshold and interval paces then start at your current
                 ones and rise in a few steps, reaching the goal as the block aimed at this race begins; easy pace
                 stays. The paces by week are printed under the table. A and B races on flat courses up to a
-                marathon, not for beginners. A <code>[paces]</code> value you set yourself stays fixed.
+                marathon, not for beginners. A <code>[paces]</code> value you set yourself is your current pace and rises to the goal like the others; see <code>progress</code> below.
               </dd>
             </dl>
 
@@ -333,8 +333,16 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" per km</span></dt>
               <dd>
                 Set a pace yourself instead of the worked-out one: easy runs, marathon pace, threshold, intervals.
-                A pace set here is used from the first week; for a goal you are still working towards, give the race a
-                <code>goal_time</code> instead. A threshold or marathon pace far from the worked-out one gets a warning.
+                A pace set here is your <em>current</em> pace for it, in place of the one worked out from your result,
+                and is used from the first week. If a race has a <code>goal_time</code>, the pace rises from your value
+                to the goal's; a value already faster than the goal's stays. A threshold or marathon pace far from the
+                worked-out one gets a warning.
+              </dd>
+              <dt><code>progress</code> <span>true or false, default true</span></dt>
+              <dd>
+                Whether the marathon, threshold and interval paces rise towards the <code>goal_time</code> of your
+                races. With <code>false</code> they stay at your current paces for the whole season, and a goal that
+                differs from them gets a warning. Without a <code>goal_time</code> nothing rises either way.
               </dd>
             </dl>
 
@@ -489,7 +497,9 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <dt id="w-15"><code>W-15</code></dt>
               <dd>Intervals within three weeks after an ultra of 50&nbsp;km or more.</dd>
               <dt id="w-16"><code>W-16</code></dt>
-              <dd>A goal or marathon pace well ahead of your running result: the goal is no faster than it, needs more time, or a pace you set is used from the first week.</dd>
+              <dd>A goal or marathon pace well ahead of your current fitness: the goal is no faster than it, or needs more time, or a marathon pace you set is far ahead of your result.</dd>
+              <dt id="w-17"><code>W-17</code></dt>
+              <dd>A race has a goal time that differs from your current paces, but <code>progress</code> is off, so the paces do not move.</dd>
             </dl>
           </details>
         </section>

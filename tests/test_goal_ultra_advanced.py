@@ -65,11 +65,39 @@ def test_a_marathon_written_as_42_km_has_the_same_goal_pace():
     assert plan_of(replace(FAST_MARATHON, distance_km=42)).pace_stages[-1].paces.mp.format() == "4:44"
 
 
-def test_a_given_pace_stays_fixed_while_the_others_move():
-    threshold = Pace.parse("4:30")
+def test_a_given_pace_is_the_current_fitness_and_moves_to_the_goals_pace():
+    goal_threshold = plan_of(FAST_MARATHON).pace_stages[-1].paces.threshold
+    given = Pace(goal_threshold.seconds_per_km + 20)
+    stages = plan_of(FAST_MARATHON, paces=Paces(RACE_RESULT, threshold=given)).pace_stages
+    assert stages[0].paces.threshold == given
+    assert stages[-1].paces.threshold == goal_threshold
+    thresholds = [stage.paces.threshold.seconds_per_km for stage in stages]
+    assert thresholds == sorted(thresholds, reverse=True)
+
+
+def test_a_given_pace_ahead_of_the_goal_stays():
+    threshold = Pace.parse("3:30")
     plan = plan_of(FAST_MARATHON, paces=Paces(RACE_RESULT, threshold=threshold))
     assert {stage.paces.threshold for stage in plan.pace_stages} == {threshold}
     assert len({stage.paces.mp for stage in plan.pace_stages}) > 1
+    assert "threshold" in next(w.message for w in plan.warnings if w.code is WarningCode.GOAL_PACE)
+
+
+def test_without_progress_the_paces_stay_and_a_different_goal_warns():
+    plan = plan_of(FAST_MARATHON, paces=Paces(RACE_RESULT, progress=False))
+    assert plan.pace_stages == ()
+    assert WarningCode.GOAL_PACE_UNUSED in codes(plan)
+
+
+def test_without_progress_a_goal_equal_to_the_current_fitness_does_not_warn():
+    current = RACE_RESULT
+    race = replace(MARATHON, goal_time=timedelta(hours=current.time.total_seconds() / 3600))
+    plan = plan_of(replace(race, distance_km=current.distance_km), paces=Paces(RACE_RESULT, progress=False))
+    assert WarningCode.GOAL_PACE_UNUSED not in codes(plan)
+
+
+def test_a_season_without_goal_times_has_no_stages_whatever_progress_says():
+    assert plan_of(MARATHON, paces=Paces(RACE_RESULT, progress=False)).pace_stages == ()
 
 
 def test_the_sheet_shows_the_paces_by_week_and_says_they_are_not_yet_earned():

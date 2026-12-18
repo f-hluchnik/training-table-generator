@@ -27,7 +27,7 @@ Every number here becomes a named constant in code, with the same tag (CLAUDE.md
 - **Input:** one recent race result. Defaults are derived with Daniels' VDOT model **[source 1, 2]**; any pace can be overridden.
 - **MP:** defaults to the race-equivalent marathon pace; a goal pace overrides it.
 
-- **Goal time** (D-083): `[[race]] goal_time` moves MP, T and I from the current VDOT to the goal's in at most 3 equal steps of at least 4 weeks **[default]**; the last starts with the race's specific block. Easy pace stays at the current fitness, and a pace given in `[paces]` stays fixed. More than one VDOT point per 6 weeks warns (W-16) **[default]**. A marathon goal is taken over 42.195 km.
+- **Goal time** (D-083): `[[race]] goal_time` moves MP, T and I from the current VDOT to the goal's in at most 3 equal steps of at least 4 weeks **[default]**; the last starts with the race's specific block. Easy pace stays at the current fitness, and a pace given in `[paces]` is the current fitness for that pace: it moves in seconds per km from the given value to the goal's pace (a value already faster stays), D-090. `[paces] progress = false` keeps all paces and W-17 warns when a goal differs. More than one VDOT point per 6 weeks warns (W-16) **[default]**. A marathon goal is taken over 42.195 km.
 
 Implemented in `ttg.paces` (T-03). The fractions of VDOT are named constants:
 
@@ -241,7 +241,8 @@ Overrides above the cap are allowed and produce a warning.
 | W-13 | long easy runs | the easy runs of a week, fewer than 3 of them, each longer than 10 km; one warning from the first such week, suggesting one more run a week, `runs_per_week` + 1 (D-079) | **[owner]** |
 | W-14 | short long run before an ultra | longest run since the previous A or B race under 25 km (race of 50 km or more) or 30 km (80 km or more) (D-082) | default |
 | W-15 | intervals after an ultra | I within 3 weeks after a race of 50 km or more; only an override can do it (D-082) | default |
-| W-16 | goal pace | a goal time needing more than 1 VDOT point per 6 weeks, or no faster than the result; or a given `mp` more than 10 s/km faster than derived (D-083) | default |
+| W-17 | goal paces unused | a goal time differs from the current paces and `[paces] progress = false` (D-090) | default |
+| W-16 | goal pace | a goal time needing more than 1 VDOT point per 6 weeks, or no faster than the current fitness; or a given `mp` more than 10 s/km faster than derived (D-083) | default |
 
 A beginner's plan has only W-12 (§11). Warnings go to the command line, not on the sheet. Implemented in `ttg.checks` (T-07; W-9 since S8; W-10 to W-12 since S11, W-13 since S15); `ttg.expand` merges them with W-1 and W-2 from the layout, so `Plan.warnings` holds them all. The progressions stay within W-6 and W-7 (T at 40′, I within Daniels' limit, D-030), so those two fire only for overrides, and W-7 also for a week too small even for I 3 × 3′ (D-057); W-9 fires only for overrides, as the hill progression holds within its limits.
 
