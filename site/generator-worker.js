@@ -2,6 +2,7 @@
 // on request. The page can stop this worker if a build takes too long, and nothing else is lost.
 
 let generateJson;
+let generateTextJson;
 
 // The package is a plain wheel with the core and `ttg.web`; no dependency is needed (the Typst
 // compiler only draws the PDF).
@@ -13,12 +14,15 @@ async function load({ pyodideUrl, wheelUrl }) {
   const { loadPyodide } = await import(`${pyodideUrl}pyodide.mjs`);
   const pyodide = await loadPyodide({ indexURL: pyodideUrl });
   pyodide.unpackArchive(await wheel, "wheel");
-  generateJson = pyodide.pyimport("ttg.web").generate_json;
+  const web = pyodide.pyimport("ttg.web");
+  generateJson = web.generate_json;
+  generateTextJson = web.generate_text_json;
 }
 
 const requests = {
   load,
   generate: ({ form, today }) => generateJson(form, today),
+  generateText: ({ seasonText, today }) => generateTextJson(seasonText, today),
 };
 
 // Every request has an id; the answer carries it back, as `result` or as `error`.

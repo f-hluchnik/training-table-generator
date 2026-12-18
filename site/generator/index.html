@@ -340,6 +340,21 @@
           </div>
         </template>
 
+        <details class="paste no-print" id="paste">
+          <summary>I already have a season file</summary>
+          <p class="hint">
+            Paste the text of a <code>.toml</code> season file, for example the one you saved from an earlier sheet,
+            or choose the file. It is checked the way <code>ttg build</code> checks it. The form above is not used
+            or changed.
+          </p>
+          <label class="field">
+            <span>Season file, or choose it:</span>
+            <input id="season-file-input" type="file" accept=".toml,text/plain" />
+          </label>
+          <textarea id="season-text" rows="12" spellcheck="false" aria-label="The season file's text"></textarea>
+          <button id="paste-build" type="button">Build the sheet</button>
+        </details>
+
         <div class="result" id="result" tabindex="-1">
           <div class="problem no-print" role="alert" hidden>
             <p><strong>Please check this:</strong> <span class="message" lang="en"></span></p>
