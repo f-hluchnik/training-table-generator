@@ -347,7 +347,8 @@ def fast_manual_mp(plan: Plan) -> Iterator[PlanWarning]:
             WarningCode.GOAL_PACE,
             None,
             f"marathon pace {paces.mp.format()} is {lead:.0f} s/km faster than {derived.format()}, what your race "
-            "result suggests, and is used from the first week: if it is a pace to work towards, remove mp and give the race a goal_time",
+            "result suggests, and is used from the first week: "
+            "if it is a pace to work towards, remove mp and give the race a goal_time",
         )
 
 
