@@ -462,6 +462,41 @@ long_run_km = 15                <span class="comment"># your long run now</span>
             </p>
           </details>
 
+          <details id="long-run">
+            <summary><h3>How the long run grows</h3></summary>
+            <p>
+              The long run grows by 2&nbsp;km in each loading week (a recovery week is shorter, and the weeks
+              before and after a race follow it). Before the race-specific block it stops at a build limit, so a
+              long plan does not spend its length on the longest runs. A limit held for four loading weeks then
+              rises by one step of 2&nbsp;km, up to a higher one. Longer than that is not worth it before the
+              block: for a marathon, 28&nbsp;km is already about two and a half hours at an easy pace. The
+              race-specific block then goes up to the longest long run in the table above.
+            </p>
+            <div class="table-scroll">
+              <table class="defaults">
+                <thead>
+                  <tr>
+                    <th scope="col">Race</th>
+                    <th scope="col">Build limit</th>
+                    <th scope="col">After four weeks at it, up to</th>
+                    <th scope="col">Race-specific block</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">up to 10&nbsp;km</th><td>12&nbsp;km</td><td>14&nbsp;km</td><td>16&nbsp;km</td></tr>
+                  <tr><th scope="row">half marathon</th><td>16&nbsp;km</td><td>18&nbsp;km</td><td>21&nbsp;km</td></tr>
+                  <tr><th scope="row">marathon</th><td>24&nbsp;km</td><td>28&nbsp;km</td><td>32&nbsp;km</td></tr>
+                  <tr><th scope="row">ultra</th><td>30&nbsp;km</td><td>35&nbsp;km</td><td>40&nbsp;km</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The long run is never lengthened by more than the safe step, whatever lies ahead: a long run that is
+              too short for an ultra only gets a warning (W-14). A race that takes the place of a long run counts as
+              that week&rsquo;s long run; see <code>priority</code> above.
+            </p>
+          </details>
+
           <details id="warnings">
             <summary><h3>What the warnings mean</h3></summary>
             <p>Warnings never stop the build. Each starts with a code. When <code>W-4</code> or <code>W-10</code> hits a third or more of the weeks, one more warning about the whole plan says what you could change.</p>
