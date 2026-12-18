@@ -280,3 +280,6 @@ D-085. The parser no longer rejects it; it labels the race and adds the hilly ru
 
 ### T-44 Explain how C races fit the long-run build — in review
 D-086. Text only, in `site/index.html` and `site/cs/index.html`.
+
+### T-45 Stepped long-run build cap — in review
+D-087. `long_run.stepped_build_cap`, counter in `race_plan._Progress`; tests in `tests/test_expand.py`; docs in TRAINING_MODEL §6 and README.

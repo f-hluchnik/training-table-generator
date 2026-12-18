@@ -216,9 +216,9 @@ The taper stays ahead of the specific block: a week or two of race-specific work
 | marathon | 32 km | Daniels' long-run cap **[source 10]** |
 | ultra | 40 km | **[2026]** |
 
-The cap is reached in the race-specific block. Build weeks stop at 75 % of it (marathon: 24 km), so long plans peak near the race instead of holding the full cap for months **[default, owner S5]**. The cap of a week is that of the next A or B race (after the last one: the last one).
+The cap is reached in the race-specific block. Build weeks stop at 75 % of it (marathon: 24 km), so long plans peak near the race instead of holding the full cap for months **[default, owner S5]**. A build cap held for 4 loading weeks rises by one step (2 km), up to 87.5 % of the cap (marathon: 24, 26, 28 km) **[default, D-087]**. The cap of a week is that of the next A or B race (after the last one: the last one).
 
-A long plan holds the build cap for weeks (test-2027: 24 km in weeks 9–24). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; W-4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
+A long plan no longer holds one build cap for months: each four loading weeks at the cap add a step (test-2027: 24, 26, 28 km before the race-specific block). That fits Daniels' advice to hold a load for about four weeks before raising it, and 24 km at easy pace (2 h 15 at 5:37) stays inside his 150-minute long-run limit **[source 25]**. With 4 runs a week the long run is 40–45 % of the week, above Daniels' 25–30 % **[source 25]**; W-4 warns above 50 %, and `runs_per_week = 5` brings it near a third (D-016). The marathon's 32 km peak (3 h at 5:37) is at the upper end of the 2.5–3 h that summaries of Daniels give **[source 25]**.
 
 Overrides above the cap are allowed and produce a warning.
 

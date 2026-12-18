@@ -562,3 +562,6 @@ A flag beside `beginner`, not a `level` field, so existing season files stay val
 
 ### D-086 A long C race takes its week in the long-run build, which then continues from it
 Checked 18 Dec 2026 on the 2027 season: a C race of half marathon or more in a loading week leaves the build one step (2 km) behind; one up to 10 km, or one in a deload week, changes nothing. *Owner, after the coach's view:* keep it. A hard race is not an easy long run, so the progression continues from the last long run actually run, not from the calendar. A short peak before an ultra is for W-14 to flag. Explained on the site.
+
+### D-087 A build cap held for four loading weeks rises by a step
+Checked 18 Dec 2026 on the owner's 2027 season: the long run sat at 24 km for 12 weeks before the marathon block. *Coach's view:* a long run held for about four weeks is absorbed and should rise (Daniels, source 25). **Rule:** every 4 loading weeks at the build cap add one growth step (2 km), up to 87.5 % of the race cap (marathon 28 km); the specific block still reaches the full cap. Constants `BUILD_CAP_HOLD_WEEKS`, `MAX_BUILD_CAP_SHARE` in `long_run.py`. The 2026 reference plan is unchanged; the test-2027 and intermediate/advanced profile snapshots changed. No new input.
