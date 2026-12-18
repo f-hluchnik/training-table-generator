@@ -559,3 +559,6 @@ A flag beside `beginner`, not a `level` field, so existing season files stay val
 
 ### D-085 `hilly` is allowed on a C race
 *Owner:* for simplification. A C race has no phases, so the flag changes nothing in the training: it labels the race on the sheet (`C, hilly`) and adds the hilly rule line. Supersedes the "not on C races" part of D-041.
+
+### D-086 A long C race takes its week in the long-run build, which then continues from it
+Checked 18 Dec 2026 on the 2027 season: a C race of half marathon or more in a loading week leaves the build one step (2 km) behind; one up to 10 km, or one in a deload week, changes nothing. *Owner, after the coach's view:* keep it. A hard race is not an easy long run, so the progression continues from the last long run actually run, not from the calendar. A short peak before an ultra is for W-14 to flag. Explained on the site.

@@ -277,3 +277,6 @@ The ticket is a title only: no requirement and no done-criterion. *Owner, S7:* k
 
 ### T-43 `hilly` on C races — in review
 D-085. The parser no longer rejects it; it labels the race and adds the hilly rule line.
+
+### T-44 Explain how C races fit the long-run build — in review
+D-086. Text only, in `site/index.html` and `site/cs/index.html`.
