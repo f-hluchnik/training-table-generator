@@ -69,13 +69,18 @@ def load_season(path: Path) -> Season:
     except UnicodeDecodeError as error:
         raise SeasonError(f"{path}: not a UTF-8 text file ({error.reason} at byte {error.start})") from None
     try:
-        data = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
-        raise SeasonError(f"{path}: {_describe_toml_error(text, error)}") from None
-    try:
-        return parse_season(data)
+        return parse_season_text(text)
     except SeasonError as error:
         raise SeasonError(f"{path}: {error}") from None
+
+
+def parse_season_text(text: str) -> Season:
+    """Read and validate the text of a season file; an error names the line or the field."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise SeasonError(_describe_toml_error(text, error)) from None
+    return parse_season(data)
 
 
 def parse_season(data: dict[str, Any]) -> Season:

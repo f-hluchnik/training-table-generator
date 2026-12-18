@@ -19,7 +19,7 @@ from ttg.calendar import plan_calendar
 from ttg.expand import expand
 from ttg.export import export
 from ttg.model import Season, SeasonError, WarningCode
-from ttg.spec import parse_season
+from ttg.spec import parse_season, parse_season_text
 
 # Reads one typed value from the text of a form field; the second argument is the field's path, for errors.
 Converter = Callable[[str, str], Any]
@@ -43,11 +43,20 @@ def generate(form: Mapping[str, Any], today: dt.date) -> Generated:
     """Build the plan for a filled-in form. Raises `SeasonError` for an invalid form."""
     form = _with_level(form, today)
     data = season_data(form)
-    season = parse_season(data)
+    return _generated(parse_season(data), season_toml(data), today)
+
+
+def generate_from_text(text: str, today: dt.date) -> Generated:
+    """Build the plan for a season file the visitor pasted (T-47); the same checks as the command line's
+    and as the form's. The file is shown back as it was pasted. Raises `SeasonError` for an invalid file."""
+    return _generated(parse_season_text(text), text, today)
+
+
+def _generated(season: Season, toml: str, today: dt.date) -> Generated:
     if season.load.beginner:
         season = with_a_goal(season, today)
     _check_length(season, today)
-    return Generated(plan=export(expand(season, today)), season_toml=season_toml(data), beginner=season.load.beginner)
+    return Generated(plan=export(expand(season, today)), season_toml=toml, beginner=season.load.beginner)
 
 
 def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
@@ -95,8 +104,17 @@ def _check_length(season: Season, today: dt.date) -> None:
 def generate_json(form_json: str, today: str) -> str:
     """`generate` for the page: a JSON form and an ISO date in, `{"plan", "season_toml", "beginner"}` or
     `{"error"}` out."""
+    return _reply(lambda: generate(json.loads(form_json), dt.date.fromisoformat(today)))
+
+
+def generate_text_json(season_text: str, today: str) -> str:
+    """`generate_from_text` for the page, with the same answer as `generate_json`."""
+    return _reply(lambda: generate_from_text(season_text, dt.date.fromisoformat(today)))
+
+
+def _reply(build: Callable[[], Generated]) -> str:
     try:
-        generated = generate(json.loads(form_json), dt.date.fromisoformat(today))
+        generated = build()
     except SeasonError as error:
         return json.dumps({"error": str(error)})
     return json.dumps({"plan": generated.plan, "season_toml": generated.season_toml, "beginner": generated.beginner})

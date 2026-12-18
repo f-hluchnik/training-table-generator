@@ -351,6 +351,21 @@
           </div>
         </template>
 
+        <details class="paste no-print" id="paste">
+          <summary>Už mám soubor sezóny</summary>
+          <p class="hint">
+            Vložte text souboru sezóny <code>.toml</code>, třeba toho, který jste si uložili u dřívější tabulky,
+            nebo soubor vyberte. Zkontroluje se tak, jak ho kontroluje <code>ttg build</code>. Formulář výše se
+            nepoužije ani nezmění.
+          </p>
+          <label class="field">
+            <span>Soubor sezóny, nebo ho vyberte:</span>
+            <input id="season-file-input" type="file" accept=".toml,text/plain" />
+          </label>
+          <textarea id="season-text" rows="12" spellcheck="false" aria-label="Text souboru sezóny"></textarea>
+          <button id="paste-build" type="button">Vytvořit tabulku</button>
+        </details>
+
         <div class="result" id="result" tabindex="-1">
           <div class="problem no-print" role="alert" hidden>
             <p><strong>Zkontrolujte prosím:</strong> <span class="message" lang="en"></span></p>
