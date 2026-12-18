@@ -72,6 +72,9 @@ const lists = { race: document.getElementById("races"), override: document.getEl
 const templates = { race: document.getElementById("race-template"), override: document.getElementById("override-template") };
 const result = document.getElementById("result");
 const status = document.getElementById("status");
+const seasonText = document.getElementById("season-text");
+const seasonFileInput = document.getElementById("season-file-input");
+const pasteBuild = document.getElementById("paste-build");
 
 // --- the form's values --------------------------------------------------------
 
@@ -302,6 +305,13 @@ async function generate(values) {
   return JSON.parse(reply);
 }
 
+// A season file the visitor pasted (T-47): the same answer as the form's.
+async function generateFromText(seasonFileText) {
+  await loadGenerator();
+  const request = { kind: "generateText", seasonText: seasonFileText, today: today() };
+  return JSON.parse(await send(request, GENERATE_TIMEOUT_MS));
+}
+
 function today() {
   const now = new Date();
   const pad = (number) => String(number).padStart(2, "0");
@@ -323,6 +333,7 @@ function clearOutcome() {
 
 // A message is about what was typed when it came; a changed form is a new question.
 form.addEventListener("input", clearOutcome);
+seasonText.addEventListener("input", clearOutcome);
 
 // The input a message is about: its path, as `race[2].date` or `overrides.13.quality.reps`.
 function inputFor(path) {
@@ -338,13 +349,14 @@ function inputFor(path) {
   return control(form, path);
 }
 
-function showProblem(message) {
+// `fromForm` is false for a pasted file, whose message must not mark a field of the form.
+function showProblem(message, fromForm = true) {
   const problem = result.querySelector(".problem");
   // The messages come from the generator, in English, and name the field as the season file does.
   problem.querySelector(".message").textContent = message;
   problem.hidden = false;
   const path = message.match(/^([\w.[\]]+): /)?.[1];
-  const input = path && inputFor(path);
+  const input = fromForm && path && inputFor(path);
   if (input) {
     input.setAttribute("aria-invalid", "true");
     input.closest("details")?.setAttribute("open", "");
@@ -423,29 +435,44 @@ result.querySelector(".print").addEventListener("click", () => window.print());
 
 // --- the form is sent ---------------------------------------------------------
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// Builds a sheet with `makeReply` and shows it, or what went wrong. The form is kept and its level
+// updated only for a sheet that came from the form (`fromForm`).
+async function build(button, makeReply, fromForm) {
   clearOutcome();
   setStatus(text.building);
-  const submit = form.querySelector('button[type="submit"]');
-  submit.disabled = true;
+  button.disabled = true;
   try {
-    const reply = await generate(withRaceNames(collect()));
-    if (reply.error) showProblem(reply.error);
+    const reply = await makeReply();
+    if (reply.error) showProblem(reply.error, fromForm);
     else {
-      // The level the plan was made for, also when the generator chose it.
-      write(control(form, LEVEL), reply.beginner);
-      syncLevel();
-      save(collect());
+      if (fromForm) {
+        // The level the plan was made for, also when the generator chose it.
+        write(control(form, LEVEL), reply.beginner);
+        syncLevel();
+        save(collect());
+      }
       showResult(reply);
     }
   } catch (error) {
     console.error(error);
     result.querySelector(error instanceof TimedOut ? ".slow" : ".failure").hidden = false;
   } finally {
-    submit.disabled = false;
+    button.disabled = false;
     setStatus("");
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  build(form.querySelector('button[type="submit"]'), () => generate(withRaceNames(collect())), true);
+});
+
+pasteBuild.addEventListener("click", () => build(pasteBuild, () => generateFromText(seasonText.value), false));
+
+seasonFileInput.addEventListener("change", async () => {
+  const [file] = seasonFileInput.files;
+  if (file) seasonText.value = await file.text();
+  clearOutcome();
 });
 
 // --- the page starts ----------------------------------------------------------

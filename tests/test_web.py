@@ -13,9 +13,10 @@ from datetime import date
 import pytest
 
 from ttg.expand import expand
+from ttg.export import export
 from ttg.model import SeasonError
 from ttg.spec import load_season, parse_season
-from ttg.web import MAX_WEEKS, generate, generate_json, season_data, season_toml
+from ttg.web import MAX_WEEKS, generate, generate_from_text, generate_json, generate_text_json, season_data, season_toml
 
 from support import FIXTURES, SEASONS, TODAY
 
@@ -273,3 +274,38 @@ def test_a_level_left_open_is_suggested_by_the_race_time_and_the_long_run(change
 def test_a_level_left_open_still_reports_the_regular_forms_error():
     with pytest.raises(SeasonError, match=r"^load.easy_run_km: missing"):
         generate(a_form(load={"long_run_km": "15"}), TODAY)
+
+
+# --- a pasted season file (T-47) ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", sorted(SEASONS.glob("*.toml")), ids=lambda path: path.name)
+def test_a_pasted_season_file_gives_the_plan_of_the_command_line(path):
+    text = path.read_text(encoding="utf-8")
+    generated = generate_from_text(text, TODAY)
+    assert generated.plan == export(expand(load_season(path), TODAY))
+    assert generated.season_toml == text  # shown back as it was pasted
+
+
+def test_a_pasted_file_with_a_toml_error_names_the_line():
+    with pytest.raises(SeasonError, match=r'^line 2 "weeks =": invalid TOML'):
+        generate_from_text("start = 2027-05-03\nweeks = \n", TODAY)
+
+
+def test_a_pasted_file_is_validated_like_a_season_file():
+    with pytest.raises(SeasonError, match=r"^paces\.race_result\.distance_km: missing"):
+        generate_from_text(season_toml(season_data(a_form(paces={}))), TODAY)
+
+
+def test_a_pasted_file_is_as_long_as_the_page_allows():
+    text = season_toml(season_data(a_form(start="", weeks=str(MAX_WEEKS + 1))))
+    with pytest.raises(SeasonError, match="this page makes plans of up to"):
+        generate_from_text(text, TODAY)
+
+
+def test_the_page_gets_the_same_answer_for_a_pasted_file_as_for_the_form():
+    form = a_form()
+    from_form = json.loads(generate_json(json.dumps(form), TODAY.isoformat()))
+    from_text = json.loads(generate_text_json(season_toml(season_data(form)), TODAY.isoformat()))
+    assert from_text == from_form
+    assert json.loads(generate_text_json("weeks =\nstart = 1", TODAY.isoformat()))["error"].startswith("line 1")

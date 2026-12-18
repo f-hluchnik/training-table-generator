@@ -286,3 +286,6 @@ D-087. `long_run.stepped_build_cap`, counter in `race_plan._Progress`; tests in 
 
 ### T-46 Clean print from the browser — in review
 D-088. `generator.css` (`@page` margin 0, body padding in print), the hint on both generator pages.
+
+### T-47 Paste a season file into the generator page — in review
+D-089. `spec.parse_season_text`, `web.generate_from_text` / `generate_text_json`, worker request `generateText`, the box on both generator pages; tests in `tests/test_web.py`.

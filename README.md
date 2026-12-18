@@ -316,7 +316,7 @@ The tests include two acceptance tests on the reference seasons:
 
 After a change to the template or to the plan's content, look at a rendered page, not only at the tests.
 
-**The online form** (`site/generator/`, Czech in `site/cs/generator/`) runs `ttg.web` in the browser under [Pyodide](https://pyodide.org), loaded from a CDN (several MB, so it needs a connection), and draws the sheet with `site/sheet-render.js`. The Pages workflow builds the package as `site/ttg.whl`; to try the page on your machine:
+**The online form** (`site/generator/`, Czech in `site/cs/generator/`) runs `ttg.web` in the browser under [Pyodide](https://pyodide.org), loaded from a CDN (several MB, so it needs a connection), and draws the sheet with `site/sheet-render.js`. A season file saved from an earlier sheet can be pasted into the box under the form (or chosen as a file): it is checked like `ttg build` checks it and the form is left alone (D-089). The Pages workflow builds the package as `site/ttg.whl`; to try the page on your machine:
 
 ```sh
 pip wheel . --no-deps -w wheel && cp wheel/ttg-*.whl site/ttg.whl   # git-ignored

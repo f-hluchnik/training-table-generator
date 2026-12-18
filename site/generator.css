@@ -293,6 +293,27 @@
   font-weight: 400;
   line-height: 1.2;
 }
+.paste {
+  max-width: var(--measure);
+  margin: 1.5rem 0 0;
+}
+.paste > summary {
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.paste textarea {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  resize: vertical;
+}
 .season-file {
   max-width: var(--measure);
   margin: 1.5rem 0 0;
