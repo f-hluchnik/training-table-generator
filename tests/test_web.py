@@ -135,7 +135,6 @@ def test_a_whole_number_of_km_stays_an_integer():
             "load.runs_per_week: must be at most 6",
         ),
         (a_form(weeks="20"), "weeks: give either start or weeks, not both"),
-        (a_form(race=[MARATHON | {"priority": "C", "hilly": True}]), "race[1].hilly"),
         (a_form(overrides=[{"week": "x", "note": "n"}]), 'overrides[1].week: expected a whole number, got "x"'),
         (a_form(overrides=[{"note": "no week"}]), "overrides[1].week: missing (required)"),
         (

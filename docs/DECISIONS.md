@@ -556,3 +556,6 @@ New input, optional. *Owner:* paces should progress from the current ones to the
 
 ### D-084 `[load] advanced`
 A flag beside `beginner`, not a `level` field, so existing season files stay valid. It changes only the MP km of marathon long runs.
+
+### D-085 `hilly` is allowed on a C race
+*Owner:* for simplification. A C race has no phases, so the flag changes nothing in the training: it labels the race on the sheet (`C, hilly`) and adds the hilly rule line. Supersedes the "not on C races" part of D-041.

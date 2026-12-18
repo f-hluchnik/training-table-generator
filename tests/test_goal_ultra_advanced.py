@@ -13,6 +13,7 @@ from ttg.model import (
     Load,
     LongRun,
     Paces,
+    Priority,
     Race,
     SeasonError,
     Session,
@@ -161,3 +162,11 @@ def test_advanced_does_not_go_with_beginner():
     data["load"] |= {"advanced": True, "beginner": True}
     with pytest.raises(SeasonError, match=r"load\.advanced"):
         parse_season(data)
+
+
+def test_a_c_race_may_be_hilly_and_changes_only_its_label():
+    c_race = replace(Race("Trail", date(2027, 4, 17), 18, priority=Priority.C), hilly=True)
+    plain = plan_of(replace(c_race, hilly=False), ULTRA)
+    hilly = plan_of(c_race, ULTRA)
+    assert [w.long_run_km for w in plain.weeks] == [w.long_run_km for w in hilly.weeks]
+    assert export(hilly)["footer"]["races"][0]["details"] == "C, hilly"
