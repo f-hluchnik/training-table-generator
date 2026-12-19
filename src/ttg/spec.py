@@ -174,8 +174,8 @@ def _check_goal_times(races: tuple[Race, ...], load: Load) -> None:
             _fail(where, "the beginner plan has no paces to move towards a goal")
         if not race.is_key:
             _fail(where, "give it to an A or B race, not a C race")
-        if race.hilly or race.type is RaceType.ULTRA:
-            _fail(where, "a goal time needs a flat race up to a marathon: there is no pace to derive otherwise")
+        if race.type is RaceType.ULTRA:
+            _fail(where, "a goal time needs a race up to a marathon: there is no pace to derive for an ultra")
 
 
 def _check_unique_names(races: list[Race], tables: list["_Table"]) -> None:
