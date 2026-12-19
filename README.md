@@ -306,7 +306,7 @@ All logic is in Python. The Typst template only lays out `plan.json`, which alre
 Work in the activated virtual environment. Before committing, run what CI (GitHub Actions, Python 3.11 and 3.12) runs:
 
 ```sh
-ruff check && ruff format --check && mypy && pytest
+ruff check && ruff format --check && mypy && pytest   # once: playwright install chromium, for tests/test_page.py
 ```
 
 `ruff format` fixes the formatting. CI also builds both reference seasons and keeps their PDFs as a build artefact.

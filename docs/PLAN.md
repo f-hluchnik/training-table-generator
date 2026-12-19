@@ -55,7 +55,7 @@ Modules of the package `ttg`. Everything marked *pure* follows D-013.
 
 **Errors vs warnings:** invalid input (unparsable date, start after the last race, negative km) is an error and nothing is built. Questionable input is a warning, and the plan is still built.
 
-**Dependencies:** `typst` from PyPI (pinned; the Typst compiler bundled, no separate install). For development: `pytest`, and `ruff` and `mypy`, pinned, which CI runs (D-040). Nothing else. Python ≥ 3.11, in a virtual environment (D-011).
+**Dependencies:** `typst` from PyPI (pinned; the Typst compiler bundled, no separate install). For development: `pytest`, and `ruff` and `mypy`, pinned, which CI runs (D-040), and `playwright`, pinned, for the page tests in a headless Chromium (D-092; `playwright install chromium` once). Nothing else. Python ≥ 3.11, in a virtual environment (D-011).
 
 ## 4. Data contracts
 

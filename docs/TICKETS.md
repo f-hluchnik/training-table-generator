@@ -295,5 +295,7 @@ D-090. `progression.py` (rewritten around `_Fitness`), `Paces.progress`, W-17, t
 ### T-49 Site: how the long run grows — in review
 D-087 on both landing pages: build limit, the step after four weeks, the specific block's full cap, with a table (EN and CS). The other behaviour of this session (goal paces, `progress`, W-16/W-17, C races, ultras, the paste box, the print hint) was documented with its own ticket.
 
-### T-50 Goal times on hilly races — in review
+### T-50 Goal times on hilly races — done
 D-091. `spec._check_goal_times`; wording in README and both landing pages (the Czech page also still said a given pace "stays"; fixed).
+### T-51 Page tests in a real browser — done
+D-092. `tests/test_page.py`, `playwright` in the dev extras, a CI step for the browser.
