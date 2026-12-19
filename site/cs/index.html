@@ -79,7 +79,7 @@
             <dt>I: 5×3′</dt>
             <dd>Intervaly: pět tříminutových úseků v&nbsp;intervalovém tempu.</dd>
             <dt>T: 3×8′</dt>
-            <dd>Trénink prahové hodnoty: úseky v&nbsp;prahovém tempu&nbsp;– náročné, ale pod kontrolou.</dd>
+            <dd>Prahový trénink: úseky v&nbsp;prahovém tempu&nbsp;– náročné, ale pod kontrolou.</dd>
             <dt>MP: 3×3 km</dt>
             <dd>Úseky v&nbsp;maratonském tempu.</dd>
             <dt>S</dt>
@@ -230,7 +230,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <code>priority = "B"</code>.
             </li>
             <li><strong>Trailový nebo horský závod.</strong> Do jeho sekce přidejte <code>hilly = true</code>.</li>
-            <li><strong>Cílové maratonské tempo.</strong> Pod <code>[paces]</code> přidejte <code>mp = "4:55"</code>.</li>
+            <li><strong>Cílový čas.</strong> Do sekce závodu přidejte <code>goal_time = "3:25:00"</code>: tempa k&nbsp;němu zrychlují.</li>
             <li><strong>Více běhů týdně.</strong> Pod <code>[load]</code> přidejte <code>runs_per_week = 5</code>; výchozí hodnota je 4.</li>
             <li>
               <strong>Jeden týden jinak.</strong> Přidejte sekci <code>[overrides]</code>, například s&nbsp;řádkem
@@ -241,7 +241,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
 
           <h3 id="current">Průběžně kontrolujte tempa</h3>
           <p>
-            Tempa vycházejí z&nbsp;jednoho výsledku, takže se vaší formě sama nepřizpůsobí. Zkontrolujte je po
+            Tempa vycházejí z&nbsp;jednoho výsledku, takže se vaší formě sama nepřizpůsobí. S&nbsp;<code>goal_time</code> sice zrychlují, ale podle plánu, který
+            s&nbsp;vaším zlepšováním jen počítá. Zkontrolujte je po
             každém důležitém závodě a jinak zhruba každé dva až tři měsíce: lehké tempo klidně zrychlete, když vám
             stejný tep dovolí běžet rychleji; prahové a maratonské tempo ale měňte jen po závodě nebo kontrolním běhu. Pak
             tabulku sestavte znovu.
@@ -273,7 +274,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
             <p>
               Každý závod má vlastní sekci; závodů může být libovolně mnoho, v&nbsp;libovolných termínech. Závodem
               může být i&nbsp;vlastní cíl, třeba 10&nbsp;km do určitého data. Začátečník nemusí zadat žádný: plán ho
-              pak za 9 týdnů (nebo za <code>weeks</code>) dovede k&nbsp;5&nbsp;km.
+              pak za 9 týdnů (nebo za počet týdnů, který nastavíte v&nbsp;<code>weeks</code>) dovede k&nbsp;5&nbsp;km.
             </p>
             <dl class="fields">
               <dt><code>name</code> <span>text, povinné</span></dt>
@@ -315,8 +316,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <dt><code>goal_time</code> <span>"h:mm:ss" nebo "m:ss", nepovinné</span></dt>
               <dd>
                 Čas, který tu chcete zaběhnout. Maratonské, prahové a intervalové tempo pak začínají na vašich
-                současných a v&nbsp;několika krocích zrychlují; cílové hodnoty dosáhnou se začátkem bloku
-                zaměřeného na tento závod. Lehké tempo se nemění. Tempa po týdnech jsou vytištěná pod tabulkou.
+                současných a v&nbsp;několika krocích zrychlují; na začátku bloku zaměřeného
+                na tento závod dosáhnou cíle. Lehké tempo se nemění. Tempa po týdnech jsou vytištěná pod tabulkou.
                 Jen pro závody A a B do délky maratonu, i&nbsp;kopcovité (zadejte čas, který byste uběhli na rovině;
                 převýšení se nepřepočítává), ne pro ultramaratony ani začátečníky. Tempo, které si sami nastavíte
                 v&nbsp;<code>[paces]</code>, je vaše současné tempo a zrychluje k&nbsp;cíli jako ostatní.
@@ -397,7 +398,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>runs_per_week</code> <span>3 až 6, výchozí 4; začátečník 2 až 4, výchozí 3; udržovací plán 2 až 6</span></dt>
               <dd>
-                Jeden běh je trénink intenzity a jeden dlouhý běh; ostatní jsou lehké běhy. Některé týdny, třeba
+                Z&nbsp;běhů týdne je jeden trénink intenzity a jeden dlouhý běh; ostatní jsou lehké běhy. Některé týdny, třeba
                 zotavení, jsou bez tréninku intenzity. Začátečník se dvěma
                 běhy týdně má kratší běh s&nbsp;mírnou intenzitou a dlouhý běh.
               </dd>
@@ -470,8 +471,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
           <details id="long-run">
             <summary><h3>Jak roste dlouhý běh</h3></summary>
             <p>
-              Dlouhý běh roste o&nbsp;2&nbsp;km v&nbsp;každém zátěžovém týdnu (zotavovací týden je kratší a týdny
-              před závodem a po něm se řídí jím). Před blokem zaměřeným na závod se zastaví na limitu přípravy,
+              Dlouhý běh roste o&nbsp;2&nbsp;km v&nbsp;každém zátěžovém týdnu (zotavovací týdny jsou kratší a závod mění
+              týdny kolem sebe). Před blokem zaměřeným na závod se zastaví na limitu přípravy,
               aby dlouhý plán nestrávil svou délku nejdelšími běhy. Limit držený čtyři zátěžové týdny pak stoupne
               o&nbsp;jeden krok, 2&nbsp;km, až na vyšší. Víc před blokem nemá smysl: u&nbsp;maratonu je 28&nbsp;km
               při lehkém tempu už zhruba dvě a&nbsp;půl hodiny. Blok zaměřený na závod pak jde až na nejdelší
@@ -496,7 +497,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </table>
             </div>
             <p>
-              Dlouhý běh se nikdy neprodlouží o&nbsp;víc než bezpečný krok, ať je před vámi cokoli: příliš krátký
+              Dlouhý běh se nikdy neprodlouží o&nbsp;víc než bezpečný krok, ať je závod jakkoli dlouhý: příliš krátký
               dlouhý běh před ultramaratonem dostane jen upozornění (W-14). Závod, který zastoupí dlouhý běh, se
               počítá jako dlouhý běh toho týdne; viz <code>priority</code> výše.
             </p>
