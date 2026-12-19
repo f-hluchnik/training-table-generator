@@ -34,6 +34,14 @@
             <a href="generator/">Sestavte si tabulku v&nbsp;prohlížeči</a>, nebo
             <a href="#make">nástrojem v&nbsp;příkazové řádce</a>.
           </p>
+          <nav class="toc" aria-label="Na této stránce">
+            Na této stránce:
+            <a href="#sheet">Jak tabulka funguje</a> ·
+            <a href="#make">Sestavte si vlastní tabulku</a> ·
+            <a href="#common">Časté úpravy</a> ·
+            <a href="#reference">Podrobnosti</a> ·
+            <a href="#warnings">Co znamenají upozornění</a>
+          </nav>
         </div>
 
         <figure class="sheet-figure" data-plan="../sample/plan.json" data-weeks="8">
@@ -96,7 +104,7 @@
           <h3>Tempa</h3>
           <p>
             Tempa jsou vytištěná pod tabulkou a počítají se z&nbsp;jednoho nedávného výsledku, ze závodu nebo
-            z&nbsp;běhu na čas, podle vzorce Jacka Danielse. Například z&nbsp;maratonu za 3:30:02 vychází lehký běh na 5:37&nbsp;min/km,
+            z&nbsp;běhu na čas, podle vzorce Jacka Danielse (VDOT: z&nbsp;jednoho výsledku spočítá tempo pro každý druh běhu). Například z&nbsp;maratonu za 3:30:02 vychází lehký běh na 5:37&nbsp;min/km,
             prahové tempo 4:40, intervalové 4:18 a maratonské 4:59. Kterékoli z&nbsp;nich si také můžete nastavit
             sami. Začátečník může výsledek vynechat; tabulka pak radí běžet tempem, při kterém se dá mluvit.
           </p>
@@ -254,10 +262,11 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
           <p>Všechno ostatní, co můžete nastavit. Podívejte se sem, až to budete potřebovat.</p>
 
           <details id="fields">
-            <summary><h3>Všechna pole v&nbsp;souboru sezóny</h3></summary>
+            <summary><h3>Všechna pole: plán a závody</h3></summary>
             <p>
               V&nbsp;souboru musí být jen pole označená jako <em>povinná</em>. Překlep v&nbsp;názvu pole se hlásí
-              jako chyba, takže vám neunikne. Názvy polí se píšou anglicky, přesně tak, jak jsou uvedené.
+              jako chyba, takže vám neunikne. Názvy polí se píšou anglicky, přesně tak, jak jsou uvedené. Ostatní
+              pole jsou v&nbsp;dalších částech níže.
             </p>
 
             <h4>Plán</h4>
@@ -266,7 +275,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <dd>První týden plánu je ten (od pondělí do neděle), do kterého toto datum spadá.</dd>
               <dt><code>weeks</code> <span>číslo</span></dt>
               <dd>
-                Místo <code>start</code>: délka plánu v&nbsp;týdnech, končí týdnem posledního závodu. Uveďte jedno z&nbsp;nich, ne obě. Když neuvedete ani jedno, plán začne příští pondělí, nebo dnes, je-li pondělí.
+                Místo <code>start</code>: délka plánu v&nbsp;týdnech, končí týdnem posledního závodu. Uveďte jedno
+                z&nbsp;nich, ne obě. Když neuvedete ani jedno, plán začne příští pondělí, nebo dnes, je-li pondělí.
               </dd>
             </dl>
 
@@ -289,13 +299,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>priority</code> <span>"A", "B" nebo "C", výchozí "A"</span></dt>
               <dd>
-                A je hlavní cíl s&nbsp;plným vyladěním i zotavením. B je důležitý závod s&nbsp;vyladěním o&nbsp;týden
-                kratším (do 10&nbsp;km je vyladěním v&nbsp;obou případech jen závodní týden). C je přípravný závod zařazený do tréninku, bez vlastního vyladění a zotavení: závod C do
-                10&nbsp;km nahradí trénink intenzity, delší nahradí dlouhý běh.
-                Plán se staví zpětně od závodů A a&nbsp;B. Závod, který nahradí dlouhý běh, se za tento týden počítá
-                jako dlouhý běh a&nbsp;další dlouhé běhy navazují na poslední, který jste uběhli (nejvýš o&nbsp;2&nbsp;km
-                týdně), takže je potom stavba přibližně o&nbsp;jeden krok pozadu. Závod C v&nbsp;odlehčeném týdnu nebo
-                do 10&nbsp;km dlouhé běhy vůbec nezmění.
+                A je hlavní cíl, B důležitý závod, který není hlavním cílem, C přípravný závod zařazený do tréninku.
+                Co které z&nbsp;nich s&nbsp;plánem dělá, je v&nbsp;části <a href="#built">jak se plán staví</a>.
               </dd>
               <dt><code>taper_weeks</code>, <code>specific_weeks</code>, <code>recovery_weeks</code> <span>čísla</span></dt>
               <dd>
@@ -304,9 +309,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>hilly</code> <span>true nebo false, výchozí false</span></dt>
               <dd>
-                Pro trať, kde o&nbsp;úsilí rozhodují stoupání, ne stálé tempo, třeba trailový nebo horský závod.
-                V&nbsp;týdnech zaměřených na něj je každý druhý trénink intenzity kopcový, místo maratonského tempa
-                přichází trénink prahové hodnoty a dlouhé běhy jsou bez úseků v&nbsp;maratonském tempu. U&nbsp;závodu C jen označí tabulku a přidá poznámku o&nbsp;kopcích.
+                Trať, kde o&nbsp;úsilí rozhodují stoupání, ne stálé tempo, třeba trailový nebo horský závod.
+                Mění tréninky intenzity v&nbsp;jeho bloku; viz <a href="#built">jak se plán staví</a>.
               </dd>
               <dt><code>goal</code> <span>true nebo false, výchozí false</span></dt>
               <dd>
@@ -315,14 +319,15 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>goal_time</code> <span>"h:mm:ss" nebo "m:ss", nepovinné</span></dt>
               <dd>
-                Čas, který tu chcete zaběhnout. Maratonské, prahové a intervalové tempo pak začínají na vašich
-                současných a v&nbsp;několika krocích zrychlují; na začátku bloku zaměřeného
-                na tento závod dosáhnou cíle. Lehké tempo se nemění. Tempa po týdnech jsou vytištěná pod tabulkou.
-                Jen pro závody A a B do délky maratonu, i&nbsp;kopcovité (zadejte čas, který byste uběhli na rovině;
-                převýšení se nepřepočítává), ne pro ultramaratony ani začátečníky. Tempo, které si sami nastavíte
-                v&nbsp;<code>[paces]</code>, je vaše současné tempo a zrychluje k&nbsp;cíli jako ostatní.
+                Čas, který tu chcete zaběhnout; tempa k&nbsp;němu zrychlují. Pro závody A a&nbsp;B do délky maratonu,
+                ne pro ultramaratony ani začátečníky. Podrobnosti v&nbsp;části
+                <a href="#paces-goal">tempa a cílové časy</a>.
               </dd>
             </dl>
+          </details>
+
+          <details id="fields-paces">
+            <summary><h3>Všechna pole: tempa a kolik teď běháte</h3></summary>
 
             <h4>Tempa: <code>[paces]</code></h4>
             <dl class="fields">
@@ -336,10 +341,9 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" na km</span></dt>
               <dd>
-                Vlastní tempo místo spočítaného: lehký běh, maratonské tempo, prahové tempo, intervaly. Tempo
-                zadané tady je vaše <em>současné</em> tempo místo spočítaného a platí od prvního týdne. Má-li závod
-                <code>goal_time</code>, tempo zrychluje z&nbsp;vaší hodnoty na cílovou; hodnota, která je už rychlejší
-                než cílová, zůstává. Prahové nebo maratonské tempo, které se od spočítaného výrazně liší, vyvolá
+                Vaše vlastní současné tempo pro lehký běh, maratonské tempo, prahové tempo nebo intervaly, místo
+                spočítaného z&nbsp;výsledku. Platí od prvního týdne. Má-li závod <code>goal_time</code>, tempo
+                zrychluje na cílové. Prahové nebo maratonské tempo, které se od spočítaného výrazně liší, vyvolá
                 upozornění.
               </dd>
               <dt><code>progress</code> <span>true nebo false, výchozí true</span></dt>
@@ -352,57 +356,48 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
 
             <h4>Kolik teď běháte: <code>[load]</code></h4>
             <dl class="fields">
-              <dt><code>beginner</code> <span>true nebo false, výchozí false</span></dt>
+              <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
               <dd>
-                <code>beginner = true</code> zvyšuje zátěž pozvolna, pro ty, kdo s&nbsp;běháním nebo s&nbsp;danou
-                tratí začínají: zhruba o&nbsp;1&nbsp;km týdně, dlouhý běh pod 5&nbsp;km drží každou délku dva týdny,
-                lehčí týdny s&nbsp;kratším dlouhým během, mírná intenzita podle pocitu (od 3. týdne rovinky, od
-                5. týdne fartlek a krátké kopce, vždy v&nbsp;běhu o&nbsp;délce aspoň 2&nbsp;km; kdo začíná na
-                1 a 2&nbsp;km, tak vždy o&nbsp;dva týdny později) a jediné upozornění, W-12. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné a stačí 2 až 4
-                běhy týdně.
+                Dlouhý běh prvního týdne. U&nbsp;pravidelně trénujícího běžce se v&nbsp;každém zátěžovém týdnu
+                prodlouží o&nbsp;2&nbsp;km, až po hranici danou závodem; viz
+                <a href="#long-run">jak roste dlouhý běh</a>.
               </dd>
               <dt><code>easy_run_km</code> <span>číslo, povinné, kromě začátečníka</span></dt>
               <dd>
-                Délka jednoho lehkého běhu; v&nbsp;lehčích týdnech je poslední lehký běh týdne poloviční. Roste jen
-                před závodem A na maraton nebo delším při 4 a více bězích týdně (dva lehké běhy o&nbsp;2&nbsp;km,
-                nejvýš na 12&nbsp;km) a dokud dlouhý běh tvoří víc než polovinu týdne (o&nbsp;1&nbsp;km týdně, nejvýš
-                na 10&nbsp;km). Začátečníkovi lehké běhy rostou; bez zadané délky začínají na třech
-                čtvrtinách dlouhého běhu.
+                Délka jednoho lehkého běhu; v&nbsp;lehčích týdnech je poslední lehký běh týdne poloviční. Lehké běhy
+                si tuto délku drží, dokud jim nepovolíte růst; viz <a href="#built">jak se plán staví</a>.
               </dd>
-              <dt><code>maintenance</code> <span>true nebo false, výchozí false</span></dt>
+              <dt><code>runs_per_week</code> <span>3 až 6, výchozí 4; začátečník 2 až 4, výchozí 3; udržovací plán 2 až 6</span></dt>
               <dd>
-                <code>maintenance = true</code> bez <code>[[race]]</code> vytvoří udržovací plán: 12 týdnů, nebo
-                <code>weeks</code>, které tu smí být i&nbsp;spolu se <code>start</code>. Tři týdny a&nbsp;jeden
-                lehčí, jeden o&nbsp;něco rychlejší běh týdně (při začátku na 1 a 2&nbsp;km žádný) a&nbsp;mírný růst: každé čtyři týdny přidají asi
-                1&nbsp;km k&nbsp;dlouhému běhu a&nbsp;1&nbsp;km k&nbsp;jednomu lehkému, nejvýš o&nbsp;čtvrtinu proti
-                začátku (dlouhý běh nepřes 21&nbsp;km). Obě úrovně mohou běhat 2 až 6krát týdně. Na listu stojí,
-                že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.
+                Z&nbsp;běhů týdne je jeden trénink intenzity a jeden dlouhý běh; ostatní jsou lehké běhy. Některé
+                týdny, třeba zotavení, jsou bez tréninku intenzity. Začátečník se dvěma běhy týdně má kratší běh
+                s&nbsp;mírnou intenzitou a dlouhý běh.
               </dd>
               <dt><code>grow_easy_runs</code> <span>true nebo false, výchozí false</span></dt>
               <dd>
                 Ve výchozím nastavení si každý lehký běh drží po celý plán výchozí délku a přibývá jen dlouhý běh.
-                <code>grow_easy_runs = true</code> nechá lehké běhy růst, například když je dlouhý běh víc než
-                polovina týdne.
+                S&nbsp;<code>true</code> mohou růst i&nbsp;lehké běhy.
+              </dd>
+              <dt><code>beginner</code> <span>true nebo false, výchozí false</span></dt>
+              <dd>
+                Pozvolný plán pro ty, kdo s&nbsp;běháním nebo s&nbsp;danou tratí začínají; viz
+                <a href="#built">jak se plán staví</a>. Výsledek závodu, délka lehkého běhu i&nbsp;závod jsou pak nepovinné.
+              </dd>
+              <dt><code>maintenance</code> <span>true nebo false, výchozí false</span></dt>
+              <dd>
+                Plán na udržení formy bez <code>[[race]]</code>: 12 týdnů, nebo <code>weeks</code>, které tu smí být
+                i&nbsp;spolu se <code>start</code>. Viz <a href="#built">jak se plán staví</a>.
               </dd>
               <dt><code>advanced</code> <span>true nebo false, výchozí false</span></dt>
               <dd>
-                <code>advanced = true</code> přidá zkušenému maratonci víc maratonského tempa v&nbsp;dlouhých bězích
-                bloku zaměřeného na závod: 8, 10, 12 … až 16&nbsp;km místo 6, 6, 8, 8 … Nejde spolu s&nbsp;<code>beginner</code>
-                ani <code>maintenance</code>.
-              </dd>
-              <dt><code>long_run_km</code> <span>číslo, povinné</span></dt>
-              <dd>
-                Dlouhý běh prvního týdne. U&nbsp;pravidelně trénujícího běžce se v&nbsp;každém zátěžovém týdnu prodlouží
-                o&nbsp;2&nbsp;km, až po hranici danou závodem; plán pro začátečníky a udržovací plán přidávají
-                pozvolněji, viz výše.
-              </dd>
-              <dt><code>runs_per_week</code> <span>3 až 6, výchozí 4; začátečník 2 až 4, výchozí 3; udržovací plán 2 až 6</span></dt>
-              <dd>
-                Z&nbsp;běhů týdne je jeden trénink intenzity a jeden dlouhý běh; ostatní jsou lehké běhy. Některé týdny, třeba
-                zotavení, jsou bez tréninku intenzity. Začátečník se dvěma
-                běhy týdně má kratší běh s&nbsp;mírnou intenzitou a dlouhý běh.
+                Pro zkušeného maratonce: víc maratonského tempa v&nbsp;dlouhých bězích bloku zaměřeného na závod.
+                Nejde spolu s&nbsp;<code>beginner</code> ani <code>maintenance</code>.
               </dd>
             </dl>
+          </details>
+
+          <details id="fields-sheet">
+            <summary><h3>Všechna pole: tabulka a jednotlivé týdny</h3></summary>
 
             <h4>Tabulka: <code>[sheet]</code></h4>
             <dl class="fields">
@@ -433,6 +428,69 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <code>"T"</code> nebo <code>"MP"</code>. Rovinky jsou <code>{ type = "S" }</code>, týden bez tréninku
               intenzity <code>{ type = "none" }</code>. Závod nahradit nelze.
             </p>
+          </details>
+
+          <details id="built">
+            <summary><h3>Jak se plán staví</h3></summary>
+            <p>
+              Co nastavení s&nbsp;plánem dělají, na jednom místě. Délky fází a růst dlouhého běhu mají vlastní části níže.
+            </p>
+
+            <h4>Závody podle priority</h4>
+            <ul>
+              <li><strong>A</strong> je hlavní cíl s&nbsp;plným vyladěním i zotavením. Plán se staví zpětně od závodů A a&nbsp;B.</li>
+              <li><strong>B</strong> je důležitý závod s&nbsp;vyladěním o&nbsp;týden kratším (do 10&nbsp;km je vyladěním v&nbsp;obou případech jen závodní týden).</li>
+              <li><strong>C</strong> je přípravný závod zařazený do tréninku, bez vlastního vyladění a zotavení. Závod C do 10&nbsp;km nahradí trénink intenzity, delší nahradí dlouhý běh.</li>
+              <li>Závod, který nahradí dlouhý běh, se za tento týden počítá jako dlouhý běh. Další dlouhé běhy navazují na poslední, který jste uběhli (nejvýš o&nbsp;2&nbsp;km týdně), takže je potom stavba přibližně o&nbsp;jeden krok pozadu.</li>
+              <li>Závod C v&nbsp;odlehčeném týdnu nebo do 10&nbsp;km dlouhé běhy vůbec nezmění.</li>
+            </ul>
+
+            <h4>Kopcovité závody</h4>
+            <ul>
+              <li>V&nbsp;týdnech zaměřených na závod je každý druhý trénink intenzity kopcový.</li>
+              <li>Místo maratonského tempa přichází trénink prahové hodnoty a dlouhé běhy jsou bez úseků v&nbsp;maratonském tempu.</li>
+              <li>U&nbsp;závodu C <code>hilly</code> jen označí tabulku a přidá poznámku o&nbsp;kopcích.</li>
+            </ul>
+
+            <h4>Lehké běhy</h4>
+            <ul>
+              <li>Každý si drží zadanou délku po celý plán, pokud není <code>grow_easy_runs = true</code>.</li>
+              <li>Samy rostou jen před závodem A na maraton nebo delším při 4 a více bězích týdně (dva lehké běhy o&nbsp;2&nbsp;km, nejvýš na 12&nbsp;km) a dokud dlouhý běh tvoří víc než polovinu týdne (o&nbsp;1&nbsp;km týdně, nejvýš na 10&nbsp;km).</li>
+              <li>Začátečníkovi lehké běhy rostou; bez zadané délky začínají na třech čtvrtinách dlouhého běhu.</li>
+            </ul>
+
+            <h4>Plán pro začátečníky</h4>
+            <ul>
+              <li>Zhruba o&nbsp;1&nbsp;km víc týdně; dlouhý běh pod 5&nbsp;km drží každou délku dva týdny.</li>
+              <li>Lehčí týdny s&nbsp;kratším dlouhým během.</li>
+              <li>Mírná intenzita podle pocitu: od 3.&nbsp;týdne rovinky, od 5.&nbsp;týdne fartlek a krátké kopce, vždy v&nbsp;běhu o&nbsp;délce aspoň 2&nbsp;km. Kdo začíná na 1 a 2&nbsp;km, má každou o&nbsp;dva týdny později.</li>
+              <li>Stačí 2 až 4 běhy týdně; výsledek závodu, délka lehkého běhu i&nbsp;závod jsou nepovinné.</li>
+              <li>Jediné upozornění, W-12.</li>
+            </ul>
+
+            <h4>Udržovací plán</h4>
+            <ul>
+              <li>12 týdnů, nebo <code>weeks</code>; 2 až 6 běhů týdně na obou úrovních.</li>
+              <li>Tři týdny a jeden lehčí; jeden o&nbsp;něco rychlejší běh týdně (při začátku na 1 a 2&nbsp;km žádný).</li>
+              <li>Mírný růst: každé čtyři týdny přidají asi 1&nbsp;km k&nbsp;dlouhému běhu a 1&nbsp;km k&nbsp;jednomu lehkému, nejvýš o&nbsp;čtvrtinu proti začátku (dlouhý běh nepřes 21&nbsp;km).</li>
+              <li>Na listu stojí, že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.</li>
+            </ul>
+
+            <h4>Zkušený maratonec</h4>
+            <p>
+              <code>advanced = true</code> přidá víc maratonského tempa v&nbsp;dlouhých bězích bloku zaměřeného na
+              závod: 8, 10, 12 … až 16&nbsp;km místo 6, 6, 8, 8 …
+            </p>
+
+            <h4 id="paces-goal">Tempa a cílové časy</h4>
+            <ul>
+              <li>Vaše současná forma je výsledek závodu, nebo tempa, která zadáte sami. <code>goal_time</code> je forma, které chcete dosáhnout.</li>
+              <li>Maratonské, prahové a intervalové tempo začínají na vašich současných a zrychlují nejvýš ve třech krocích; cíle dosáhnou na začátku bloku zaměřeného na daný závod. Tempa po týdnech jsou vytištěná pod tabulkou.</li>
+              <li>Tempo, které zadáte sami, zrychluje z&nbsp;vaší hodnoty na cílovou; už rychlejší než cílová zůstává.</li>
+              <li>Lehké tempo se nemění: lehké běhy se řídí pocitem a rychlejší tempo na listu by vás jen lákalo běhat je moc rychle.</li>
+              <li>Cílové časy platí pro závody A a&nbsp;B do délky maratonu, i&nbsp;kopcovité (zadejte čas, který byste uběhli na rovině; převýšení se nepřepočítává). Ne pro ultramaratony ani začátečníky.</li>
+              <li>S&nbsp;<code>progress = false</code> tempa zůstávají. Cíl, který chce příliš moc příliš rychle, který není rychlejší než vaše současná forma, nebo se od ní liší při vypnutém <code>progress</code>, vyvolá upozornění.</li>
+            </ul>
           </details>
 
           <details id="phases">
@@ -561,7 +619,7 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
           cílů, a upozornění nezachytí každé nereálné očekávání. Když například dnes uběhnete nejvýš 8&nbsp;km a
           půlmaraton máte za měsíc, dlouhý běh se i&nbsp;tak prodlužuje jen postupně a na závod může zůstat krátký.
         </p>
-        <p>Tabulky jsou rámec pro zdravé běžce, nenahrazují radu lékaře ani trenéra.</p>
+        <p>Plány jsou rámec pro zdravé běžce, nenahrazují radu lékaře ani trenéra.</p>
       </footer>
     </div>
   </body>

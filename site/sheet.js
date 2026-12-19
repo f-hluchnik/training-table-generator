@@ -1,6 +1,7 @@
 // The landing page's example sheet: the first weeks of the example season, drawn from the plan.json
 // built from `seasons/test-2027.toml`, with a month of colouring already done (D-051).
 
+import "./folds.js";
 import { fitBandLabels, renderSheet, sheetText } from "./sheet-render.js";
 
 // A month of a season already lived: four runs a week, intensity dropped when ill in week 3

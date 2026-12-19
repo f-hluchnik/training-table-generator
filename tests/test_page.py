@@ -168,3 +168,20 @@ def test_the_form_builds_a_sheet_and_remembers_its_answers(page, site_url, path)
     assert sheet_rows(page) > 10
     page.reload()
     assert page.input_value("[name='paces.race_result.time']") == "50:00"
+
+
+@pytest.mark.parametrize("path", ["", "cs/"])
+def test_a_link_to_a_fold_opens_it_on_the_landing_page(page, site_url, path):
+    page.goto(site_url + path)
+    assert not page.evaluate("document.getElementById('warnings').open")
+    page.click(".toc a[href='#warnings']")
+    page.wait_for_function("document.getElementById('warnings').open", timeout=BUILD_TIMEOUT_MS)
+    page.evaluate("location.hash = '#paces-goal'")
+    page.wait_for_function("document.getElementById('built').open", timeout=BUILD_TIMEOUT_MS)
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_the_link_to_the_paste_box_opens_it(page, site_url, path):
+    page.goto(site_url + path)
+    page.click(".needs a[href='#paste']")
+    page.wait_for_function("document.getElementById('paste').open", timeout=BUILD_TIMEOUT_MS)
