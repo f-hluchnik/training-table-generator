@@ -179,10 +179,16 @@ def test_the_season_file_reads_a_goal_time_and_adds_its_rule():
     assert GOAL_PACE_RULE in parsed.sheet.rules
 
 
-@pytest.mark.parametrize("race", [{"hilly": True}, {"priority": "C"}, {"distance_km": 100}])
-def test_a_goal_time_needs_a_flat_key_race_up_to_a_marathon(race):
+@pytest.mark.parametrize("race", [{"priority": "C"}, {"distance_km": 100}])
+def test_a_goal_time_needs_a_key_race_up_to_a_marathon(race):
     with pytest.raises(SeasonError, match="goal_time"):
         parse_season(a_file(goal_time="3:20:00", **race))
+
+
+def test_a_hilly_race_may_have_a_goal_time_and_gets_the_same_paces_as_a_flat_one():
+    flat = plan_of(FAST_MARATHON)
+    hilly = plan_of(replace(FAST_MARATHON, hilly=True))
+    assert hilly.pace_stages == flat.pace_stages
 
 
 def test_advanced_does_not_go_with_beginner():
