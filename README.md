@@ -143,7 +143,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 | `taper_weeks` | whole number ≥ 1 | by race type | The taper, including the race week. |
 | `specific_weeks` | whole number ≥ 0 | by race type | The race-specific block. |
 | `recovery_weeks` | whole number ≥ 0 | by race type | Recovery after the race. |
-| `goal_time` | `"h:mm:ss"` or `"m:ss"` | none | The time you want to run here. MP, T and I rise from your current paces in a few steps and reach the goal as the race's specific block begins; easy pace stays. The paces by week are printed under the table. A and B races on flat courses up to a marathon, not for beginners. |
+| `goal_time` | `"h:mm:ss"` or `"m:ss"` | none | The time you want to run here. MP, T and I rise from your current paces in a few steps and reach the goal as the race's specific block begins; easy pace stays. The paces by week are printed under the table. A and B races up to a marathon, hilly ones too (give the flat-course time; no allowance is made for climbs), not for ultras or beginners. |
 | `[load] advanced` | true or false | false | More marathon pace in marathon long runs: 8, 10, 12 … up to 16 km. Not with `beginner` or `maintenance`. |
 | `hilly` | `true`, `false` | `false` | A course where climbs, not a steady pace, decide the effort (trail, mountain): its race-specific block leans into hill repeats. |
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
