@@ -167,7 +167,7 @@
               <h3>Install it once</h3>
               <p>
                 You need <a href="https://www.python.org/downloads/">Python</a> 3.11 or newer and
-                <a href="https://git-scm.com/downloads">Git</a>. Then, in a terminal:
+                <a href="https://git-scm.com/downloads">Git</a>. Then, in a terminal on macOS or Linux:
               </p>
               <pre><code>git clone https://github.com/f-hluchnik/training-table-generator.git
 cd training-table-generator
@@ -240,7 +240,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
 
           <h3 id="current">Keep your paces current</h3>
           <p>
-            Your paces come from one race result, so they don’t follow your fitness on their own. Check them after
+            Your paces come from one race result, so they don’t follow your fitness on their own. With a
+            <code>goal_time</code> they do rise, but on a schedule that only assumes you are improving. Check them after
             each important race and every two or three months: let your easy runs get faster at the same heart
             rate, but change threshold and marathon pace only after a race or a test run. Then build the sheet
             again.
@@ -273,7 +274,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
             <p>
               One section per race, as many as you like, on any dates. A race can also be a goal of your own,
               such as 10&nbsp;km by a date. A beginner needs none: the plan then builds up to 5&nbsp;km in 9 weeks
-              (or in <code>weeks</code>).
+              (or in the number of weeks you set with <code>weeks</code>).
             </p>
             <dl class="fields">
               <dt><code>name</code> <span>text, required</span></dt>
@@ -466,9 +467,9 @@ long_run_km = 15                <span class="comment"># your long run now</span>
           <details id="long-run">
             <summary><h3>How the long run grows</h3></summary>
             <p>
-              The long run grows by 2&nbsp;km in each loading week (a recovery week is shorter, and the weeks
-              before and after a race follow it). Before the race-specific block it stops at a build limit, so a
-              long plan does not spend its length on the longest runs. A limit held for four loading weeks then
+              The long run grows by 2&nbsp;km in each building week (recovery weeks are shorter, and a race changes the
+              weeks around it). Before the race-specific block it stops at a build limit, so a
+              long plan does not spend its length on the longest runs. A limit held for four building weeks then
               rises by one step of 2&nbsp;km, up to a higher one. Longer than that is not worth it before the
               block: for a marathon, 28&nbsp;km is already about two and a half hours at an easy pace. The
               race-specific block then goes up to the longest long run in the table above.
@@ -492,7 +493,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </table>
             </div>
             <p>
-              The long run is never lengthened by more than the safe step, whatever lies ahead: a long run that is
+              The long run is never lengthened by more than the safe step, however long the race: a long run that is
               too short for an ultra only gets a warning (W-14). A race that takes the place of a long run counts as
               that week&rsquo;s long run; see <code>priority</code> above.
             </p>
