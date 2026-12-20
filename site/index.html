@@ -34,6 +34,14 @@
             <a href="generator/">Make your sheet in the browser</a>, or <a href="#make">with the command-line
               tool</a>.
           </p>
+          <nav class="toc" aria-label="On this page">
+            On this page:
+            <a href="#sheet">How the sheet works</a> ·
+            <a href="#make">Make your own</a> ·
+            <a href="#common">Common changes</a> ·
+            <a href="#reference">Reference</a> ·
+            <a href="#warnings">What the warnings mean</a>
+          </nav>
         </div>
 
         <figure class="sheet-figure" data-plan="sample/plan.json" data-weeks="8">
@@ -95,7 +103,7 @@
           <h3>The paces</h3>
           <p>
             The paces are printed under the table, worked out from one recent result, a race or a timed run, with
-            Jack Daniels’ formula. A 3:30:02 marathon, for example, gives easy runs at 5:37 per km, threshold at
+            Jack Daniels’ formula (VDOT: it turns one result into the pace for each kind of run). A 3:30:02 marathon, for example, gives easy runs at 5:37 per km, threshold at
             4:40, intervals at 4:18 and marathon pace at 4:59. You can also set any of them yourself. A beginner
             can leave the result out; the sheet then says to run at a pace where you can still talk.
           </p>
@@ -253,10 +261,10 @@ long_run_km = 15                <span class="comment"># your long run now</span>
           <p>Everything else you can set, for when you need it.</p>
 
           <details id="fields">
-            <summary><h3>Every field of the season file</h3></summary>
+            <summary><h3>Every field: the plan and the races</h3></summary>
             <p>
               Only the fields marked <em>required</em> must be in the file. A misspelled field is reported as an
-              error, so a typo is never silently ignored.
+              error, so a typo is never silently ignored. The other folds below cover the rest of the file.
             </p>
 
             <h4>The plan</h4>
@@ -289,13 +297,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </dd>
               <dt><code>priority</code> <span>"A", "B" or "C", default "A"</span></dt>
               <dd>
-                A is a main goal, with a full taper and recovery. B is important, with a taper one week shorter (up to 10&nbsp;km, the taper is the race week either way). C
-                is a tune-up race inside your training, with no taper or recovery of its own: a C race up to
-                10&nbsp;km takes the place of the quality run, a longer one the place of the long run.
-                The plan is built backward from the A and B races. A race that takes the place of a long run
-                counts as that week&rsquo;s long run, and the long runs after it continue from the last one you ran
-                (2&nbsp;km a week at most), so the build is about one step behind afterwards. A C race in a lighter
-                week, or one of up to 10&nbsp;km, does not change the long runs at all.
+                A is a main goal, B an important race that is not the main goal, C a tune-up race inside your
+                training. What each does to the plan is in <a href="#built">how the plan is built</a>.
               </dd>
               <dt><code>taper_weeks</code>, <code>specific_weeks</code>, <code>recovery_weeks</code> <span>numbers</span></dt>
               <dd>
@@ -304,9 +307,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </dd>
               <dt><code>hilly</code> <span>true or false, default false</span></dt>
               <dd>
-                For a course where climbs, not a steady pace, decide the effort, such as a trail or mountain race.
-                In the weeks aimed at it, every other quality run is hill repeats, threshold work replaces
-                marathon pace, and the long runs have no marathon-pace kilometres. On a C race it only marks the sheet and adds the hilly note.
+                A course where climbs, not a steady pace, decide the effort, such as a trail or mountain race.
+                It changes the quality runs of its block; see <a href="#built">how the plan is built</a>.
               </dd>
               <dt><code>goal</code> <span>true or false, default false</span></dt>
               <dd>
@@ -315,13 +317,14 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </dd>
               <dt><code>goal_time</code> <span>"h:mm:ss" or "m:ss", optional</span></dt>
               <dd>
-                The time you want to run here. Marathon, threshold and interval paces then start at your current
-                ones and rise in a few steps, reaching the goal as the block aimed at this race begins; easy pace
-                stays. The paces by week are printed under the table. A and B races up to a marathon, hilly ones too
-                (give the time you would run on a flat course; no allowance is made for climbs), not for ultras or
-                beginners. A <code>[paces]</code> value you set yourself is your current pace and rises to the goal like the others; see <code>progress</code> below.
+                The time you want to run here; the paces rise towards it. For A and B races up to a marathon, not
+                for ultras or beginners. Details under <a href="#paces-goal">paces and goal times</a>.
               </dd>
             </dl>
+          </details>
+
+          <details id="fields-paces">
+            <summary><h3>Every field: paces and your running now</h3></summary>
 
             <h4>Paces: <code>[paces]</code></h4>
             <dl class="fields">
@@ -334,11 +337,9 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </dd>
               <dt><code>easy</code>, <code>mp</code>, <code>threshold</code>, <code>interval</code> <span>"m:ss" per km</span></dt>
               <dd>
-                Set a pace yourself instead of the worked-out one: easy runs, marathon pace, threshold, intervals.
-                A pace set here is your <em>current</em> pace for it, in place of the one worked out from your result,
-                and is used from the first week. If a race has a <code>goal_time</code>, the pace rises from your value
-                to the goal's; a value already faster than the goal's stays. A threshold or marathon pace far from the
-                worked-out one gets a warning.
+                Your own current pace for easy runs, marathon pace, threshold or intervals, in place of the one
+                worked out from your result. It is used from the first week. With a <code>goal_time</code> it rises
+                to the goal’s pace. A threshold or marathon pace far from the worked-out one gets a warning.
               </dd>
               <dt><code>progress</code> <span>true or false, default true</span></dt>
               <dd>
@@ -350,48 +351,15 @@ long_run_km = 15                <span class="comment"># your long run now</span>
 
             <h4>Your running now: <code>[load]</code></h4>
             <dl class="fields">
-              <dt><code>beginner</code> <span>true or false, default false</span></dt>
-              <dd>
-                <code>beginner = true</code> builds up gently for someone new to running or to the race's
-                distance: about 1&nbsp;km more a week, a long run that holds each distance for two weeks while it
-                is under 5&nbsp;km, lighter weeks with a shorter long run, gentle intensity by effort (strides from
-                week 3, fartlek and short hills from week 5, done inside a run of at least 2&nbsp;km; two weeks
-                later each when the runs start at 1 and 2&nbsp;km), and only one warning, W-12. The race result, the
-                easy run and the race become
-                optional, and 2 to 4 runs a week are allowed.
-              </dd>
-              <dt><code>easy_run_km</code> <span>number, required, except for a beginner</span></dt>
-              <dd>
-                The length of one easy run; in lighter weeks the last one is halved. It grows only towards an A race
-                of marathon distance or longer with 4 or more runs a week (two easy runs, by 2&nbsp;km each, up to
-                12&nbsp;km), and while the long run is more than half the week (1&nbsp;km a week, up to 10&nbsp;km).
-                A beginner's easy runs grow; without a length they start at three quarters of the long run.
-              </dd>
-              <dt><code>maintenance</code> <span>true or false, default false</span></dt>
-              <dd>
-                <code>maintenance = true</code>, with no <code>[[race]]</code>, makes a plan for keeping fit:
-                12 weeks, or <code>weeks</code>, which may then go with <code>start</code>. Three weeks and a
-                lighter one, one slightly faster run a week (none when the runs start at 1 and 2&nbsp;km), and a gentle build: each four weeks add about
-                1&nbsp;km to the long run and 1&nbsp;km to an easy run, up to a quarter more than at the start
-                (the long run not past 21&nbsp;km). 2 to 6 runs a week are allowed, at either level. The sheet
-                says it is a maintenance plan, to be taken lightly.
-              </dd>
-              <dt><code>grow_easy_runs</code> <span>true or false, default false</span></dt>
-              <dd>
-                By default every easy run keeps its starting length through the whole plan and only the long run
-                grows. <code>grow_easy_runs = true</code> lets the easy runs grow, for example while the long run is more
-                than half of the week.
-              </dd>
-              <dt><code>advanced</code> <span>true or false, default false</span></dt>
-              <dd>
-                <code>advanced = true</code> gives an experienced marathoner more marathon pace in the long runs of the
-                race-specific block: 8, 10, 12 … up to 16&nbsp;km instead of 6, 6, 8, 8 … Not with
-                <code>beginner</code> or <code>maintenance</code>.
-              </dd>
               <dt><code>long_run_km</code> <span>number, required</span></dt>
               <dd>
                 The long run of the first week. In a regular runner’s plan it grows by 2&nbsp;km in each building
-                week, up to a limit set by the race; a beginner’s and a maintenance plan grow more gently, as above.
+                week, up to a limit set by the race; see <a href="#long-run">how the long run grows</a>.
+              </dd>
+              <dt><code>easy_run_km</code> <span>number, required, except for a beginner</span></dt>
+              <dd>
+                The length of one easy run; in lighter weeks the last one is halved. Easy runs keep this length
+                unless they are allowed to grow; see <a href="#built">how the plan is built</a>.
               </dd>
               <dt><code>runs_per_week</code> <span>3 to 6, default 4; a beginner 2 to 4, default 3; maintenance 2 to 6</span></dt>
               <dd>
@@ -399,7 +367,31 @@ long_run_km = 15                <span class="comment"># your long run now</span>
                 recovery weeks, leave the quality run out. A beginner with 2 runs a week
                 has a short run, with the week's gentle intensity in it, and the long run.
               </dd>
+              <dt><code>grow_easy_runs</code> <span>true or false, default false</span></dt>
+              <dd>
+                By default every easy run keeps its starting length through the whole plan and only the long run
+                grows. <code>true</code> lets the easy runs grow too.
+              </dd>
+              <dt><code>beginner</code> <span>true or false, default false</span></dt>
+              <dd>
+                A gentle plan for someone new to running or to the race’s distance; see
+                <a href="#built">how the plan is built</a>. The race result, the easy run and the race become optional.
+              </dd>
+              <dt><code>maintenance</code> <span>true or false, default false</span></dt>
+              <dd>
+                A plan for keeping fit, with no <code>[[race]]</code>: 12 weeks, or <code>weeks</code>, which may then
+                go with <code>start</code>. See <a href="#built">how the plan is built</a>.
+              </dd>
+              <dt><code>advanced</code> <span>true or false, default false</span></dt>
+              <dd>
+                For an experienced marathoner: more marathon pace in the long runs of the race-specific block. Not
+                with <code>beginner</code> or <code>maintenance</code>.
+              </dd>
             </dl>
+          </details>
+
+          <details id="fields-sheet">
+            <summary><h3>Every field: the sheet and single weeks</h3></summary>
 
             <h4>The sheet: <code>[sheet]</code></h4>
             <dl class="fields">
@@ -429,6 +421,70 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               Strides are <code>{ type = "S" }</code>, no quality run is <code>{ type = "none" }</code>. A race
               can’t be replaced.
             </p>
+          </details>
+
+          <details id="built">
+            <summary><h3>How the plan is built</h3></summary>
+            <p>
+              What the settings do to the plan, in one place. The lengths of the phases and the growth of the long
+              run have their own folds below.
+            </p>
+
+            <h4>Races by priority</h4>
+            <ul>
+              <li><strong>A</strong> is a main goal, with a full taper and recovery. The plan is built backward from the A and B races.</li>
+              <li><strong>B</strong> is important, with a taper one week shorter (up to 10&nbsp;km the taper is the race week either way).</li>
+              <li><strong>C</strong> is a tune-up race inside your training, with no taper or recovery of its own. A C race up to 10&nbsp;km takes the place of the quality run, a longer one the place of the long run.</li>
+              <li>A race that takes the place of a long run counts as that week’s long run. The long runs after it continue from the last one you ran (2&nbsp;km a week at most), so the build is about one step behind afterwards.</li>
+              <li>A C race in a lighter week, or one of up to 10&nbsp;km, does not change the long runs at all.</li>
+            </ul>
+
+            <h4>Hilly races</h4>
+            <ul>
+              <li>In the weeks aimed at the race, every other quality run is hill repeats.</li>
+              <li>Threshold work replaces marathon pace, and the long runs have no marathon-pace kilometres.</li>
+              <li>On a C race, <code>hilly</code> only marks the sheet and adds the hilly note.</li>
+            </ul>
+
+            <h4>Easy runs</h4>
+            <ul>
+              <li>Each keeps the length you give for the whole plan, unless <code>grow_easy_runs = true</code>.</li>
+              <li>They grow by themselves only towards an A race of marathon distance or longer with 4 or more runs a week (two easy runs, by 2&nbsp;km each, up to 12&nbsp;km), and while the long run is more than half the week (1&nbsp;km a week, up to 10&nbsp;km).</li>
+              <li>A beginner’s easy runs grow; without a length they start at three quarters of the long run.</li>
+            </ul>
+
+            <h4>The beginner plan</h4>
+            <ul>
+              <li>About 1&nbsp;km more a week; a long run under 5&nbsp;km holds each distance for two weeks.</li>
+              <li>Lighter weeks, with a shorter long run.</li>
+              <li>Gentle intensity by effort: strides from week 3, fartlek and short hills from week 5, done inside a run of at least 2&nbsp;km. When the runs start at 1 and 2&nbsp;km, each comes two weeks later.</li>
+              <li>2 to 4 runs a week are allowed; the race result, the easy run and the race are optional.</li>
+              <li>Only one warning, W-12.</li>
+            </ul>
+
+            <h4>The maintenance plan</h4>
+            <ul>
+              <li>12 weeks, or <code>weeks</code>; 2 to 6 runs a week, at either level.</li>
+              <li>Three weeks and a lighter one; one slightly faster run a week (none when the runs start at 1 and 2&nbsp;km).</li>
+              <li>A gentle build: each four weeks add about 1&nbsp;km to the long run and 1&nbsp;km to an easy run, up to a quarter more than at the start (the long run not past 21&nbsp;km).</li>
+              <li>The sheet says it is a maintenance plan, to be taken lightly.</li>
+            </ul>
+
+            <h4>The experienced marathoner</h4>
+            <p>
+              <code>advanced = true</code> gives more marathon pace in the long runs of the race-specific block:
+              8, 10, 12 … up to 16&nbsp;km instead of 6, 6, 8, 8 …
+            </p>
+
+            <h4 id="paces-goal">Paces and goal times</h4>
+            <ul>
+              <li>Your current fitness is your race result, or the paces you set yourself. A <code>goal_time</code> is the fitness to reach.</li>
+              <li>Marathon, threshold and interval paces start at your current ones and rise in up to three steps, reaching the goal as the block aimed at that race begins. The paces by week are printed under the table.</li>
+              <li>A pace you set yourself rises from your value to the goal’s pace; one already faster than the goal’s stays.</li>
+              <li>Easy pace stays: easy runs go by effort, and a faster pace on the sheet would only tempt you to run them too fast.</li>
+              <li>Goal times work for A and B races up to a marathon, hilly ones too (give the time you would run on a flat course; no allowance is made for climbs). Not for ultras or beginners.</li>
+              <li>With <code>progress = false</code> the paces stay put. A goal that needs too much too fast, one that is no faster than you are now, or one that differs while progress is off gets a warning.</li>
+            </ul>
           </details>
 
           <details id="phases">
@@ -558,7 +614,7 @@ long_run_km = 15                <span class="comment"># your long run now</span>
           your half marathon is a month away, the long run still grows only gradually, so it may stay too short for
           the race.
         </p>
-        <p>The tables are an outline for healthy runners, not medical or coaching advice.</p>
+        <p>The plans are an outline for healthy runners, not medical or coaching advice.</p>
       </footer>
     </div>
   </body>

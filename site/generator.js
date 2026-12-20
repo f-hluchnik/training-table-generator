@@ -2,6 +2,7 @@
 // runs (`ttg.web`, under Pyodide in the browser), and the sheet drawn from its plan.json.
 // Nothing the visitor types leaves the browser; it is kept in localStorage only to be there next time.
 
+import "./folds.js";
 import { element, fitBandLabels, renderSheet, screenGeometry, setBandLabels, sheetText } from "./sheet-render.js";
 
 // The Python runtime, pinned: a new version could change how it loads under us.
