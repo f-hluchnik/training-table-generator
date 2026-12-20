@@ -299,3 +299,6 @@ D-087 on both landing pages: build limit, the step after four weeks, the specifi
 D-091. `spec._check_goal_times`; wording in README and both landing pages (the Czech page also still said a given pace "stays"; fixed).
 ### T-51 Page tests in a real browser — done
 D-092. `tests/test_page.py`, `playwright` in the dev extras, a CI step for the browser.
+
+### T-52 Site proofreading (EN and CS) — in review
+Fixes from a read-through of the four pages: the Czech "common changes" still offered `mp`, not `goal_time`; stale "flat races" hints on both forms (D-091); "dosáhnou se" and other wording; the paces-current section now mentions that `goal_time` moves them; "loading" and "building" weeks unified. The structure suggestions (page navigation, splitting the field list) are not done: they wait for the owner.
