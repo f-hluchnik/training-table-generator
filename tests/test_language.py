@@ -7,7 +7,7 @@ import pytest
 
 from ttg.expand import expand
 from ttg.export import export
-from ttg.spec import load_season, parse_season_text
+from ttg.spec import parse_season_text
 from ttg.texts import CZECH, ENGLISH, TEXTS, Language, Texts
 
 from support import FIXTURES, TODAY
