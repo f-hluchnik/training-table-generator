@@ -5,7 +5,6 @@
 // A press cycles a day through these marks, then back to blank. "event" is the red corner for
 // something unexpected (illness, a trip), as on the author's sheets.
 const MARKS = ["easy", "quality", "long", "event"];
-const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 // The km are coloured by how much of the plan they reach: green from 80 %, the share at which a
 // week counts as done (D-006); yellow from 50 %; red below (the author's own colouring).
@@ -140,7 +139,7 @@ function header(plan, text) {
       {},
       element("th", { class: "month" }),
       element("th", { class: "week" }),
-      ...WEEKDAYS.map((day, index) =>
+      ...plan.labels.weekdays.map((day, index) =>
         element("th", { class: index === 0 ? "group" : "", abbr: text.weekdays[index] }, day)
       ),
       element("th", { class: "gauge group" }, gaugeHead),
@@ -148,7 +147,7 @@ function header(plan, text) {
       element("th", {}, "ER"),
       element("th", {}, "QR"),
       element("th", { class: "end" }, "LR"),
-      element("th", { class: "note" }, "note")
+      element("th", { class: "note" }, plan.labels.note)
     )
   );
 }

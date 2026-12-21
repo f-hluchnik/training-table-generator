@@ -14,6 +14,7 @@ const STORAGE_KEY = "ttg-generator-form-1";
 const FIELDS = [
   "start",
   "weeks",
+  "sheet.language",
   "sheet.title",
   "sheet.rules",
   "paces.race_result.distance_km",
@@ -34,8 +35,9 @@ const FIELDS = [
 // What only a runner who trains regularly must give (D-054). With the level left open the generator
 // decides it (`ttg.web`), so these are required only when "I train regularly" is chosen.
 const REQUIRED_WHEN_REGULAR = ["paces.race_result.distance_km", "paces.race_result.time", "load.easy_run_km"];
-// Checkboxes that are ticked in a new form and in one saved before they existed.
-const CHECKED_BY_DEFAULT = ["paces.progress"];
+// What a new form, and one saved before a field existed, holds in it: the progress box ticked, the sheet
+// in the language of the page.
+const DEFAULT_VALUES = { "paces.progress": true, "sheet.language": document.documentElement.lang === "cs" ? "cs" : "en" };
 const LEVEL = "load.beginner";
 const MAINTENANCE = "load.maintenance";
 const ROW_FIELDS = {
@@ -124,8 +126,7 @@ function collect() {
 
 function restore(values) {
   for (const name of FIELDS) {
-    const value = lookup(values, name);
-    write(control(form, name), value === undefined && CHECKED_BY_DEFAULT.includes(name) ? true : value);
+    write(control(form, name), lookup(values, name) ?? DEFAULT_VALUES[name]);
   }
   for (const kind of Object.keys(lists)) {
     lists[kind].replaceChildren();

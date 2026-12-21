@@ -5,9 +5,7 @@ from datetime import date, timedelta
 import pytest
 
 from ttg.model import (
-    DEFAULT_RULES,
     DEFAULT_RUNS_PER_WEEK,
-    DEFAULT_TITLE,
     EasyRuns,
     Priority,
     Session,
@@ -15,6 +13,7 @@ from ttg.model import (
 )
 from ttg.paces import Pace
 from ttg.spec import SeasonError, load_season, parse_season
+from ttg.texts import ENGLISH
 
 from support import SEASONS
 
@@ -86,7 +85,7 @@ def test_minimal_season_gets_defaults():
     assert season.races[0].priority is Priority.A
     assert season.races[0].last_day == date(2027, 10, 10)
     assert season.load.runs_per_week == DEFAULT_RUNS_PER_WEEK
-    assert (season.sheet.title, season.sheet.rules) == (DEFAULT_TITLE, DEFAULT_RULES)
+    assert (season.sheet.title, season.sheet.rules) == (ENGLISH.title, ENGLISH.default_rules)
     assert season.paces.easy is None
     assert season.paces.race_result.time == timedelta(hours=3, minutes=30, seconds=2)
     assert season.overrides == ()

@@ -16,16 +16,8 @@ from typing import Any, NoReturn, TypeGuard, TypeVar, overload
 
 from ttg.beginner import default_easy_run_km
 from ttg.model import (
-    BEGINNER_MAINTENANCE_RULES,
-    BEGINNER_RULES,
     DEFAULT_BEGINNER_RUNS_PER_WEEK,
-    DEFAULT_RULES,
     DEFAULT_RUNS_PER_WEEK,
-    DEFAULT_TITLE,
-    GOAL_PACE_RULE,
-    HILLY_RULE,
-    MAINTENANCE_RULES,
-    MAINTENANCE_TITLE,
     MAX_BEGINNER_RUNS_PER_WEEK,
     MAX_RUNS_PER_WEEK,
     MIN_BEGINNER_RUNS_PER_WEEK,
@@ -46,6 +38,7 @@ from ttg.model import (
     WeekOverride,
 )
 from ttg.paces import Pace
+from ttg.texts import TEXTS, Language, Texts
 
 _TOML_LINE_PATTERN = re.compile(r"at line (\d+)")
 _DURATION_PATTERN = re.compile(r"(?:(\d+):([0-5]\d)|(\d+)):([0-5]\d)")
@@ -249,26 +242,29 @@ def _parse_load(table: "_Table") -> Load:
     return load
 
 
-def _default_rules(load: Load, races: tuple[Race, ...]) -> tuple[str, ...]:
+def _default_rules(texts: Texts, load: Load, races: tuple[Race, ...]) -> tuple[str, ...]:
     """The level's footer rules, with the hilly cue when a race is hilly (D-061)."""
     if load.maintenance:
-        return BEGINNER_MAINTENANCE_RULES if load.beginner else MAINTENANCE_RULES
-    rules: tuple[str, ...] = BEGINNER_RULES if load.beginner else DEFAULT_RULES
+        return texts.beginner_maintenance_rules if load.beginner else texts.maintenance_rules
+    rules = texts.beginner_rules if load.beginner else texts.default_rules
     if any(race.hilly for race in races):
-        rules = (*rules, HILLY_RULE)
+        rules = (*rules, texts.hilly_rule)
     if any(race.goal_time for race in races):
-        rules = (*rules, GOAL_PACE_RULE)
+        rules = (*rules, texts.goal_pace_rule)
     return rules
 
 
 def _parse_sheet(table: "_Table | None", load: Load, races: tuple[Race, ...]) -> Sheet:
-    default_title = MAINTENANCE_TITLE if load.maintenance else DEFAULT_TITLE
-    default_rules = _default_rules(load, races)
+    language = table.choice("language", Language, Language.ENGLISH) if table else Language.ENGLISH
+    texts = TEXTS[language]
+    default_title = texts.maintenance_title if load.maintenance else texts.title
+    default_rules = _default_rules(texts, load, races)
     if table is None:
         return Sheet(title=default_title, rules=default_rules)
     sheet = Sheet(
         title=table.text("title", default_title),
         rules=table.texts("rules", default_rules),
+        language=language,
     )
     table.close()
     return sheet

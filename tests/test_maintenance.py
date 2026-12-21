@@ -8,8 +8,6 @@ import pytest
 from ttg.expand import expand
 from ttg.export import export
 from ttg.model import (
-    MAINTENANCE_NOTE,
-    MAINTENANCE_TITLE,
     PhaseKind,
     SeasonError,
     SessionType,
@@ -17,6 +15,7 @@ from ttg.model import (
     WeekKind,
 )
 from ttg.spec import parse_season
+from ttg.texts import ENGLISH
 from ttg.web import generate
 
 from support import TODAY
@@ -153,8 +152,8 @@ def test_checks_still_warn_but_none_is_about_a_race():
 @pytest.mark.parametrize("beginner", [False, True])
 def test_the_sheet_says_it_is_a_maintenance_plan_to_be_taken_lightly(beginner):
     document = export(plan_of(data(beginner)))
-    assert document["title"] == MAINTENANCE_TITLE
-    assert document["footer"]["rules"][0] == MAINTENANCE_NOTE
+    assert document["title"] == ENGLISH.maintenance_title
+    assert document["footer"]["rules"][0] == ENGLISH.maintenance_note
     assert "80 %" not in document["footer"]["success"]
     assert document["footer"]["races"] == []
     assert {week["phase_label"] for week in document["weeks"]} == {"maintain"}

@@ -81,7 +81,6 @@
 #let row-count = header-rows + weeks.len()
 
 // ---------------------------------------------------------------- helpers
-#let day-names = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 // Runs of consecutive weeks (by index) with equal `key-of(index)`: array of (first index, length).
 #let runs(key-of) = {
@@ -157,7 +156,7 @@
 // ---------------------------------------------------------------- table
 #let header-cells = (
   table.cell(fill: header-fill, colspan: col-days, []),
-  ..day-names.map(name => table.cell(fill: header-fill, align: center + horizon, name)),
+  ..plan.labels.weekdays.map(name => table.cell(fill: header-fill, align: center + horizon, name)),
   ..range(calc.quo(box-count, label-every)).map(block => table.cell(
     colspan: label-every,
     align: right + horizon,
@@ -166,7 +165,7 @@
   )),
   table.cell(fill: header-fill, []),
   ..("ER", "QR", "LR").map(code => table.cell(fill: header-fill, align: center + horizon, code)),
-  table.cell(align: center + horizon, text(size: note-size, fill: note-ink, "note")),
+  table.cell(align: center + horizon, text(size: note-size, fill: note-ink, plan.labels.note)),
 )
 
 // The cells of one week row. `month-bands` and `phase-bands` are runs, cut at page breaks.
@@ -285,7 +284,7 @@
 
 // ---------------------------------------------------------------- page
 #set page(paper: "a4", flipped: true, margin: page-margin)
-#set text(font: serif, size: text-size, lang: "en")
+#set text(font: serif, size: text-size, lang: plan.language)
 
 // The title starts at the table's left edge (D-048).
 #align(center, block(width: fixed-width + box-count * box-width, align(left)[

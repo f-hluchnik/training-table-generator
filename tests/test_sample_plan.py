@@ -18,7 +18,7 @@ SAMPLES = [
 ]
 DAYS_PER_WEEK = 7
 
-PLAN_KEYS = {"schema_version", "title", "paces", "gauge", "weeks", "footer", "warnings"}
+PLAN_KEYS = {"schema_version", "language", "labels", "title", "paces", "gauge", "weeks", "footer", "warnings"}
 WEEK_KEYS = {
     "number", "days", "month", "kind", "phase", "phase_label", "phase_short", "easy", "quality", "long",
     "planned_km", "note",
@@ -32,7 +32,7 @@ def plan(request):
 
 def test_top_level_keys(plan):
     assert set(plan) == PLAN_KEYS
-    assert plan["schema_version"] == 7
+    assert plan["schema_version"] == 8
 
 
 def test_week_keys(plan):

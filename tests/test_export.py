@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from ttg.expand import expand
-from ttg.export import BASE_LABEL, PHASE_SHORT_LABELS, export, long_run_text, phase_label, quality_text, race_entry
+from ttg.export import BASE_LABEL, export, long_run_text, phase_label, quality_text, race_entry
 from ttg.model import (
     LongRun,
     Phase,
@@ -22,6 +22,7 @@ from ttg.model import (
     WeekOverride,
 )
 from ttg.spec import load_season
+from ttg.texts import ENGLISH
 
 from support import SEASONS, TODAY, season
 
@@ -56,7 +57,7 @@ def week(document, number):
     ],
 )
 def test_quality_text(quality, text):
-    assert quality_text(quality) == text
+    assert quality_text(quality, ENGLISH) == text
 
 
 @pytest.mark.parametrize(
@@ -64,7 +65,7 @@ def test_quality_text(quality, text):
     [(LongRun(15), "15 km"), (LongRun(20, 6), "20 km (6 MP)"), (MARATHON, "RACE 42 km"), (None, "–")],
 )
 def test_long_run_text(long_run, text):
-    assert long_run_text(long_run) == text
+    assert long_run_text(long_run, ENGLISH) == text
 
 
 @pytest.mark.parametrize(
@@ -90,7 +91,7 @@ def test_a_long_build_block_is_base_until_its_last_8_weeks(weeks, base_weeks):
 def test_every_phase_label_has_a_short_form():
     """D-044: a band too short for its word shows the short form, so every label needs one."""
     labels = {BASE_LABEL} | {str(kind) for kind in PhaseKind} | {str(race_type) for race_type in RaceType}
-    assert set(PHASE_SHORT_LABELS) == labels
+    assert set(ENGLISH.phase_short_labels) == labels
 
 
 def test_weeks_carry_the_short_form_of_their_phase_label(document_2026):
@@ -156,7 +157,7 @@ def test_a_c_race_is_a_quality_run_of_type_race(plan_2026):
 )
 def test_race_list_entry(race, entry):
     dates, name, details = entry
-    assert race_entry(race) == {"dates": dates, "name": name, "details": details}
+    assert race_entry(race, ENGLISH) == {"dates": dates, "name": name, "details": details}
 
 
 def test_footer_lists_the_races(document_2026):
@@ -205,7 +206,7 @@ def test_the_2026_phases_are_numbered_in_order(document_2026):
 
 
 def test_the_footer_marks_a_hilly_race():
-    assert race_entry(Race("Trail", date(2027, 10, 10), 30, hilly=True))["details"] == "A, hilly"
+    assert race_entry(Race("Trail", date(2027, 10, 10), 30, hilly=True), ENGLISH)["details"] == "A, hilly"
 
 
 def legend_codes(*races: Race, **fields) -> list[str]:

@@ -6,9 +6,8 @@ from datetime import date, timedelta
 import pytest
 
 from ttg.expand import expand
-from ttg.export import CONVERSATIONAL_TEXT, export
+from ttg.export import export
 from ttg.model import (
-    HILLY_RULE,
     Load,
     Paces,
     Priority,
@@ -21,6 +20,7 @@ from ttg.model import (
 )
 from ttg.paces import Pace
 from ttg.spec import load_season, parse_season
+from ttg.texts import ENGLISH
 
 from support import FIXTURES, TODAY, season
 
@@ -58,12 +58,12 @@ def test_an_easy_pace_slower_than_7_00_is_conversational(beginner):
     paces = Paces(RaceResult(10.0, timedelta(minutes=50)), easy=Pace(421))
     load = Load(easy_run_km=5, long_run_km=8, beginner=beginner)
     shown = paces_of(expand(season(HALF, paces=paces, load=load), TODAY))
-    assert shown["ER"] == shown["LR"] == CONVERSATIONAL_TEXT
+    assert shown["ER"] == shown["LR"] == ENGLISH.conversational
 
 
 def test_a_35_minute_5_km_prints_no_easy_pace():
     shown = paces_of(profile("beginner_half"))
-    assert shown["ER"] == shown["LR"] == CONVERSATIONAL_TEXT
+    assert shown["ER"] == shown["LR"] == ENGLISH.conversational
 
 
 # --- marathon: easy runs, marathon pace ------------------------------------------------
@@ -138,7 +138,7 @@ def test_the_late_deload_no_longer_passes_half_the_week(advanced):
 
 @pytest.mark.parametrize(("name", "hilly"), [("advanced", True), ("intermediate", True), ("beginner", False)])
 def test_the_hilly_cue_is_in_the_footer_of_a_hilly_season(name, hilly):
-    assert (HILLY_RULE in export(profile(name))["footer"]["rules"]) is hilly
+    assert (ENGLISH.hilly_rule in export(profile(name))["footer"]["rules"]) is hilly
 
 
 def test_own_rules_are_not_added_to():
@@ -207,4 +207,4 @@ def test_a_total_beginner_starts_strides_in_week_5_with_4_of_them():
 def test_a_plan_is_deterministic_and_keeps_the_schema(name):
     first = export(profile(name))
     assert first == export(profile(name))
-    assert first["schema_version"] == 7
+    assert first["schema_version"] == 8

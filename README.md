@@ -132,6 +132,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 |---|---|---|---|
 | `start` | date | – | Week 1 is the Monday–Sunday week containing this date. |
 | `weeks` | whole number ≥ 1 | – | Alternatively, the plan's length; it ends with the week of the last race. Give `start` or `weeks`, not both; with neither, the plan starts next Monday (today if it is a Monday). In a maintenance plan it is simply the length (default 12) and may go with `start`. |
+| `[sheet] language` | `"en"` or `"cs"` | `"en"` | The language of the sheet's texts (months, weekdays, phase labels, legend, default rules). Warnings and errors stay English for now (D-093). |
 | `[sheet] title` | text | `"training plan"`; maintenance: `"maintenance plan"` | The title on the sheet. |
 | `[sheet] rules` | list of texts | see [The sheet](#the-sheet) | The "life happens" rules in the footer. |
 | `[[race]]` | | | One section per race, any number, any dates. |
