@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 
 from ttg.layout import Layout
+from ttg.messages import message
 from ttg.model import PaceStage, PhaseKind, PlanWarning, Race, RaceType, Season, WarningCode
 from ttg.paces import MARATHON_KM, Pace, TrainingPaces, paces_for_vdot, vdot
 
@@ -143,18 +144,23 @@ def _paces(fitness: _Fitness, easy: Pace) -> TrainingPaces:
 
 def _not_faster(race: Race, held: tuple[str, ...]) -> PlanWarning:
     if len(held) == len(MOVING_PACES):
-        what = "your current fitness: the paces stay"
+        what = message("goal.not_faster.all")
     else:
-        what = f"your current {', '.join(held)} pace: it stays"
-    return PlanWarning(WarningCode.GOAL_PACE, None, f'the goal time for "{race.name}" is no faster than {what}')
+        what = message("goal.not_faster.some", paces=", ".join(held))
+    return PlanWarning(WarningCode.GOAL_PACE, None, message("goal.not_faster", race=race.name, what=what))
 
 
 def _too_fast(race: Race, points: float, weeks: int) -> PlanWarning:
     return PlanWarning(
         WarningCode.GOAL_PACE,
         None,
-        f'the goal time for "{race.name}" needs {points:.1f} VDOT points more than your current fitness in '
-        f"{weeks} weeks (we expect at most one every {MIN_WEEKS_PER_VDOT_POINT} weeks)",
+        message(
+            "goal.too_fast",
+            race=race.name,
+            points=points,
+            weeks=message("weeks", count=weeks),
+            min_weeks=message("weeks", count=MIN_WEEKS_PER_VDOT_POINT),
+        ),
     )
 
 
@@ -162,6 +168,5 @@ def _not_used(race: Race) -> PlanWarning:
     return PlanWarning(
         WarningCode.GOAL_PACE_UNUSED,
         None,
-        f'the goal time for "{race.name}" differs from your current paces, but progress is off: '
-        "the paces stay as they are",
+        message("goal.not_used", race=race.name),
     )

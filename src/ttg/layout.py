@@ -14,6 +14,7 @@ from enum import Enum
 from types import MappingProxyType
 
 from ttg.calendar import Calendar, plan_calendar
+from ttg.messages import message
 from ttg.model import LONG_ULTRA_FROM_KM, Phase, PhaseKind, PlanWarning, Priority, Race, RaceType, Season, WarningCode
 
 
@@ -120,8 +121,7 @@ def _key_races(races: Iterable[Race], calendar: Calendar) -> tuple[list[Race], l
                 PlanWarning(
                     WarningCode.RACES_TOO_CLOSE,
                     calendar.week_of(race.date),
-                    f'"{earlier.name}" and "{race.name}" are in the same week: '
-                    f'one race week, no recovery after "{earlier.name}"',
+                    message("races_same_week", earlier=earlier.name, race=race.name),
                 )
             )
         kept.append(race)
@@ -197,15 +197,19 @@ def _shortened(
     owner = previous if block is _Block.RECOVERY else race
     assert owner is not None  # a recovery is wanted only after a previous race
     if previous is None:
-        code, reason = WarningCode.PLAN_TOO_SHORT, "the plan starts too late"
+        code, reason = WarningCode.PLAN_TOO_SHORT, message("shortened.plan_starts_late")
     else:
-        code, reason = WarningCode.RACES_TOO_CLOSE, f'"{previous.name}" and "{race.name}" are too close'
+        code = WarningCode.RACES_TOO_CLOSE
+        reason = message("shortened.races_close", previous=previous.name, race=race.name)
     return PlanWarning(
         code,
         race_week,
-        f'"{owner.name}": {block.value} shortened from {wanted} to {_weeks(fitted)} ({reason})',
+        message(
+            "shortened",
+            owner=owner.name,
+            block=message(f"block.{block.name.lower()}"),
+            wanted=wanted,
+            fitted=message("weeks", count=fitted),
+            reason=reason,
+        ),
     )
-
-
-def _weeks(count: int) -> str:
-    return f"{count} week" if count == 1 else f"{count} weeks"

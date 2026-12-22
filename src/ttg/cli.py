@@ -14,9 +14,11 @@ from pathlib import Path
 from ttg import __version__
 from ttg.expand import expand
 from ttg.export import export
+from ttg.messages import render
 from ttg.model import PlanWarning, SeasonError
 from ttg.render import write_outputs
 from ttg.spec import load_season
+from ttg.texts import Language
 
 EXIT_INPUT_ERROR = 1
 # The default output: `out/<season file name>/` next to the season file, so it does not depend on the
@@ -43,9 +45,9 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _format_warning(warning: PlanWarning) -> str:
+def _format_warning(warning: PlanWarning, language: Language) -> str:
     where = "" if warning.week is None else f" (week {warning.week})"
-    return f"warning {warning.code}{where}: {warning.message}"
+    return f"warning {warning.code}{where}: {render(warning.text, language)}"
 
 
 def _build(season_path: Path, output: Path | None) -> int:
@@ -57,7 +59,7 @@ def _build(season_path: Path, output: Path | None) -> int:
     directory = output if output is not None else default_output(season_path)
     written = write_outputs(export(plan), directory)
     for warning in plan.warnings:
-        print(_format_warning(warning), file=sys.stderr)
+        print(_format_warning(warning, plan.season.sheet.language), file=sys.stderr)
     for path in written:
         print(f"wrote {path}")
     return 0

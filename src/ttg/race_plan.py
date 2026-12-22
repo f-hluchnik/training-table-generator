@@ -14,6 +14,7 @@ from types import MappingProxyType
 from ttg import long_run
 from ttg.easy_runs import EasyRunPlanner
 from ttg.layout import Layout
+from ttg.messages import message
 from ttg.model import (
     LOADING_WEEKS_PER_DELOAD,
     NO_INTERVAL_WEEKS_AFTER_ULTRA,
@@ -337,7 +338,7 @@ class RaceExpander:
             PlanWarning(
                 WarningCode.RACES_TOO_CLOSE,
                 number,
-                f'"{races[0].name}" and "{races[1].name}" are in the same week: only "{races[0].name}" is on the sheet',
+                message("c_races_same_week", first=races[0].name, second=races[1].name),
             )
             for number, races in self._c_races.items()
             if len(races) > 1
@@ -346,8 +347,7 @@ class RaceExpander:
             PlanWarning(
                 WarningCode.RACES_TOO_CLOSE,
                 week.number,
-                f'"{race.name}" falls in the recovery after "{week.phase.race.name}": racing returns sooner '
-                "than the recovery block allows",
+                message("c_race_in_recovery", race=race.name, after=week.phase.race.name),
             )
             for week in weeks
             if week.kind is WeekKind.RECOVERY and week.phase.race and (race := self._c_race(week.number))

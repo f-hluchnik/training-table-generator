@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
 
+from ttg.messages import Message, render
 from ttg.paces import MARATHON_KM, Pace, TrainingPaces, derive_paces
 from ttg.texts import ENGLISH, Language
 
@@ -379,7 +380,12 @@ class PlanWarning:
 
     code: WarningCode
     week: int | None
-    message: str
+    text: Message  # what to say; `render` makes the sentence in the sheet's language (D-093)
+
+    @property
+    def message(self) -> str:
+        """The warning in English."""
+        return render(self.text, Language.ENGLISH)
 
 
 @dataclass(frozen=True)

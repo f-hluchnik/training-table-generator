@@ -10,6 +10,7 @@ from datetime import date
 from typing import Any
 
 from ttg import beginner
+from ttg.messages import render
 from ttg.model import (
     Load,
     LongRun,
@@ -84,7 +85,9 @@ def export(plan: Plan) -> dict[str, Any]:
             "rules": list(sheet.rules),
             "success": _success_text(plan, texts),
         },
-        "warnings": [{"code": str(w.code), "week": w.week, "message": w.message} for w in plan.warnings],
+        "warnings": [
+            {"code": str(w.code), "week": w.week, "message": render(w.text, sheet.language)} for w in plan.warnings
+        ],
     }
 
 

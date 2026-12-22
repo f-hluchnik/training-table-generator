@@ -308,3 +308,6 @@ Owner agreed to the review's suggestions, 19 Dec 2026. The field reference is th
 
 ### T-54 Czech sheet (`[sheet] language`) — in review
 D-093, part 1 of 3: `texts.py`, the field, `plan.labels`, the form select on both pages, docs. Parts 2 (warnings) and 3 (errors) follow.
+
+### T-55 Czech warnings — in review
+D-093 part 2: warnings as catalogue messages in English and Czech, catalogue tests, pages updated. Part 3 (errors) follows.
