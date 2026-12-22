@@ -305,3 +305,6 @@ Fixes from a read-through of the four pages: the Czech "common changes" still of
 
 ### T-53 Site structure (EN and CS) — in review
 Owner agreed to the review's suggestions, 19 Dec 2026. The field reference is three folds, not one; the behaviour rules (priority and C races, hilly, easy runs, beginner, maintenance, advanced, goal times and paces) moved out of the field entries into a bulleted fold "How the plan is built", which the entries link to; an "On this page" line on both landing pages; links to folds open them (`site/folds.js`); both forms start with a link to the paste box; one line on VDOT; "The plans are an outline". Tests in `tests/test_page.py`. Stacked on T-52 (PR #61). Not done here: translating the plan's own messages and labels (T-54).
+
+### T-54 Czech sheet (`[sheet] language`) — in review
+D-093, part 1 of 3: `texts.py`, the field, `plan.labels`, the form select on both pages, docs. Parts 2 (warnings) and 3 (errors) follow.

@@ -14,6 +14,7 @@ from enum import StrEnum
 from types import MappingProxyType
 
 from ttg.paces import MARATHON_KM, Pace, TrainingPaces, derive_paces
+from ttg.texts import ENGLISH, Language
 
 # D-016: 3–6 runs a week, default 4 (one quality run, one long run, the rest easy).
 MIN_RUNS_PER_WEEK = 3
@@ -25,9 +26,6 @@ MIN_BEGINNER_RUNS_PER_WEEK = 2
 MAX_BEGINNER_RUNS_PER_WEEK = 4
 DEFAULT_BEGINNER_RUNS_PER_WEEK = 3
 
-DEFAULT_TITLE = "training plan"
-MAINTENANCE_TITLE = "maintenance plan"
-
 # The 3:1 cycle: three loading weeks, then a deload [2026, source 6]. The count restarts after every
 # week that is not a loading week (D-030), so a deload never follows a taper, race or recovery week
 # directly.
@@ -38,28 +36,6 @@ LOADING_WEEKS_PER_DELOAD = 3
 # shown to keep endurance [source 50].
 MIN_MAINTENANCE_RUNS_PER_WEEK = 2
 DEFAULT_MAINTENANCE_WEEKS = 12
-
-# D-008, TRAINING_MODEL.md §8: the standard order in which sessions are dropped.
-DEFAULT_RULES = (
-    "Short on time: drop an easy run → intensity → long run.",
-    "Tired or ill: drop intensity first.",
-    # [coach, owner S9] Notes, not numbers on the sheet (D-050). The easy runs are the base: how they are
-    # split, or a little more, matters less than running them week after week (owner, S12; D-058).
-    "Easy runs are the base: split them as you like, or run a little more if it stays truly easy "
-    "(not in the taper). Consistency counts most.",
-    "Re-check paces after A races and every 2–3 months: easy by heart rate, T and MP by a race or test.",
-)
-# D-054: a beginner's sheet encourages; it gives no warnings (owner, S11). Run/walk: Galloway
-# [source 40]; until a run needs no walking, the walk breaks are the interval work, as in Couch to 5K
-# [source 33]; easy by the talk test [source 46]; the long run is kept first [default, coach S11].
-BEGINNER_RULES = (
-    "Can't run the whole way yet? Run and walk, and cover the distance: walk breaks are part of the plan.",
-    "F and H go inside a run. Start them once you can run it without walking; until then, your walk "
-    "breaks are the intervals.",
-    "Easy means you can talk in full sentences. Slower is always fine.",
-    "Short on time: skip an easy run and keep the long run. Tired or sore: rest, it is part of training.",
-)
-
 
 # Standard race distances (MARATHON_KM comes from `ttg.paces`, which needs it for MP).
 TEN_K_KM = 10.0
@@ -80,32 +56,6 @@ NO_INTERVAL_WEEKS_AFTER_ULTRA = 3
 def round_km(km: float) -> int:
     """Whole km as printed on the sheet (D-025), halves rounded up."""
     return math.floor(km + 0.5)
-
-
-# D-078: the note a maintenance plan carries, and its rules [owner]: take it lightly, other things first.
-# Keeping the faster run matters most for keeping fitness [source 50].
-MAINTENANCE_NOTE = (
-    "Maintenance plan, no race to train for: take it lightly. If you would rather do something else, "
-    "do that, and skip or swap runs without guilt."
-)
-MAINTENANCE_RULES = (
-    MAINTENANCE_NOTE,
-    "Short on time: keep the faster run and the long run; the easy runs go first.",
-    "Tired or ill: rest, or just run easy.",
-    "Easy means you can talk in full sentences.",
-)
-BEGINNER_MAINTENANCE_RULES = (
-    MAINTENANCE_NOTE,
-    "Can't run the whole way? Run and walk: walk breaks are part of the plan.",
-    "F and H go inside a run, once you can run it without walking.",
-    "Easy means you can talk in full sentences. Slower is always fine.",
-)
-
-# [default, D-083] Added to the rules when a race has a goal time: the later paces are not yet earned.
-GOAL_PACE_RULE = "Goal paces assume you improve: if a session feels too hard, stay with the previous paces."
-
-# [default, coach S13] Added to the default rules, of either level, when a race is hilly (D-061).
-HILLY_RULE = "Hilly race: keep the H runs, and take long runs over rolling terrain to get used to up and down."
 
 
 class SeasonError(ValueError):
@@ -294,8 +244,9 @@ class WeekOverride:
 class Sheet:
     """Display-only settings."""
 
-    title: str = DEFAULT_TITLE
-    rules: tuple[str, ...] = DEFAULT_RULES
+    title: str = ENGLISH.title
+    rules: tuple[str, ...] = ENGLISH.default_rules
+    language: Language = Language.ENGLISH
 
 
 @dataclass(frozen=True)

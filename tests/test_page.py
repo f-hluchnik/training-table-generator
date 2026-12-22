@@ -137,7 +137,7 @@ def test_a_chosen_season_file_fills_the_text_box(page, site_url, path, tmp_path)
     file.write_text(SEASON, encoding="utf-8")
     open_page(page, site_url, path)
     page.set_input_files("#season-file-input", file)
-    page.wait_for_function("document.getElementById('season-text').value.length > 0")
+    playwright.expect(page.locator("#season-text")).not_to_have_value("")
     assert page.input_value("#season-text") == SEASON
 
 
@@ -175,13 +175,13 @@ def test_a_link_to_a_fold_opens_it_on_the_landing_page(page, site_url, path):
     page.goto(site_url + path)
     assert not page.evaluate("document.getElementById('warnings').open")
     page.click(".toc a[href='#warnings']")
-    page.wait_for_function("document.getElementById('warnings').open", timeout=BUILD_TIMEOUT_MS)
+    page.wait_for_selector("details#warnings[open]", timeout=BUILD_TIMEOUT_MS)
     page.evaluate("location.hash = '#paces-goal'")
-    page.wait_for_function("document.getElementById('built').open", timeout=BUILD_TIMEOUT_MS)
+    page.wait_for_selector("details#built[open]", timeout=BUILD_TIMEOUT_MS)
 
 
 @pytest.mark.parametrize("path", PAGES)
 def test_the_link_to_the_paste_box_opens_it(page, site_url, path):
     page.goto(site_url + path)
     page.click(".needs a[href='#paste']")
-    page.wait_for_function("document.getElementById('paste').open", timeout=BUILD_TIMEOUT_MS)
+    page.wait_for_selector("details#paste[open]", timeout=BUILD_TIMEOUT_MS)

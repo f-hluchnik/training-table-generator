@@ -1,5 +1,18 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
+  "language": "en",
+  "labels": {
+    "weekdays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+    ],
+    "note": "note"
+  },
   "title": "marathon training plan",
   "paces": [
     {

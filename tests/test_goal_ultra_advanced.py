@@ -9,7 +9,6 @@ import pytest
 from ttg.expand import expand
 from ttg.export import export
 from ttg.model import (
-    GOAL_PACE_RULE,
     Load,
     LongRun,
     Paces,
@@ -24,6 +23,7 @@ from ttg.model import (
 )
 from ttg.paces import Pace
 from ttg.spec import parse_season
+from ttg.texts import ENGLISH
 
 from support import LOAD, RACE_RESULT, TODAY, season
 
@@ -176,7 +176,7 @@ def a_file(**race):
 def test_the_season_file_reads_a_goal_time_and_adds_its_rule():
     parsed = parse_season(a_file(goal_time="3:20:00"))
     assert parsed.races[0].goal_time == timedelta(hours=3, minutes=20)
-    assert GOAL_PACE_RULE in parsed.sheet.rules
+    assert ENGLISH.goal_pace_rule in parsed.sheet.rules
 
 
 @pytest.mark.parametrize("race", [{"priority": "C"}, {"distance_km": 100}])

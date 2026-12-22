@@ -13,9 +13,8 @@ import pytest
 
 from ttg import beginner, long_run
 from ttg.expand import expand
-from ttg.export import CONVERSATIONAL_TEXT, duration_text, export
+from ttg.export import duration_text, export
 from ttg.model import (
-    BEGINNER_RULES,
     DEFAULT_BEGINNER_RUNS_PER_WEEK,
     Load,
     LongRun,
@@ -30,6 +29,7 @@ from ttg.model import (
 )
 from ttg.paces import Pace
 from ttg.spec import parse_season
+from ttg.texts import ENGLISH
 from ttg.web import generate
 
 from support import TODAY, season
@@ -68,7 +68,7 @@ def test_a_beginner_needs_no_race_result_nor_easy_run():
     assert parsed.paces.race_result is None
     assert parsed.load.easy_run_km == 3  # ¾ of the long run
     assert parsed.load.runs_per_week == DEFAULT_BEGINNER_RUNS_PER_WEEK
-    assert parsed.sheet.rules == BEGINNER_RULES
+    assert parsed.sheet.rules == ENGLISH.beginner_rules
 
 
 def test_a_beginner_needs_no_race():
@@ -322,7 +322,7 @@ def legend(plan):
 def test_without_a_race_result_the_easy_pace_is_conversational():
     shown = legend(beginner_plan())
     assert list(shown) == ["ER", "S", "F", "H", "LR"]
-    assert shown["ER"][0] == shown["LR"][0] == CONVERSATIONAL_TEXT
+    assert shown["ER"][0] == shown["LR"][0] == ENGLISH.conversational
     assert shown["LR"][1] == "easy, walk breaks fine"
 
 

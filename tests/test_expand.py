@@ -27,6 +27,7 @@ from ttg.model import (
 )
 from ttg.sessions import capped_interval_session, interval_limit_km, interval_session, work_km
 from ttg.spec import load_season
+from ttg.texts import ENGLISH
 
 import support
 from support import SEASONS, TODAY
@@ -153,7 +154,7 @@ def test_hilly_changes_only_the_specific_block():
 
     def sheet_row(week: Week) -> tuple:
         """What the sheet prints of the week."""
-        return week.kind, week.easy, quality_text(week.quality), long_run_text(week.long_run)
+        return week.kind, week.easy, quality_text(week.quality, ENGLISH), long_run_text(week.long_run, ENGLISH)
 
     changed = {h.kind for h, f in zip(hilly, flat, strict=True) if sheet_row(h) != sheet_row(f)}
     assert changed == {SPECIFIC}

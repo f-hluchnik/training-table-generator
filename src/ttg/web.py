@@ -20,6 +20,7 @@ from ttg.expand import expand
 from ttg.export import export
 from ttg.model import Season, SeasonError, WarningCode
 from ttg.spec import parse_season, parse_season_text
+from ttg.texts import Language
 
 # Reads one typed value from the text of a form field; the second argument is the field's path, for errors.
 Converter = Callable[[str, str], Any]
@@ -149,7 +150,9 @@ def season_data(form: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _sheet(form: Mapping[str, Any]) -> dict[str, Any]:
-    sheet = _convert(form, "sheet", {"title": _text})
+    sheet = _convert(form, "sheet", {"title": _text, "language": _text})
+    if sheet.get("language") == str(Language.ENGLISH):  # the default is not written
+        del sheet["language"]
     rules = [line.strip() for line in _field(form, "rules").splitlines() if line.strip()]
     if rules:
         sheet["rules"] = rules
