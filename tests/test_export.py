@@ -8,6 +8,7 @@ import pytest
 
 from ttg.expand import expand
 from ttg.export import BASE_LABEL, export, long_run_text, phase_label, quality_text, race_entry
+from ttg.messages import message
 from ttg.model import (
     LongRun,
     Phase,
@@ -184,12 +185,12 @@ def test_pace_legend_in_print_order(document_2026):
 
 
 def test_title_footer_and_warnings(plan_2026):
-    warning = PlanWarning(WarningCode.PLAN_TOO_SHORT, None, "message")
+    warning = PlanWarning(WarningCode.PLAN_TOO_SHORT, None, message("hill.one", what="message"))
     document = export(replace(plan_2026, warnings=(warning,)))
     assert document["title"] == "marathon training plan"
     assert document["footer"]["rules"] == list(plan_2026.season.sheet.rules)
     assert document["footer"]["success"] == "A week counts as fully done at 80 % of its planned km."
-    assert document["warnings"] == [{"code": "W-2", "week": None, "message": "message"}]
+    assert document["warnings"] == [{"code": "W-2", "week": None, "message": "hill repeats: message"}]
 
 
 def test_phases_are_numbered_so_adjacent_phases_with_one_label_stay_apart():

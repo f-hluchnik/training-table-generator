@@ -13,6 +13,7 @@ from itertools import pairwise
 from types import MappingProxyType
 
 from ttg import long_run
+from ttg.messages import Message, message
 from ttg.model import (
     LONG_ULTRA_FROM_KM,
     MAX_RUNS_PER_WEEK,
@@ -49,8 +50,6 @@ from ttg.sessions import (
 MAX_WEEKLY_RAMP = 0.10
 # [owner, S13] What W-4 suggests; not where the easy runs are meant to be short (D-067). Easy runs
 # grow only on request, and not past the cap: from there a third easy run is the advice (D-079).
-LONG_RUN_SHARE_ADVICE = " — consider extending easy runs by 1–2 km if schedule allows to balance load"
-LET_EASY_RUNS_GROW_ADVICE = " — consider letting the easy runs grow (grow_easy_runs = true)"
 NO_ADVICE_WEEKS = (WeekKind.TAPER, WeekKind.RECOVERY)
 # [owner, S14] A warning on a third or more of the plan's weeks points at the inputs: the plan then
 # also suggests, once, what to change in them (D-072).
@@ -101,24 +100,26 @@ def check(plan: Plan) -> tuple[PlanWarning, ...]:
 def plan_advice(plan: Plan, warnings: Sequence[PlanWarning]) -> Iterator[PlanWarning]:
     """One warning about the whole plan for each frequent W-4 or W-10, saying what to change (D-072)."""
     remedies = (
-        (WarningCode.LONG_RUN_SHARE, "a long run over half the week", _more_running(plan)),
+        (WarningCode.LONG_RUN_SHARE, message("advice.problem.long_run_share"), _more_running(plan)),
         (
             WarningCode.QUALITY_LONGER_THAN_LONG_RUN,
-            "a quality run longer than the long run",
-            "consider a higher starting easy_run_km or long_run_km",
+            message("advice.problem.quality_longer"),
+            message("advice.remedy.start_higher"),
         ),
     )
     for code, problem, remedy in remedies:
         count = len({warning.week for warning in warnings if warning.code is code})
         if count >= PLAN_ADVICE_SHARE * len(plan.weeks):
-            yield PlanWarning(code, None, f"{count} of {len(plan.weeks)} weeks have {problem}: {remedy}")
+            yield PlanWarning(
+                code, None, message("advice.plan", count=count, total=len(plan.weeks), problem=problem, remedy=remedy)
+            )
 
 
-def _more_running(plan: Plan) -> str:
+def _more_running(plan: Plan) -> Message:
     runs = plan.season.load.runs_per_week
     if runs < MAX_RUNS_PER_WEEK:
-        return f"consider {runs + 1} runs a week instead of {runs} (runs_per_week = {runs + 1})"
-    return "consider longer easy runs (easy_run_km)"
+        return message("advice.remedy.more_runs", current=runs, runs=runs + 1)
+    return message("advice.remedy.longer_easy")
 
 
 def check_beginner(plan: Plan) -> tuple[PlanWarning, ...]:
@@ -136,8 +137,14 @@ def weekly_ramp(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.WEEKLY_RAMP,
                 week.number,
-                f"easy runs and long run: {after} km, {_percent(after / before - 1, sign=True)} on week "
-                f"{previous.number}'s {before} km (more than {_percent(MAX_WEEKLY_RAMP)})",
+                message(
+                    "ramp",
+                    after=after,
+                    change=_percent(after / before - 1, sign=True),
+                    previous=previous.number,
+                    before=before,
+                    limit=_percent(MAX_WEEKLY_RAMP),
+                ),
             )
 
 
@@ -149,8 +156,13 @@ def long_run_share(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.LONG_RUN_SHARE,
                 week.number,
-                f"the long run is {_percent(week.long_run_km / week.planned_km)} of the week's "
-                f"{week.planned_km} km (more than {_percent(long_run.MAX_SHARE_OF_WEEK)}){advice}",
+                message(
+                    "long_run_share",
+                    share=_percent(week.long_run_km / week.planned_km),
+                    week_km=week.planned_km,
+                    limit=_percent(long_run.MAX_SHARE_OF_WEEK),
+                    advice=advice,
+                ),
             )
 
 
@@ -167,8 +179,13 @@ def long_run_above_cap(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.LONG_RUN_ABOVE_CAP,
                 week.number,
-                f"the long run of {week.long_run_km} km is above the {cap} km cap for "
-                f'"{week.target.name}" ({week.target.type})',
+                message(
+                    "long_run_above_cap",
+                    km=week.long_run_km,
+                    cap=cap,
+                    race=week.target.name,
+                    type=_race_type(week.target.type),
+                ),
             )
 
 
@@ -179,8 +196,7 @@ def quality_longer_than_long_run(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.QUALITY_LONGER_THAN_LONG_RUN,
                 week.number,
-                f"the quality run, about {week.quality_km} km with warm-up and cool-down, is longer than "
-                f"the {week.long_run_km} km long run",
+                message("quality_longer", quality_km=week.quality_km, long_km=week.long_run_km),
             )
 
 
@@ -195,9 +211,13 @@ def below_starting_level(plan: Plan) -> Iterator[PlanWarning]:
         yield PlanWarning(
             WarningCode.BELOW_STARTING_LEVEL,
             None,
-            f'a first long run of {first_long_run_km} km is short for "{target.name}" ({target.type}): '
-            f"plans usually start from about {starting_km} km; the beginner mode (beginner = true in [load]) "
-            "builds up more gently",
+            message(
+                "below_starting_level",
+                km=first_long_run_km,
+                race=target.name,
+                type=_race_type(target.type),
+                start_km=starting_km,
+            ),
         )
 
 
@@ -209,9 +229,7 @@ def marathon_base(plan: Plan) -> Iterator[PlanWarning]:
         yield PlanWarning(
             WarningCode.MARATHON_BASE,
             None,
-            f"your biggest week is {biggest_km} km. A first marathon goes best from about "
-            f"{MARATHON_BASE_WEEK_KM} km a week: a half marathon on the way, or a later date, gives your "
-            "legs time to get there. Walk breaks in the race are fine.",
+            message("marathon_base", km=biggest_km, base_km=MARATHON_BASE_WEEK_KM),
         )
 
 
@@ -224,8 +242,7 @@ def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.LONG_EASY_RUNS,
                 None,
-                f"from week {week.number} the easy runs are each longer than {EASY_RUN_CAP_KM} km: "
-                f"{_more_running(plan)}",
+                message("long_easy_runs", week=week.number, cap=EASY_RUN_CAP_KM, remedy=_more_running(plan)),
             )
             return
 
@@ -238,7 +255,7 @@ def threshold_volume(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.THRESHOLD_VOLUME,
                 week.number,
-                f"{minutes:.0f}′ at threshold in one session (more than {MAX_THRESHOLD_SESSION_MINUTES}′)",
+                message("threshold_volume", minutes=minutes, limit=MAX_THRESHOLD_SESSION_MINUTES),
             )
 
 
@@ -251,8 +268,14 @@ def interval_volume(plan: Plan) -> Iterator[PlanWarning]:
             yield PlanWarning(
                 WarningCode.INTERVAL_VOLUME,
                 week.number,
-                f"{km} km at interval pace in one session (at most {limit}: the lesser of "
-                f"{MAX_INTERVAL_KM} km and {_percent(MAX_INTERVAL_SHARE_OF_WEEK)} of the week's {week.planned_km} km)",
+                message(
+                    "interval_volume",
+                    km=km,
+                    limit=limit,
+                    max_km=MAX_INTERVAL_KM,
+                    share=_percent(MAX_INTERVAL_SHARE_OF_WEEK),
+                    week_km=week.planned_km,
+                ),
             )
 
 
@@ -261,13 +284,17 @@ def hill_volume(plan: Plan) -> Iterator[PlanWarning]:
     for week, session in _sessions_of(plan, SessionType.HILLS):
         rep_minutes = work_minutes(replace(session, reps=1), plan.paces.easy)
         total_minutes = work_minutes(session, plan.paces.easy)
-        passed = []
+        passed = {}
         if rep_minutes > MAX_HILL_REP_MINUTES:
-            passed.append(f"reps of {rep_minutes:.0f}′ (at most {MAX_HILL_REP_MINUTES}′)")
+            passed["reps"] = message("hill.reps", minutes=rep_minutes, limit=MAX_HILL_REP_MINUTES)
         if total_minutes > MAX_HILL_MINUTES:
-            passed.append(f"{total_minutes:.0f}′ in all (at most {MAX_HILL_MINUTES}′)")
-        if passed:
-            yield PlanWarning(WarningCode.HILL_VOLUME, week.number, f"hill repeats: {' and '.join(passed)}")
+            passed["total"] = message("hill.total", minutes=total_minutes, limit=MAX_HILL_MINUTES)
+        if len(passed) == 2:
+            yield PlanWarning(WarningCode.HILL_VOLUME, week.number, message("hill.both", **passed))
+        elif passed:
+            yield PlanWarning(
+                WarningCode.HILL_VOLUME, week.number, message("hill.one", what=next(iter(passed.values())))
+            )
 
 
 def pace_consistency(plan: Plan) -> Iterator[PlanWarning]:
@@ -278,12 +305,18 @@ def pace_consistency(plan: Plan) -> Iterator[PlanWarning]:
     derived = derive_paces(paces.race_result.distance_km, paces.race_result.time).threshold
     deviation = paces.threshold.seconds_per_km - derived.seconds_per_km
     if abs(deviation) > MAX_THRESHOLD_DEVIATION_SECONDS:
-        direction = "faster" if deviation < 0 else "slower"
+        direction = message("direction.faster" if deviation < 0 else "direction.slower")
         yield PlanWarning(
             WarningCode.PACE_CONSISTENCY,
             None,
-            f"threshold pace {paces.threshold.format()} is {abs(deviation):.1f} s/km {direction} than "
-            f"{derived.format()}, derived from the race result (more than {MAX_THRESHOLD_DEVIATION_SECONDS})",
+            message(
+                "pace_consistency",
+                pace=paces.threshold.format(),
+                deviation=abs(deviation),
+                direction=direction,
+                derived=derived.format(),
+                limit=MAX_THRESHOLD_DEVIATION_SECONDS,
+            ),
         )
 
 
@@ -306,8 +339,7 @@ def short_ultra_long_run(plan: Plan) -> Iterator[PlanWarning]:
                 yield PlanWarning(
                     WarningCode.SHORT_ULTRA_LONG_RUN,
                     week.number,
-                    f'the longest run before "{race.name}" is {peak_km} km (less than {minimum} km): '
-                    "the plan builds up gradually and will not jump further",
+                    message("short_ultra_long_run", race=race.name, peak_km=peak_km, minimum_km=minimum),
                 )
         previous_race_week = week.number
 
@@ -325,8 +357,11 @@ def intervals_after_ultra(plan: Plan) -> Iterator[PlanWarning]:
                 yield PlanWarning(
                     WarningCode.INTERVALS_AFTER_ULTRA,
                     week.number,
-                    f'intervals {week.number - race_week} weeks or less after "{race.name}": '
-                    "run easy, strides or threshold first",
+                    message(
+                        "intervals_after_ultra",
+                        race=race.name,
+                        weeks=message("weeks", count=week.number - race_week),
+                    ),
                 )
 
 
@@ -346,9 +381,7 @@ def fast_manual_mp(plan: Plan) -> Iterator[PlanWarning]:
         yield PlanWarning(
             WarningCode.GOAL_PACE,
             None,
-            f"marathon pace {paces.mp.format()} is {lead:.0f} s/km faster than {derived.format()}, what your race "
-            "result suggests, and is used from the first week: "
-            "if it is a pace to work towards, remove mp and give the race a goal_time",
+            message("fast_manual_mp", pace=paces.mp.format(), lead=lead, derived=derived.format()),
         )
 
 
@@ -364,20 +397,24 @@ _WEEKLY_CHECKS: tuple[Callable[[Plan], Iterator[PlanWarning]], ...] = (
 _LONG_RACES = (RaceType.MARATHON, RaceType.ULTRA)
 
 
+def _race_type(race_type: RaceType) -> Message:
+    return message(f"racetype.{race_type}")
+
+
 def _percent(share: float, sign: bool = False) -> str:
     """0.12 → "12 %" (or "+12 %"), as the sheet writes percentages."""
     return f"{'+' if sign else ''}{round(share * 100)} %"
 
 
-def _share_advice(plan: Plan, week: Week) -> str:
+def _share_advice(plan: Plan, week: Week) -> Message | str:
     """What W-4 suggests: longer easy runs, up to the cap; at the cap, one more easy run instead (D-079)."""
     if week.kind in NO_ADVICE_WEEKS:
         return ""
     easy = _regular_easy_runs(plan, week)
     if easy and min(easy) >= EASY_RUN_CAP_KM:
-        advice = f" — the easy runs are already {EASY_RUN_CAP_KM} km or longer: {_more_running(plan)}"
+        advice = message("long_run_share.advice.at_cap", cap=EASY_RUN_CAP_KM, remedy=_more_running(plan))
         return advice if _fewer_than_suggested_easy_runs(plan) else ""
-    return LONG_RUN_SHARE_ADVICE if plan.season.load.grow_easy_runs else LET_EASY_RUNS_GROW_ADVICE
+    return message("long_run_share.advice.extend" if plan.season.load.grow_easy_runs else "long_run_share.advice.grow")
 
 
 def _regular_easy_runs(plan: Plan, week: Week) -> tuple[int, ...]:

@@ -8,6 +8,7 @@ import pytest
 
 from ttg import beginner, checks, long_run
 from ttg.expand import expand
+from ttg.messages import message
 from ttg.model import Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
 from ttg.sessions import EASY_RUN_CAP_KM, session_km, threshold_session, with_added_km
 from ttg.spec import load_season
@@ -124,7 +125,7 @@ def test_at_the_most_runs_it_suggests_longer_easy_runs():
 def test_advice_from_a_third_of_the_weeks_on(count, advised):
     plan = trail_plan(easy_run_km=8, long_run_km=10)
     nine_weeks = replace(plan, weeks=plan.weeks[:9])
-    warnings = [PlanWarning(W10, week, "message") for week in range(1, count + 1)]
+    warnings = [PlanWarning(W10, week, message("hill.one", what="x")) for week in range(1, count + 1)]
     advice = list(checks.plan_advice(nine_weeks, warnings))
     assert [(warning.code, warning.week) for warning in advice] == ([(W10, None)] if advised else [])
     assert all("starting easy_run_km or long_run_km" in warning.message for warning in advice)
