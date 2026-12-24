@@ -52,17 +52,25 @@
             <legend>Jak teď běháte?</legend>
             <div class="choices">
               <label class="choice">
-                <input name="load.beginner" type="radio" value="true" />
+                <input name="load.level" type="radio" value="beginner" />
                 <span>
                   <strong>S&nbsp;běháním začínám</strong>, nebo s&nbsp;touto tratí. Pozvolný plán: každý týden
                   zhruba o&nbsp;kilometr víc, jen rovinky, fartlek a krátké kopce, chůze je v&nbsp;pořádku.
                 </span>
               </label>
               <label class="choice">
-                <input name="load.beginner" type="radio" value="false" />
+                <input name="load.level" type="radio" value="intermediate" />
                 <span>
-                  <strong>Trénuji pravidelně.</strong> Intervaly, prahové tempo a závodní tempo podle toho, co
-                  závod potřebuje.
+                  <strong>Středně pokročilý: trénuji pravidelně.</strong> Intervaly, prahové tempo a závodní tempo
+                  podle toho, co závod potřebuje.
+                </span>
+              </label>
+              <label class="choice">
+                <input name="load.level" type="radio" value="advanced" />
+                <span>
+                  <strong>Pokročilý: trénuji hodně.</strong> Jako středně pokročilý a při 5 a více bězích týdně navíc
+                  druhý intenzivní trénink v&nbsp;každém zátěžovém týdnu, lehké běhy až 12&nbsp;km a před maratonem víc
+                  maratonského tempa v&nbsp;dlouhých bězích.
                 </span>
               </label>
             </div>
@@ -110,12 +118,6 @@
               <input name="load.grow_easy_runs" type="checkbox" />
               <span>
                 <strong>Nechat lehké běhy růst.</strong> Jinak zůstanou po celý plán tak dlouhé, jak je zadáte výše, a přibývá jen dlouhý běh.
-              </span>
-            </label>
-            <label class="choice">
-              <input name="load.advanced" type="checkbox" />
-              <span>
-                <strong>Zkušený maratonec.</strong> Víc maratonského tempa v&nbsp;dlouhých bězích před maratonem. Jen s&nbsp;volbou pravidelného tréninku.
               </span>
             </label>
           </fieldset>

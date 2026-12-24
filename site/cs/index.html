@@ -77,7 +77,7 @@
           <p>
             Každý řádek je jeden týden, od pondělí do neděle. Ze sloupců vpravo vyčtete, co vás v&nbsp;týdnu čeká:
             <strong>ER</strong> jsou lehké běhy (<code>12+12</code> znamená dva lehké běhy po 12&nbsp;km),
-            <strong>QR</strong> jeden trénink intenzity a <strong>LR</strong> dlouhý běh. Šedé číslo na konci je
+            <strong>QR</strong> jeden trénink intenzity (pokročilý plán s&nbsp;5 a více běhy týdně má druhý, <strong>QR2</strong>) a <strong>LR</strong> dlouhý běh. Šedé číslo na konci je
             plánovaný objem týdne. Do kterých dnů si běhy rozložíte, je na vás.
           </p>
           <p>Trénink intenzity se zapisuje krátkým kódem:</p>
@@ -390,8 +390,8 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               </dd>
               <dt><code>advanced</code> <span>true nebo false, výchozí false</span></dt>
               <dd>
-                Pro zkušeného maratonce: víc maratonského tempa v&nbsp;dlouhých bězích bloku zaměřeného na závod.
-                Nejde spolu s&nbsp;<code>beginner</code> ani <code>maintenance</code>.
+                Pokročilá úroveň (ve formuláři „Pokročilý“); viz <a href="#levels">tři úrovně</a>. Nejde spolu
+                s&nbsp;<code>beginner</code> ani <code>maintenance</code>.
               </dd>
             </dl>
           </details>
@@ -478,11 +478,22 @@ long_run_km = 15                <span class="comment"># váš současný dlouhý
               <li>Na listu stojí, že jde o&nbsp;udržovací plán, který se má brát s&nbsp;lehkostí.</li>
             </ul>
 
-            <h4>Zkušený maratonec</h4>
-            <p>
-              <code>advanced = true</code> přidá víc maratonského tempa v&nbsp;dlouhých bězích bloku zaměřeného na
-              závod: 8, 10, 12 … až 16&nbsp;km místo 6, 6, 8, 8 …
-            </p>
+            <h4 id="levels">Tři úrovně</h4>
+            <ul>
+              <li><strong>Začátečník</strong> (<code>beginner = true</code>): pozvolný plán popsaný výše.</li>
+              <li><strong>Středně pokročilý</strong>, výchozí: jeden trénink intenzity, dlouhý běh a lehké běhy.</li>
+              <li>
+                <strong>Pokročilý</strong> (<code>advanced = true</code>): jako středně pokročilý, a navíc
+                <ul>
+                  <li>při <code>runs_per_week</code> 5 a více druhý trénink intenzity (sloupec <strong>QR2</strong>) v&nbsp;každém zátěžovém týdnu: prahový, nebo intervaly v&nbsp;týdnu, kdy je první trénink prahový. V&nbsp;týdnech zotavení, vyladění a závodu jsou tam rovinky. Počet běhů týdně zůstává, lehkých běhů je tedy o&nbsp;jeden méně;</li>
+                  <li>lehké běhy mohou růst až na 12&nbsp;km místo 10;</li>
+                  <li>před maratonem víc maratonského tempa v&nbsp;dlouhých bězích bloku zaměřeného na závod: 8, 10, 12 … až 16&nbsp;km místo 6, 6, 8, 8 …</li>
+                </ul>
+                Středně pokročilý i pokročilý plán mají stejné bezpečnostní limity: týdenní nárůst, stropy
+                dlouhého běhu a stropy prahové, intervalové a kopcové práce. Bez maratonu a s&nbsp;méně než 5 běhy
+                týdně pokročilá úroveň nic nemění.
+              </li>
+            </ul>
 
             <h4 id="paces-goal">Tempa a cílové časy</h4>
             <ul>

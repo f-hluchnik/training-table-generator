@@ -62,7 +62,7 @@ class EasyRunPlanner:
     def runs_of(self, number: int, pattern: EasyRuns) -> tuple[int, ...]:
         """The easy runs of an already planned week, regular or reduced; also for overrides."""
         growth = self._growth_by_week[number]
-        regular = with_added_km(self._load_runs(EasyRuns.REGULAR, growth), growth.added_km)
+        regular = with_added_km(self._load_runs(EasyRuns.REGULAR, growth), growth.added_km, self._load.easy_run_cap_km)
         return regular if pattern is EasyRuns.REGULAR else reduced_easy_runs(regular)
 
     def finish_race(self) -> None:
@@ -71,7 +71,7 @@ class EasyRunPlanner:
 
     def _load_runs(self, pattern: EasyRuns, growth: _Growth) -> tuple[int, ...]:
         load = self._load
-        return grown_easy_run_kms(load.easy_run_km, load.runs_per_week, growth.marathon_steps, pattern)
+        return grown_easy_run_kms(load, growth.marathon_steps, pattern)
 
     def _next_growth(self, kind: WeekKind, target: Race) -> _Growth:
         """This week's growth; a recovery week has none, a taper or race week the one reached (D-074)."""
@@ -107,7 +107,7 @@ class EasyRunPlanner:
         """One more easy step if the long run dominates; kept from then on."""
         if not self._grows or not long_run.dominates(long_km, sum(runs) + quality_km + long_km):
             return runs
-        longer = with_added_km(runs, EASY_BALANCE_STEP_KM)
+        longer = with_added_km(runs, EASY_BALANCE_STEP_KM, self._load.easy_run_cap_km)
         if longer != runs:
             self._added_km += EASY_BALANCE_STEP_KM
             growth = self._growth_by_week[number]

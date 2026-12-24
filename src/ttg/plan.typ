@@ -44,6 +44,8 @@
 #let phase-width = 6mm
 #let easy-width = 24mm
 #let quality-width = 24mm
+#let second-quality = plan.second_quality // an advanced runner's second quality column (D-094)
+#let second-quality-width = if second-quality { 20mm } else { 0mm }
 #let long-width = 27mm
 #let note-width = 14mm
 
@@ -54,7 +56,7 @@
 
 #let fixed-width = (
   month-width + week-width + days-per-week * day-width + phase-width
-    + easy-width + quality-width + long-width + note-width
+    + easy-width + quality-width + second-quality-width + long-width + note-width
 )
 #let box-width = calc.min(
   max-box-width,
@@ -74,7 +76,8 @@
 #let col-phase = col-gauge + box-count
 #let col-easy = col-phase + 1
 #let col-quality = col-easy + 1
-#let col-long = col-quality + 1
+#let col-second-quality = col-quality + 1
+#let col-long = col-second-quality + if second-quality { 1 } else { 0 }
 #let col-note = col-long + 1
 #let col-count = col-note + 1
 #let header-rows = 1
@@ -164,7 +167,7 @@
     text(size: 0.9 * table-text-size, weight: "regular", str((block + 1) * label-every)),
   )),
   table.cell(fill: header-fill, []),
-  ..("ER", "QR", "LR").map(code => table.cell(fill: header-fill, align: center + horizon, code)),
+  ..("ER", "QR", ..if second-quality { ("QR2",) } else { () }, "LR").map(code => table.cell(fill: header-fill, align: center + horizon, code)),
   table.cell(align: center + horizon, text(size: note-size, fill: note-ink, plan.labels.note)),
 )
 
@@ -184,6 +187,7 @@
   if phase-band != none { cells.push(band(week.phase_label, phase-band.at(1), phase-width, short: week.phase_short)) }
   cells.push(week.easy.text)
   cells.push(week.quality.text)
+  if second-quality { cells.push(week.at("quality2", default: (text: "–")).text) }
   cells.push(week.long.text)
   cells.push(table.cell(align: center + horizon, text(size: note-size, fill: note-ink, week.note)))
   cells
@@ -198,7 +202,7 @@
 
   // Hairlines: every row, every box of the gauge, the cells between day and prescription columns.
   for y in range(1, row-count) { all.push(table.hline(y: y, end: framed, stroke: hairline)) }
-  for x in (1, ..range(col-days + 1, col-gauge + 1), ..range(col-gauge + 1, col-phase), col-quality, col-long) {
+  for x in (1, ..range(col-days + 1, col-gauge + 1), ..range(col-gauge + 1, col-phase), col-quality, ..if second-quality { (col-second-quality,) } else { () }, col-long) {
     all.push(table.vline(x: x, end: row-count, stroke: hairline))
   }
 
@@ -244,6 +248,7 @@
       phase-width,
       easy-width,
       quality-width,
+      ..if second-quality { (second-quality-width,) } else { () },
       long-width,
       note-width,
     ),

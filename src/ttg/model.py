@@ -20,6 +20,16 @@ from ttg.texts import ENGLISH, Language
 # D-016: 3–6 runs a week, default 4 (one quality run, one long run, the rest easy).
 MIN_RUNS_PER_WEEK = 3
 MAX_RUNS_PER_WEEK = 6
+RUNS_THAT_ARE_NOT_EASY = 2  # the quality run and the long run
+# [owner, S15] An easy run has to stay easy: no easy run grows past 10 km; a third easy run is the
+# remedy for more mileage (W-13, D-079).
+EASY_RUN_CAP_KM = 10
+# [default, D-094] An advanced runner's weeks hold more km, and the cap would make W-4 fire there; 12 km
+# is still an easy run of about an hour.
+ADVANCED_EASY_RUN_CAP_KM = 12
+# [default, D-094] Two quality runs, the long run and still two easy runs make 5 runs: the least with
+# which a second quality run leaves room to recover; Pfitzinger's 5 to 6 runs a week have two [source 23].
+ADVANCED_SECOND_QUALITY_MIN_RUNS = 5
 DEFAULT_RUNS_PER_WEEK = 4
 # D-054: a beginner runs 2–4 times a week, default 3, as in the NHS Couch to 5K and Higdon's novice
 # plans [source 33, 35]; with 2 runs, the short run carries the week's gentle intensity (owner, S11).
@@ -217,7 +227,22 @@ class Load:
     beginner: bool = False  # the gentle rules of TRAINING_MODEL.md §11 (D-054)
     maintenance: bool = False  # no race: keep fit, TRAINING_MODEL.md §12 (D-075)
     grow_easy_runs: bool = False  # the easy runs may grow, as a mitigation (D-079)
-    advanced: bool = False  # more marathon pace in marathon long runs (D-084)
+    advanced: bool = False  # the advanced level: D-084, D-094
+
+    @property
+    def second_quality(self) -> bool:
+        """An advanced runner with enough runs does a second quality run in a loading week (D-094)."""
+        return self.advanced and self.runs_per_week >= ADVANCED_SECOND_QUALITY_MIN_RUNS
+
+    @property
+    def easy_runs_per_week(self) -> int:
+        """The runs that are neither the long run nor a quality run."""
+        return self.runs_per_week - RUNS_THAT_ARE_NOT_EASY - self.second_quality
+
+    @property
+    def easy_run_cap_km(self) -> int:
+        """No easy run grows past this: it has to stay easy (owner S15; D-094 for an advanced runner)."""
+        return ADVANCED_EASY_RUN_CAP_KM if self.advanced else EASY_RUN_CAP_KM
 
 
 @dataclass(frozen=True)
@@ -331,6 +356,8 @@ class Week:
     # marathon up (D-030). None: no long run.
     long_run: LongRun | Race | None
     note: str | None = None  # override text for the last column (D-025)
+    second_quality: Session | None = None  # an advanced runner's second quality run (D-094)
+    second_quality_km: int = 0
 
     @property
     def long_run_km(self) -> int:
@@ -339,7 +366,7 @@ class Week:
     @property
     def planned_km(self) -> int:
         """The sum of all runs (D-006)."""
-        return sum(self.easy) + self.quality_km + self.long_run_km
+        return sum(self.easy) + self.quality_km + self.second_quality_km + self.long_run_km
 
 
 def counted_long_run_km(long_run: LongRun | Race | None) -> int:

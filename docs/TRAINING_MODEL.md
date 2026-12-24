@@ -134,7 +134,11 @@ Elevation (vertical metres) is out of scope in v1 (Q-5); it stays parked (Q-7).
 - In the last 4 weeks of a hilly ultra's specific block, hill repeats replace intervals.
 - The long run grows as usual. A peak that stays short only warns (W-14); it is never forced up.
 
-**Advanced (D-084)** **[default]:** with `advanced = true` the MP finishes of marathon-specific long runs are 8, 10, 12 … up to 16 km **[source 23, 24]**, within the 90 min limit, instead of 6, 6, 8, 8 ….
+**Advanced (D-084, D-094)** **[default]:** with `advanced = true`:
+- the MP finishes of marathon-specific long runs are 8, 10, 12 … up to 16 km **[source 23, 24]**, within the 90 min limit, instead of 6, 6, 8, 8 …;
+- **second quality run** with `runs_per_week` 5 or more **[source 23: two quality runs a week besides the long run]**: T in every build, specific and bridge week (bridge at half the reps), I instead when the week's first run is T (in the specific block of a marathon the first is MP, so the second is T); each type progresses on its own count, within the same caps. Deload, taper and race weeks have strides (S), a recovery has none. The runs a week stay as given, so there is one easy run fewer;
+- easy runs grow up to 12 km, not 10 (the cap keeps an easy run to about an hour);
+- the safety limits (weekly ramp, long-run caps, T, I and hill limits) are the same as intermediate's. With no marathon and fewer than 5 runs a week it changes nothing (no warning, owner 24 Dec 2026).
 
 ### taper (ends with the race week)
 - **Marathon (2 weeks including race week):** about 70–75 % of peak volume, then 40–50 % in race week **[source 8]**. Intensity is kept short (e.g. T 6×1 km **[2026]**), and the last LR is about 60 % of the peak LR. 2026 did 69 % and 35 %: close to the guidance.

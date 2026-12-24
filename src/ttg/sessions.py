@@ -10,11 +10,10 @@ import math
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 
-from ttg.model import EasyRuns, Session, SessionType, round_km
+from ttg.model import EasyRuns, Load, Session, SessionType, round_km
 from ttg.paces import Pace, TrainingPaces
 
 # A week has one quality run and one long run; the rest are easy runs (D-016).
-RUNS_THAT_ARE_NOT_EASY = 2
 
 # Quality-km estimate: warm-up + work + recoveries + cool-down [2026, prototype].
 WARMUP_MINUTES = 10
@@ -63,10 +62,6 @@ MAX_MARATHON_PACE_MINUTES = 90
 # 4 × 1 km before a shorter race, to shed more fatigue [default, coach S13] (D-062).
 TAPER_THRESHOLD_REPS, SHORT_RACE_TAPER_THRESHOLD_REPS = 6, 4
 TAPER_THRESHOLD_REP_KM = 1
-
-# [owner, S15] An easy run has to stay easy: no easy run grows past 10 km; a third easy run is the
-# remedy for more mileage (W-13, D-079).
-EASY_RUN_CAP_KM = 10
 
 # [owner, S13] Towards an A race of a marathon or longer, with 4 or more runs a week, two easy runs
 # grow by 2 km each, one after each deload, but not past the cap (D-059).
@@ -245,16 +240,17 @@ def half_easy_run_km(easy_run_km: int) -> int:
     return (easy_run_km + 1) // 2
 
 
-def easy_run_kms(easy_run_km: int, runs_per_week: int, pattern: EasyRuns) -> tuple[int, ...]:
+def easy_run_kms(easy_run_km: int, easy_runs: int, pattern: EasyRuns) -> tuple[int, ...]:
     """The easy runs of a week: all `easy_run_km`, the last halved in a reduced week (D-016, D-022)."""
-    runs = (easy_run_km,) * (runs_per_week - RUNS_THAT_ARE_NOT_EASY)
+    runs = (easy_run_km,) * easy_runs
     return reduced_easy_runs(runs) if pattern is EasyRuns.REDUCED else runs
 
 
-def grown_easy_run_kms(easy_run_km: int, runs_per_week: int, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
+def grown_easy_run_kms(load: Load, steps: int, pattern: EasyRuns) -> tuple[int, ...]:
     """`easy_run_kms` with the first `steps` easy runs grown (D-059); a run at the cap or above stays."""
-    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, EASY_RUN_CAP_KM))
-    runs = easy_run_kms(easy_run_km, runs_per_week, EasyRuns.REGULAR)
+    easy_run_km = load.easy_run_km
+    grown_km = max(easy_run_km, min(easy_run_km + EASY_GROWTH_KM, load.easy_run_cap_km))
+    runs = easy_run_kms(easy_run_km, load.easy_runs_per_week, EasyRuns.REGULAR)
     grown = (grown_km,) * len(runs[:steps]) + runs[steps:]
     return reduced_easy_runs(grown) if pattern is EasyRuns.REDUCED else grown
 
@@ -264,7 +260,7 @@ def reduced_easy_runs(runs: tuple[int, ...]) -> tuple[int, ...]:
     return (*runs[:-1], half_easy_run_km(runs[-1])) if runs else ()
 
 
-def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int = EASY_RUN_CAP_KM) -> tuple[int, ...]:
+def with_added_km(runs: tuple[int, ...], added_km: int, cap_km: int) -> tuple[int, ...]:
     """The easy runs with `added_km` more, a km at a time to the shortest one below the cap (D-068)."""
     longer = list(runs)
     for _ in range(added_km):

@@ -52,16 +52,25 @@
             <legend>How do you run now?</legend>
             <div class="choices">
               <label class="choice">
-                <input name="load.beginner" type="radio" value="true" />
+                <input name="load.level" type="radio" value="beginner" />
                 <span>
                   <strong>New to running</strong>, or to this distance. A gentle plan: about a kilometre more each
                   week, strides, fartlek and short hills only, walk breaks welcome.
                 </span>
               </label>
               <label class="choice">
-                <input name="load.beginner" type="radio" value="false" />
+                <input name="load.level" type="radio" value="intermediate" />
                 <span>
-                  <strong>I train regularly.</strong> Intervals, threshold and race-pace work, as the race needs.
+                  <strong>Intermediate: I train regularly.</strong> Intervals, threshold and race-pace work, as the
+                  race needs.
+                </span>
+              </label>
+              <label class="choice">
+                <input name="load.level" type="radio" value="advanced" />
+                <span>
+                  <strong>Advanced: I train a lot.</strong> As intermediate, and with 5 or more runs a week a second
+                  quality run in each loading week, easy runs up to 12&nbsp;km, and for a marathon more marathon pace in
+                  the long runs.
                 </span>
               </label>
             </div>
@@ -107,12 +116,6 @@
               <input name="load.grow_easy_runs" type="checkbox" />
               <span>
                 <strong>Let the easy runs grow.</strong> Otherwise they keep the length you give above for the whole plan and only the long run grows.
-              </span>
-            </label>
-            <label class="choice">
-              <input name="load.advanced" type="checkbox" />
-              <span>
-                <strong>Experienced marathoner.</strong> More marathon pace in the long runs before a marathon. Only with “I train regularly”.
               </span>
             </label>
           </fieldset>

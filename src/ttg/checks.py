@@ -32,13 +32,11 @@ from ttg.model import (
 )
 from ttg.paces import derive_paces
 from ttg.sessions import (
-    EASY_RUN_CAP_KM,
     MAX_HILL_MINUTES,
     MAX_HILL_REP_MINUTES,
     MAX_INTERVAL_KM,
     MAX_INTERVAL_SHARE_OF_WEEK,
     MAX_THRESHOLD_MINUTES,
-    RUNS_THAT_ARE_NOT_EASY,
     interval_limit_km,
     work_km,
     work_minutes,
@@ -237,12 +235,13 @@ def long_easy_runs(plan: Plan) -> Iterator[PlanWarning]:
     """W-13: once, from the first week whose easy runs are each longer than the cap, if there are fewer than 3."""
     if not _fewer_than_suggested_easy_runs(plan):
         return
+    cap = plan.season.load.easy_run_cap_km
     for week in plan.weeks:
-        if week.easy and min(week.easy) > EASY_RUN_CAP_KM:
+        if week.easy and min(week.easy) > cap:
             yield PlanWarning(
                 WarningCode.LONG_EASY_RUNS,
                 None,
-                message("long_easy_runs", week=week.number, cap=EASY_RUN_CAP_KM, remedy=_more_running(plan)),
+                message("long_easy_runs", week=week.number, cap=cap, remedy=_more_running(plan)),
             )
             return
 
@@ -411,8 +410,9 @@ def _share_advice(plan: Plan, week: Week) -> Message | str:
     if week.kind in NO_ADVICE_WEEKS:
         return ""
     easy = _regular_easy_runs(plan, week)
-    if easy and min(easy) >= EASY_RUN_CAP_KM:
-        advice = message("long_run_share.advice.at_cap", cap=EASY_RUN_CAP_KM, remedy=_more_running(plan))
+    cap = plan.season.load.easy_run_cap_km
+    if easy and min(easy) >= cap:
+        advice = message("long_run_share.advice.at_cap", cap=cap, remedy=_more_running(plan))
         return advice if _fewer_than_suggested_easy_runs(plan) else ""
     return message("long_run_share.advice.extend" if plan.season.load.grow_easy_runs else "long_run_share.advice.grow")
 
@@ -426,7 +426,7 @@ def _regular_easy_runs(plan: Plan, week: Week) -> tuple[int, ...]:
 
 
 def _fewer_than_suggested_easy_runs(plan: Plan) -> bool:
-    return plan.season.load.runs_per_week - RUNS_THAT_ARE_NOT_EASY < MAX_SUGGESTED_EASY_RUNS
+    return plan.season.load.easy_runs_per_week < MAX_SUGGESTED_EASY_RUNS
 
 
 def _easy_and_long_km(week: Week) -> int:
@@ -439,5 +439,6 @@ def _weeks_with_a_long_run(plan: Plan) -> Iterator[Week]:
 
 def _sessions_of(plan: Plan, session_type: SessionType) -> Iterator[tuple[Week, Session]]:
     for week in plan.weeks:
-        if isinstance(week.quality, Session) and week.quality.type is session_type:
-            yield week, week.quality
+        for session in (week.quality, week.second_quality):
+            if isinstance(session, Session) and session.type is session_type:
+                yield week, session

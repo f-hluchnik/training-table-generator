@@ -12,7 +12,9 @@ from datetime import date
 from ttg import beginner, long_run
 from ttg.calendar import plan_calendar
 from ttg.model import (
+    EASY_RUN_CAP_KM,
     LOADING_WEEKS_PER_DELOAD,
+    RUNS_THAT_ARE_NOT_EASY,
     EasyRuns,
     LongRun,
     Phase,
@@ -30,8 +32,6 @@ from ttg.overrides import apply_overrides
 from ttg.paces import TrainingPaces
 from ttg.sessions import (
     BUILD_ROTATION,
-    EASY_RUN_CAP_KM,
-    RUNS_THAT_ARE_NOT_EASY,
     no_session,
     progression_session,
     reduced_easy_runs,

@@ -35,7 +35,8 @@ from ttg.texts import TEXTS, Texts
 # 6: `weeks[].kind` can be `bridge`, the first week after a recovery block (D-050).
 # 8: `language` and `labels` (D-093); the sheet's words come in the language of `[sheet]`.
 # 7: `footer.pace_stages`, the paces by week when they move towards a goal time (D-083).
-SCHEMA_VERSION = 8
+# 9: `second_quality`, and `weeks[].quality2` in such a plan (D-094).
+SCHEMA_VERSION = 9
 
 # D-019: one box per km (not configurable), labels every 10 km; the gauge covers the highest planned week.
 GAUGE_LABEL_EVERY_KM = 10
@@ -71,6 +72,7 @@ def export(plan: Plan) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "language": str(sheet.language),
+        "second_quality": plan.season.load.second_quality,
         "labels": {"weekdays": list(texts.weekdays), "note": texts.note_header},
         "title": sheet.title,
         "paces": _pace_legend(plan, texts),
@@ -200,7 +202,7 @@ def _week(
     week: Week, phase_numbers: Mapping[tuple[Phase, str], int], races: Sequence[Race], texts: Texts
 ) -> dict[str, Any]:
     label = phase_label(week.phase, week.number)
-    return {
+    document = {
         "number": week.number,
         "days": [_day(day, races) for day in week.days],
         "month": texts.months[week.month - 1],
@@ -222,6 +224,13 @@ def _week(
         "planned_km": week.planned_km,
         "note": _note(week, texts),
     }
+    if week.second_quality is not None:
+        document["quality2"] = {
+            "type": str(week.second_quality.type),
+            "km": week.second_quality_km,
+            "text": quality_text(week.second_quality, texts),
+        }
+    return document
 
 
 def _day(day: date, races: Sequence[Race]) -> dict[str, Any]:
@@ -247,7 +256,8 @@ def _pace_legend(plan: Plan, texts: Texts) -> list[dict[str, str]]:
 
 def _codes_used(plan: Plan) -> set[str]:
     """The session codes on the sheet; MP also when only a long run has MP km."""
-    used = {str(week.quality.type) for week in plan.weeks if isinstance(week.quality, Session)}
+    sessions = [week.quality for week in plan.weeks] + [week.second_quality for week in plan.weeks]
+    used = {str(session.type) for session in sessions if isinstance(session, Session)}
     if any(isinstance(week.long_run, LongRun) and week.long_run.mp_km for week in plan.weeks):
         used.add(str(SessionType.MARATHON_PACE))
     return used

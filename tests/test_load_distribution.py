@@ -9,8 +9,8 @@ import pytest
 from ttg import beginner, checks, long_run
 from ttg.expand import expand
 from ttg.messages import message
-from ttg.model import Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
-from ttg.sessions import EASY_RUN_CAP_KM, session_km, threshold_session, with_added_km
+from ttg.model import EASY_RUN_CAP_KM, Load, PlanWarning, Race, SessionType, WarningCode, WeekKind
+from ttg.sessions import session_km, threshold_session, with_added_km
 from ttg.spec import load_season
 
 from support import FIXTURES, PACES, TODAY, season
@@ -45,7 +45,7 @@ def plan_advice(plan):
     [((5,), 3, (8,)), ((5, 5), 3, (7, 6)), ((9, 5), 9, (10, 10)), ((12, 5), 1, (12, 6))],
 )
 def test_added_km_go_to_the_shortest_easy_run_up_to_the_cap(runs, added, longer):
-    assert with_added_km(runs, added) == longer
+    assert with_added_km(runs, added, EASY_RUN_CAP_KM) == longer
 
 
 def test_the_easy_run_grows_a_km_a_loading_week_from_the_runners_starting_load(intermediate):
