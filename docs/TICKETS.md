@@ -313,4 +313,4 @@ D-093, part 1 of 3: `texts.py`, the field, `plan.labels`, the form select on bot
 D-093 part 2: warnings as catalogue messages in English and Czech, catalogue tests, pages updated. Part 3 (errors) follows.
 
 ### T-56 Levels and the advanced level — in review
-D-094: level choice on both forms, second quality run (QR2), easy-run cap 12 km, W-18, docs (README, both landing pages, TRAINING_MODEL), tests incl. a page test. Part 3 of D-093 (error messages in Czech) is next.
+D-094: level choice on both forms, second quality run (QR2), easy-run cap 12 km, docs (README, both landing pages, TRAINING_MODEL), tests incl. a page test. Part 3 of D-093 (error messages in Czech) is next.

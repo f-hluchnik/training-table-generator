@@ -138,7 +138,7 @@ Elevation (vertical metres) is out of scope in v1 (Q-5); it stays parked (Q-7).
 - the MP finishes of marathon-specific long runs are 8, 10, 12 … up to 16 km **[source 23, 24]**, within the 90 min limit, instead of 6, 6, 8, 8 …;
 - **second quality run** with `runs_per_week` 5 or more **[source 23: two quality runs a week besides the long run]**: T in every build, specific and bridge week (bridge at half the reps), I instead when the week's first run is T (in the specific block of a marathon the first is MP, so the second is T); each type progresses on its own count, within the same caps. Deload, taper and race weeks have strides (S), a recovery has none. The runs a week stay as given, so there is one easy run fewer;
 - easy runs grow up to 12 km, not 10 (the cap keeps an easy run to about an hour);
-- the safety limits (weekly ramp, long-run caps, T, I and hill limits) are the same as intermediate's. W-18 says when none of this applies (no marathon, fewer than 5 runs).
+- the safety limits (weekly ramp, long-run caps, T, I and hill limits) are the same as intermediate's. With no marathon and fewer than 5 runs a week it changes nothing (no warning, owner 24 Dec 2026).
 
 ### taper (ends with the race week)
 - **Marathon (2 weeks including race week):** about 70–75 % of peak volume, then 40–50 % in race week **[source 8]**. Intensity is kept short (e.g. T 6×1 km **[2026]**), and the last LR is about 60 % of the peak LR. 2026 did 69 % and 35 %: close to the guidance.
@@ -245,7 +245,6 @@ Overrides above the cap are allowed and produce a warning.
 | W-13 | long easy runs | the easy runs of a week, fewer than 3 of them, each longer than 10 km; one warning from the first such week, suggesting one more run a week, `runs_per_week` + 1 (D-079) | **[owner]** |
 | W-14 | short long run before an ultra | longest run since the previous A or B race under 25 km (race of 50 km or more) or 30 km (80 km or more) (D-082) | default |
 | W-15 | intervals after an ultra | I within 3 weeks after a race of 50 km or more; only an override can do it (D-082) | default |
-| W-18 | advanced unused | `advanced = true` with no marathon and fewer than 5 runs a week: the plan is the intermediate one (D-094) | **[default]** |
 | W-17 | goal paces unused | a goal time differs from the current paces and `[paces] progress = false` (D-090) | default |
 | W-16 | goal pace | a goal time needing more than 1 VDOT point per 6 weeks, or no faster than the current fitness; or a given `mp` more than 10 s/km faster than derived (D-083) | default |
 

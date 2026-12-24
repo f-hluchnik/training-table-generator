@@ -399,7 +399,6 @@ class WarningCode(StrEnum):
     INTERVALS_AFTER_ULTRA = "W-15"
     GOAL_PACE = "W-16"
     GOAL_PACE_UNUSED = "W-17"
-    ADVANCED_UNUSED = "W-18"
 
 
 @dataclass(frozen=True)

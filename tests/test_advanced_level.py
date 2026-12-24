@@ -1,10 +1,8 @@
-"""The advanced level (D-094): a second quality run with 5 or more runs a week, easy runs up to 12 km, W-18."""
-
-import pytest
+"""The advanced level (D-094): a second quality run with 5 or more runs a week, easy runs up to 12 km."""
 
 from ttg.expand import expand
 from ttg.export import export
-from ttg.model import ADVANCED_EASY_RUN_CAP_KM, EASY_RUN_CAP_KM, SessionType, WarningCode, WeekKind
+from ttg.model import ADVANCED_EASY_RUN_CAP_KM, EASY_RUN_CAP_KM, SessionType, WeekKind
 from ttg.spec import parse_season_text
 
 from support import TODAY
@@ -92,19 +90,3 @@ def test_the_easy_runs_of_an_advanced_runner_may_pass_ten_km():
     plan = expand(parse_season_text(text.replace("easy_run_km = 9", "easy_run_km = 11")), TODAY)
     assert max(max(week.easy) for week in plan.weeks) <= ADVANCED_EASY_RUN_CAP_KM
     assert max(max(week.easy) for week in plan.weeks) > EASY_RUN_CAP_KM
-
-
-@pytest.mark.parametrize(
-    ("runs", "race", "warned"),
-    [(4, "42.195", False), (5, "42.195", False), (5, "21.0975", False), (4, "21.0975", True)],
-)
-def test_w18_says_when_advanced_changes_nothing(runs, race, warned):
-    text = season(runs, True).replace("42.195", race)
-    codes = [warning.code for warning in expand(parse_season_text(text), TODAY).warnings]
-    assert (WarningCode.ADVANCED_UNUSED in codes) is warned
-
-
-def test_the_w18_message_is_in_the_sheets_language():
-    text = season(4, True).replace("42.195", "21.0975") + '\n[sheet]\nlanguage = "cs"\n'
-    messages = [w["message"] for w in export(expand(parse_season_text(text), TODAY))["warnings"] if w["code"] == "W-18"]
-    assert messages and "pokročil" in messages[0]

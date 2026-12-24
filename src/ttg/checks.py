@@ -15,7 +15,6 @@ from types import MappingProxyType
 from ttg import long_run
 from ttg.messages import Message, message
 from ttg.model import (
-    ADVANCED_SECOND_QUALITY_MIN_RUNS,
     LONG_ULTRA_FROM_KM,
     MAX_RUNS_PER_WEEK,
     NO_INTERVAL_WEEKS_AFTER_ULTRA,
@@ -92,7 +91,6 @@ def check(plan: Plan) -> tuple[PlanWarning, ...]:
     warnings += short_ultra_long_run(plan)
     warnings += intervals_after_ultra(plan)
     warnings += fast_manual_mp(plan)
-    warnings += advanced_unused(plan)
     warnings += plan_advice(plan, warnings)
     return tuple(warnings)
 
@@ -364,21 +362,6 @@ def intervals_after_ultra(plan: Plan) -> Iterator[PlanWarning]:
                         weeks=message("weeks", count=week.number - race_week),
                     ),
                 )
-
-
-def advanced_unused(plan: Plan) -> Iterator[PlanWarning]:
-    """W-18: the advanced level changes the plan only with a marathon or 5 or more runs a week (D-094)."""
-    load = plan.season.load
-    if (
-        load.advanced
-        and not load.second_quality
-        and not any(race.type is RaceType.MARATHON for race in plan.season.races)
-    ):
-        yield PlanWarning(
-            WarningCode.ADVANCED_UNUSED,
-            None,
-            message("advanced_unused", runs=ADVANCED_SECOND_QUALITY_MIN_RUNS),
-        )
 
 
 def fast_manual_mp(plan: Plan) -> Iterator[PlanWarning]:
