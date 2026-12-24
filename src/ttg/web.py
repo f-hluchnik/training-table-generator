@@ -30,6 +30,10 @@ Converter = Callable[[str, str], Any]
 # a minute, and a mistyped year would freeze the visitor's browser.
 MAX_WEEKS = 104
 
+# The form's choice of level (D-094); the season file has the flags `beginner` and `advanced`.
+BEGINNER, INTERMEDIATE, ADVANCED = "beginner", "intermediate", "advanced"
+_LEVEL_FLAGS = {BEGINNER: (True, False), INTERMEDIATE: (False, False), ADVANCED: (False, True)}
+
 _TOML_DEL = "\x7f"  # a control character that TOML requires escaped and `json.dumps` leaves as it is
 
 
@@ -38,6 +42,12 @@ class Generated:
     plan: dict[str, Any]
     season_toml: str
     beginner: bool  # the level the plan was built for, chosen or suggested (D-054)
+    advanced: bool = False
+
+    @property
+    def level(self) -> str:
+        """The level the plan was built for, as the form's choice names it (D-094)."""
+        return BEGINNER if self.beginner else ADVANCED if self.advanced else INTERMEDIATE
 
 
 def generate(form: Mapping[str, Any], today: dt.date) -> Generated:
@@ -57,7 +67,12 @@ def _generated(season: Season, toml: str, today: dt.date) -> Generated:
     if season.load.beginner:
         season = with_a_goal(season, today)
     _check_length(season, today)
-    return Generated(plan=export(expand(season, today)), season_toml=toml, beginner=season.load.beginner)
+    return Generated(
+        plan=export(expand(season, today)),
+        season_toml=toml,
+        beginner=season.load.beginner,
+        advanced=season.load.advanced,
+    )
 
 
 def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
@@ -65,9 +80,10 @@ def _with_level(form: Mapping[str, Any], today: dt.date) -> Mapping[str, Any]:
     and gave no race, no race time, or a first long run below where plans for the race start (W-11, D-054).
     A maintenance plan has no race to judge by, so only a missing race time suggests it."""
     load = form.get("load", {})
-    if load.get("beginner") in (True, False):
+    if load.get("level") in _LEVEL_FLAGS or load.get("beginner") in (True, False):
         return form
-    return {**form, "load": {**load, "beginner": _suggests_beginner(form, today)}}
+    suggested = BEGINNER if _suggests_beginner(form, today) else INTERMEDIATE
+    return {**form, "load": {**load, "level": suggested}}
 
 
 def _suggests_beginner(form: Mapping[str, Any], today: dt.date) -> bool:
@@ -77,7 +93,7 @@ def _suggests_beginner(form: Mapping[str, Any], today: dt.date) -> bool:
         return not has_result
     if not form.get("race") or not has_result:
         return True
-    standard = {**form, "load": {**form.get("load", {}), "beginner": False}}
+    standard = {**form, "load": {**form.get("load", {}), "level": INTERMEDIATE}}
     try:
         season = parse_season(season_data(standard))
         _check_length(season, today)
@@ -118,7 +134,7 @@ def _reply(build: Callable[[], Generated]) -> str:
         generated = build()
     except SeasonError as error:
         return json.dumps({"error": str(error)})
-    return json.dumps({"plan": generated.plan, "season_toml": generated.season_toml, "beginner": generated.beginner})
+    return json.dumps({"plan": generated.plan, "season_toml": generated.season_toml, "level": generated.level})
 
 
 # --- form → season file ------------------------------------------------------
@@ -184,6 +200,10 @@ def _race(form: Mapping[str, Any], number: int) -> dict[str, Any]:
 def _load(form: Mapping[str, Any]) -> dict[str, Any]:
     load = _convert(form, "load", {"easy_run_km": _integer, "long_run_km": _integer, "runs_per_week": _integer})
     flags = {flag: True for flag in ("beginner", "maintenance", "grow_easy_runs", "advanced") if form.get(flag) is True}
+    if form.get("level") in _LEVEL_FLAGS:  # the form's choice replaces the two level flags
+        beginner, advanced = _LEVEL_FLAGS[form["level"]]
+        flags = {flag: on for flag, on in flags.items() if flag not in ("beginner", "advanced")}
+        flags.update({flag: True for flag, on in (("beginner", beginner), ("advanced", advanced)) if on})
     return {**flags, **load}
 
 

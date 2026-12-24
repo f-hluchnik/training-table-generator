@@ -70,6 +70,10 @@ CZECH_MESSAGES: Mapping[str, str | tuple[str, str, str]] = {
         "a používá se od prvního týdne: pokud je to tempo, ke kterému se chcete dopracovat, odstraňte mp "
         "a závodu dejte goal_time"
     ),
+    "advanced_unused": (
+        "pokročilá úroveň mění tento plán jen u maratonu nebo při {runs} a více bězích týdně "
+        "(runs_per_week): plán je středně pokročilý"
+    ),
     "races_same_week": (
         "„{earlier}“ a „{race}“ jsou ve stejném týdnu: jeden závodní týden, po „{earlier}“ žádné zotavení"
     ),

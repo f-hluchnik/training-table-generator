@@ -62,6 +62,10 @@ ENGLISH_MESSAGES: Mapping[str, str | tuple[str, str, str]] = {
         "marathon pace {pace} is {lead:.0f} s/km faster than {derived}, what your race result suggests, and is used "
         "from the first week: if it is a pace to work towards, remove mp and give the race a goal_time"
     ),
+    "advanced_unused": (
+        "the advanced level changes this plan only with a marathon or {runs} or more runs a week "
+        "(runs_per_week): the plan is the intermediate one"
+    ),
     # layout and races
     "races_same_week": '"{earlier}" and "{race}" are in the same week: one race week, no recovery after "{earlier}"',
     "shortened": '"{owner}": {block} shortened from {wanted} to {fitted} ({reason})',

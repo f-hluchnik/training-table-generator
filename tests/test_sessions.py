@@ -190,7 +190,7 @@ def test_strides_run_is_half_an_easy_run_and_no_session_is_zero():
     ],
 )
 def test_easy_runs(runs, pattern, expected):
-    assert easy_run_kms(12, runs, pattern) == expected
+    assert easy_run_kms(12, runs - 2, pattern) == expected
 
 
 def test_a_reduced_week_halves_only_the_last_easy_run():
@@ -199,8 +199,8 @@ def test_a_reduced_week_halves_only_the_last_easy_run():
 
 
 def test_reduced_easy_run_rounds_up_to_whole_km():
-    assert easy_run_kms(15, 4, EasyRuns.REDUCED) == (15, 8)
-    assert easy_run_kms(1, 4, EasyRuns.REDUCED) == (1, 1)
+    assert easy_run_kms(15, 2, EasyRuns.REDUCED) == (15, 8)
+    assert easy_run_kms(1, 2, EasyRuns.REDUCED) == (1, 1)
 
 
 @pytest.mark.parametrize(

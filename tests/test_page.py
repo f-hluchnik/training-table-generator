@@ -185,3 +185,31 @@ def test_the_link_to_the_paste_box_opens_it(page, site_url, path):
     page.goto(site_url + path)
     page.click(".needs a[href='#paste']")
     page.wait_for_selector("details#paste[open]", timeout=BUILD_TIMEOUT_MS)
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_the_level_is_one_choice_that_is_sent_remembered_and_filled_in_when_left_open(page, site_url, path):
+    open_page(page, site_url, path)
+    assert page.locator("[name='load.level']").count() == 3
+    page.fill("[name='paces.race_result.distance_km']", "10")
+    page.fill("[name='paces.race_result.time']", "44:00")
+    page.fill("[name='load.easy_run_km']", "9")
+    page.fill("[name='load.long_run_km']", "18")
+    page.fill("[name='load.runs_per_week']", "5")
+    race = page.locator("#races > *").first
+    race.locator("[name='name']").fill("Marathon")
+    race.locator("[name='date']").fill("2027-09-05")
+    race.locator("[name='distance_km']").fill("42.195")
+    page.check("[name='load.level'][value='advanced']")
+    with page.expect_request("**/generate") as request:
+        page.click("form button[type=submit]")
+    assert json.loads(json.loads(request.value.post_data)["text"])["load"]["level"] == "advanced"
+    assert sheet_rows(page) > 10
+    assert "advanced = true" in page.text_content(".season-file pre")
+    assert "QR2" in page.text_content(".sheet-scroll thead")
+    page.reload()
+    assert page.is_checked("[name='load.level'][value='advanced']")
+    page.evaluate("document.querySelectorAll('[name=\"load.level\"]').forEach((radio) => (radio.checked = false))")
+    page.click("form button[type=submit]")
+    assert sheet_rows(page) > 10
+    assert page.is_checked("[name='load.level'][value='intermediate']")

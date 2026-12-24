@@ -32,6 +32,7 @@ One row per week, with these columns. Rows get shorter in long plans and the tab
 | Phase | Where you are in the season: *base* and *build* (a general block longer than 8 weeks is *base* but for its last 8), the race-specific block (*10 km*, *half*, *marathon*, *ultra*, or *specific* for a race of another distance, e.g. 30 km), *taper*, *recovery*. A label shrinks to fit a short band; a band too short for the word, such as a one-week recovery, shows a short form, set horizontally: *base*, *bld.*, *spec.*, *tap.*, *rec.*, *10k*, *half*, *42k*, *ult.* |
 | ER | The easy runs, km each: `12+12`, or `12+6` in a lighter week. |
 | QR | The quality run (codes below). |
+| QR2 | An advanced plan with 5 or more runs a week: the second quality run. |
 | LR | The long run: `24 km`, or `28 km (10 MP)` with the last 10 km at marathon pace. |
 | (last) | In grey: the week's planned km, or *taper*, *race*, *recovery*, or your own note. |
 
@@ -145,7 +146,7 @@ The season file is a [TOML](https://toml.io) file. Required: at least one race (
 | `specific_weeks` | whole number ≥ 0 | by race type | The race-specific block. |
 | `recovery_weeks` | whole number ≥ 0 | by race type | Recovery after the race. |
 | `goal_time` | `"h:mm:ss"` or `"m:ss"` | none | The time you want to run here. MP, T and I rise from your current paces in a few steps and reach the goal as the race's specific block begins; easy pace stays. The paces by week are printed under the table. A and B races up to a marathon, hilly ones too (give the flat-course time; no allowance is made for climbs), not for ultras or beginners. |
-| `[load] advanced` | true or false | false | More marathon pace in marathon long runs: 8, 10, 12 … up to 16 km. Not with `beginner` or `maintenance`. |
+| `[load] advanced` | true or false | false | The advanced level (the form's "Advanced"): with 5 or more runs a week a second quality run (column QR2) in each loading week, easy runs up to 12 km, and for a marathon more marathon pace in long runs (8, 10, 12 … up to 16 km). Not with `beginner` or `maintenance`. W-18 when it changes nothing. |
 | `hilly` | `true`, `false` | `false` | A course where climbs, not a steady pace, decide the effort (trail, mountain): its race-specific block leans into hill repeats. |
 | `goal` | `true`, `false` | `false` | A distance you aim to cover by the date, not an event: printed `GOAL 10 km` instead of `RACE 10 km`. |
 | `[paces] race_result` | `{ distance_km, time }` | required, except for a beginner | A recent race or timed run; `time` is `"h:mm:ss"` or `"m:ss"`. All paces derive from it, as from a race. No race yet? Run 5 km on your own as fast as you can hold to the end and use that. |
@@ -269,6 +270,7 @@ Warnings never stop the build; they go to the terminal, not on the sheet. When W
 | W-15 | Intervals (added by an override) within three weeks after an ultra of 50 km or more. |
 | W-16 | The goal time needs more than one VDOT point every 6 weeks or is no faster than your result, or your own `mp` is more than 10 s/km faster than the result suggests. |
 | W-17 | A goal time differs from the current paces but `progress = false`. |
+| W-18 | `advanced = true` changes nothing: no marathon and fewer than 5 runs a week. |
 
 ## How it works inside
 

@@ -87,6 +87,7 @@ class _Progress:
 
     rotation_positions: Counter[tuple[SessionType, ...]] = field(default_factory=Counter)
     occurrences: Counter[SessionType] = field(default_factory=Counter)
+    second_occurrences: Counter[SessionType] = field(default_factory=Counter)  # of the second quality run (D-094)
     loading_streak: int = 0
     long_run_km: int | None = None  # the last loading week's long run since the last race
     peak_km: int | None = None  # the longest loading long run since the last race
@@ -114,6 +115,7 @@ class RaceExpander:
         self._race_weeks = _race_weeks(layout.phases)
         self._c_races = _c_races_by_week(season, layout)
         self._easy = EasyRunPlanner(season.load)
+        self._second_qualities: dict[int, Session] = {}  # built with the week's easy runs, taken by the week
 
     # --- weeks from the phase rules -------------------------------------------
 
@@ -133,6 +135,7 @@ class RaceExpander:
         self._progress.loading_streak = self._progress.loading_streak + 1 if kind.is_loading else 0
         self._progress.previous_kind = kind
         calendar = self.layout.calendar
+        second = self._second_qualities.pop(number, None)
         return Week(
             number=number,
             days=calendar.days(number),
@@ -143,6 +146,8 @@ class RaceExpander:
             easy=easy,
             quality=quality,
             quality_km=self._quality_km(quality, number),
+            second_quality=second,
+            second_quality_km=0 if second is None else self._quality_km(second, number),
             long_run=long,
         )
 
@@ -152,9 +157,38 @@ class RaceExpander:
         """The week's easy runs and quality run; advances the rotation and the easy runs' growth."""
         easy = self._easy.plan_week(kind, number, target)
         quality = self._quality(kind, number, phase, target, c_race, other_week_km=sum(easy) + long_km)
+        quality_km = self._quality_km(quality, number)
+        if self.season.load.second_quality:
+            second = self._second_quality(kind, number, phase, target, quality, sum(easy) + long_km + quality_km)
+            self._second_qualities[number] = second
+            quality_km += self._quality_km(second, number)
         if c_race is None or not _replaces_long_run(c_race):  # a race is not a long run (D-039)
-            easy = self._easy.balance(kind, number, easy, long_km, self._quality_km(quality, number))
+            easy = self._easy.balance(kind, number, easy, long_km, quality_km)
         return easy, quality
+
+    def _second_quality(
+        self, kind: WeekKind, number: int, phase: Phase, target: Race, first: Session | Race, other_week_km: int
+    ) -> Session:
+        """An advanced runner's second quality run (D-094): a loading week's T, or I beside a T week's;
+        strides in a lighter week; none in a recovery."""
+        match kind:
+            case WeekKind.BUILD | WeekKind.SPECIFIC | WeekKind.BRIDGE if not isinstance(first, Race):
+                session = self._next_second_quality(number, phase, first, other_week_km)
+                return bridge_session(session) if kind is WeekKind.BRIDGE else session
+            case WeekKind.RECOVERY:
+                return no_session()
+        return strides_session()
+
+    def _next_second_quality(self, number: int, phase: Phase, first: Session, other_week_km: int) -> Session:
+        """T, or I when the week's first run is T, each type progressing on its own count."""
+        session_type = SessionType.THRESHOLD
+        if first.type is SessionType.THRESHOLD:
+            session_type = self._instead_of_intervals(number, phase)
+        progress = self._progress
+        occurrence = progress.second_occurrences[session_type]
+        progress.second_occurrences[session_type] += 1
+        paces = self._paces_at(number)
+        return progression_session(session_type, occurrence, paces, self.season.load.easy_run_km, other_week_km)
 
     def _kind(self, number: int, phase: Phase) -> WeekKind:
         match phase.kind:

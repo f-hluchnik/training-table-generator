@@ -76,7 +76,7 @@
           <p>
             Each row is a week, Monday to Sunday. The columns on the right say what the week holds:
             <strong>ER</strong>, the easy runs (<code>12+12</code> is two easy runs of 12&nbsp;km),
-            <strong>QR</strong>, one quality run, and <strong>LR</strong>, the long run. The grey number at the end
+            <strong>QR</strong>, one quality run (an advanced plan with 5 or more runs a week has a second one, <strong>QR2</strong>), and <strong>LR</strong>, the long run. The grey number at the end
             is the week’s planned distance. You decide on which day each run happens.
           </p>
           <p>The quality run is written as a short code:</p>
@@ -384,8 +384,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               </dd>
               <dt><code>advanced</code> <span>true or false, default false</span></dt>
               <dd>
-                For an experienced marathoner: more marathon pace in the long runs of the race-specific block. Not
-                with <code>beginner</code> or <code>maintenance</code>.
+                The advanced level (the form’s “Advanced”); see <a href="#levels">the three levels</a>. Not with
+                <code>beginner</code> or <code>maintenance</code>.
               </dd>
             </dl>
           </details>
@@ -472,11 +472,22 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <li>The sheet says it is a maintenance plan, to be taken lightly.</li>
             </ul>
 
-            <h4>The experienced marathoner</h4>
-            <p>
-              <code>advanced = true</code> gives more marathon pace in the long runs of the race-specific block:
-              8, 10, 12 … up to 16&nbsp;km instead of 6, 6, 8, 8 …
-            </p>
+            <h4 id="levels">The three levels</h4>
+            <ul>
+              <li><strong>Beginner</strong> (<code>beginner = true</code>): the gentle plan above.</li>
+              <li><strong>Intermediate</strong>, the default: one quality run, the long run and easy runs.</li>
+              <li>
+                <strong>Advanced</strong> (<code>advanced = true</code>): as intermediate, and
+                <ul>
+                  <li>with <code>runs_per_week</code> of 5 or more, a second quality run (column <strong>QR2</strong>) in every loading week: threshold, or intervals in a week whose first run is threshold. Deload, taper and race weeks have strides there. The runs a week stay the same, so the easy runs are one fewer;</li>
+                  <li>easy runs may grow up to 12&nbsp;km instead of 10;</li>
+                  <li>for a marathon, more marathon pace in the long runs of the race-specific block: 8, 10, 12 … up to 16&nbsp;km instead of 6, 6, 8, 8 …</li>
+                </ul>
+                Intermediate and advanced plans keep the same safety limits: weekly increase, long-run caps and
+                the caps on threshold, interval and hill work. Without a marathon and with fewer than 5 runs a week
+                advanced changes nothing, and W-18 says so.
+              </li>
+            </ul>
 
             <h4 id="paces-goal">Paces and goal times</h4>
             <ul>
@@ -595,6 +606,8 @@ long_run_km = 15                <span class="comment"># your long run now</span>
               <dd>A goal or marathon pace well ahead of your current fitness: the goal is no faster than it, or needs more time, or a marathon pace you set is far ahead of your result.</dd>
               <dt id="w-17"><code>W-17</code></dt>
               <dd>A race has a goal time that differs from your current paces, but <code>progress</code> is off, so the paces do not move.</dd>
+              <dt id="w-18"><code>W-18</code></dt>
+              <dd>The <code>advanced</code> level changes nothing in this plan: it needs a marathon, or 5 or more runs a week.</dd>
             </dl>
           </details>
         </section>

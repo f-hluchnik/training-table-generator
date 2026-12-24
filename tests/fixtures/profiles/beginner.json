@@ -1,6 +1,7 @@
 {
-  "schema_version": 8,
+  "schema_version": 9,
   "language": "en",
+  "second_quality": false,
   "labels": {
     "weekdays": [
       "mon",

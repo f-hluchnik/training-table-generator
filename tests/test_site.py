@@ -43,6 +43,8 @@ GENERATOR_SCRIPT = (SITE / "generator.js").read_text(encoding="utf-8")
 
 # `[[race]]`, `[paces]`, ...: the parser reads these as tables, so the form has a group for each, not a control.
 TABLE_READ = re.compile(r"\.tables?\(\s*\"([a-z_]+)\"")
+# The form chooses a level, which sets these two flags of the season file (D-094).
+LEVEL_FLAGS = {"beginner", "advanced"}
 CONTROL_NAME = re.compile(r'<(?:input|select|textarea)\b[^>]*\bname="([\w.]+)"')
 ELEMENT_ID = re.compile(r'\bid="([\w-]+)"')
 CLASS_TOKENS = re.compile(r'\bclass="([^"]*)"')
@@ -66,8 +68,9 @@ def page_words(page: Path) -> set[str]:
 @pytest.mark.parametrize("page", GENERATOR_PAGES, ids=lambda page: page.parent.name)
 def test_the_form_has_a_control_for_every_season_file_field(page):
     parser = (ROOT / "src" / "ttg" / "spec.py").read_text(encoding="utf-8")
-    fields = season_file_fields() - set(TABLE_READ.findall(parser))
+    fields = season_file_fields() - set(TABLE_READ.findall(parser)) - LEVEL_FLAGS
     assert fields - {name.rsplit(".", 1)[-1] for name in control_names(page)} == set()
+    assert "load.level" in control_names(page)  # one choice for both level flags (D-094)
 
 
 def test_both_languages_have_the_same_controls():

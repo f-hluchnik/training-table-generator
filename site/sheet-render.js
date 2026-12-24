@@ -146,6 +146,7 @@ function header(plan, text) {
       element("th", { class: "phase group" }),
       element("th", {}, "ER"),
       element("th", {}, "QR"),
+      ...(plan.second_quality ? [element("th", {}, "QR2")] : []),
       element("th", { class: "end" }, "LR"),
       element("th", { class: "note" }, plan.labels.note)
     )
@@ -180,6 +181,7 @@ function body(plan, weeks, text, diary) {
     row.append(
       element("td", {}, week.easy.text),
       element("td", {}, week.quality.text),
+      ...(plan.second_quality ? [element("td", {}, week.quality2 ? week.quality2.text : "–")] : []),
       element("td", { class: "end" }, week.long.text),
       element("td", { class: "note" }, week.note)
     );

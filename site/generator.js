@@ -24,10 +24,9 @@ const FIELDS = [
   "paces.threshold",
   "paces.interval",
   "paces.progress",
-  "load.beginner",
+  "load.level",
   "load.maintenance",
   "load.grow_easy_runs",
-  "load.advanced",
   "load.easy_run_km",
   "load.long_run_km",
   "load.runs_per_week",
@@ -38,7 +37,7 @@ const REQUIRED_WHEN_REGULAR = ["paces.race_result.distance_km", "paces.race_resu
 // What a new form, and one saved before a field existed, holds in it: the progress box ticked, the sheet
 // in the language of the page.
 const DEFAULT_VALUES = { "paces.progress": true, "sheet.language": document.documentElement.lang === "cs" ? "cs" : "en" };
-const LEVEL = "load.beginner";
+const LEVEL = "load.level";
 const MAINTENANCE = "load.maintenance";
 const ROW_FIELDS = {
   race: [
@@ -100,13 +99,14 @@ function lookup(object, path) {
 }
 
 const control = (scope, name) => scope.querySelector(`[name="${name}"]`);
-// A pair of radio buttons is a yes or no, or null while neither is chosen.
+// A group of radio buttons is a yes or no, a word (the level), or null while none is chosen.
 const radios = (input) => input.form.querySelectorAll(`[name="${input.name}"]`);
 function read(input) {
   if (input.type === "checkbox") return input.checked;
   if (input.type === "radio") {
     const chosen = [...radios(input)].find((radio) => radio.checked);
-    return chosen ? chosen.value === "true" : null;
+    if (!chosen) return null;
+    return chosen.value === "true" || chosen.value === "false" ? chosen.value === "true" : chosen.value;
   }
   return input.value;
 }
@@ -124,9 +124,17 @@ function collect() {
   return { ...fields, race: rowValues("race"), overrides: rowValues("override") };
 }
 
+// A form saved when the level was two flags (before D-094) has them as `load.beginner` and `load.advanced`.
+function olderValue(values, name) {
+  if (name !== LEVEL) return undefined;
+  if (lookup(values, "load.advanced") === true) return "advanced";
+  const beginner = lookup(values, "load.beginner");
+  return beginner === undefined || beginner === null ? undefined : beginner ? "beginner" : "intermediate";
+}
+
 function restore(values) {
   for (const name of FIELDS) {
-    write(control(form, name), lookup(values, name) ?? DEFAULT_VALUES[name]);
+    write(control(form, name), lookup(values, name) ?? DEFAULT_VALUES[name] ?? olderValue(values, name));
   }
   for (const kind of Object.keys(lists)) {
     lists[kind].replaceChildren();
@@ -208,7 +216,8 @@ function syncRow(row) {
 }
 
 function syncLevel() {
-  const regular = read(control(form, LEVEL)) === false;
+  const level = read(control(form, LEVEL));
+  const regular = level === "intermediate" || level === "advanced";
   for (const name of REQUIRED_WHEN_REGULAR) control(form, name).required = regular;
 }
 
@@ -455,7 +464,7 @@ async function build(button, makeReply, fromForm) {
     else {
       if (fromForm) {
         // The level the plan was made for, also when the generator chose it.
-        write(control(form, LEVEL), reply.beginner);
+        write(control(form, LEVEL), reply.level);
         syncLevel();
         save(collect());
       }
