@@ -17,7 +17,7 @@ from ttg.export import export
 from ttg.messages import render
 from ttg.model import PlanWarning, SeasonError
 from ttg.render import write_outputs
-from ttg.spec import load_season
+from ttg.spec import load_season, peek_language
 from ttg.texts import Language
 
 EXIT_INPUT_ERROR = 1
@@ -50,10 +50,21 @@ def _format_warning(warning: PlanWarning, language: Language) -> str:
     return f"warning {warning.code}{where}: {render(warning.text, language)}"
 
 
+def _file_language(season_path: Path) -> Language:
+    """The language the file asks for, for its errors; English if it cannot be read."""
+    try:
+        return peek_language(season_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return Language.ENGLISH
+
+
 def _build(season_path: Path, output: Path | None) -> int:
     try:
         plan = expand(load_season(season_path), date.today())
-    except (SeasonError, OSError) as error:
+    except SeasonError as error:
+        print(f"ttg: error: {error.in_language(_file_language(season_path))}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    except OSError as error:
         print(f"ttg: error: {error}", file=sys.stderr)
         return EXIT_INPUT_ERROR
     directory = output if output is not None else default_output(season_path)

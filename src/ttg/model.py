@@ -70,7 +70,17 @@ def round_km(km: float) -> int:
 
 
 class SeasonError(ValueError):
-    """The season is invalid and nothing is built. The message names the field."""
+    """The season is invalid and nothing is built. The message names the field.
+
+    `text` is what to say, rendered in the sheet's language by `in_language`; `str(error)` is English.
+    """
+
+    def __init__(self, text: Message) -> None:
+        super().__init__(render(text, Language.ENGLISH))
+        self.text = text
+
+    def in_language(self, language: Language) -> str:
+        return render(self.text, language)
 
 
 class Priority(StrEnum):

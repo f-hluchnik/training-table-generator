@@ -314,3 +314,6 @@ D-093 part 2: warnings as catalogue messages in English and Czech, catalogue tes
 
 ### T-56 Levels and the advanced level — in review
 D-094: level choice on both forms, second quality run (QR2), easy-run cap 12 km, docs (README, both landing pages, TRAINING_MODEL), tests incl. a page test. Part 3 of D-093 (error messages in Czech) is next.
+
+### T-57 Czech error messages — in review
+D-093 part 3: all season-file and form errors as catalogue messages in English and Czech, rendered in the language of `[sheet]`; page, command line and tests. Completes the Czech translation of the tool.

@@ -32,7 +32,7 @@ class Message:
     params: tuple[tuple[str, "str | int | float | Message"], ...] = ()  # pairs: a message is hashable
 
 
-def message(key: str, **params: "str | int | float | Message") -> Message:
+def message(key: str, /, **params: "str | int | float | Message") -> Message:
     return Message(key, tuple(params.items()))
 
 

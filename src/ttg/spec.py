@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, NoReturn, TypeGuard, TypeVar, overload
 
 from ttg.beginner import default_easy_run_km
+from ttg.messages import Message, message, render
 from ttg.model import (
     DEFAULT_BEGINNER_RUNS_PER_WEEK,
     DEFAULT_RUNS_PER_WEEK,
@@ -37,7 +38,7 @@ from ttg.model import (
     Sheet,
     WeekOverride,
 )
-from ttg.paces import Pace
+from ttg.paces import Pace, PaceFormatError, PaceZeroError
 from ttg.texts import TEXTS, Language, Texts
 
 _TOML_LINE_PATTERN = re.compile(r"at line (\d+)")
@@ -60,11 +61,21 @@ def load_season(path: Path) -> Season:
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as error:
-        raise SeasonError(f"{path}: not a UTF-8 text file ({error.reason} at byte {error.start})") from None
+        raise SeasonError(_at(str(path), message("error.not_utf8", reason=error.reason, byte=error.start))) from None
     try:
         return parse_season_text(text)
     except SeasonError as error:
-        raise SeasonError(f"{path}: {error}") from None
+        raise SeasonError(_at(str(path), error.text)) from None
+
+
+def peek_language(text: str) -> Language:
+    """The language of the sheet a season file asks for, for the messages about an invalid file: English
+    where the file cannot be read that far (the file's own errors are then what is reported)."""
+    try:
+        sheet: dict[str, Any] = tomllib.loads(text)["sheet"]
+        return Language(sheet["language"])
+    except (tomllib.TOMLDecodeError, TypeError, KeyError, ValueError):
+        return Language.ENGLISH
 
 
 def parse_season_text(text: str) -> Season:
@@ -84,9 +95,9 @@ def parse_season(data: dict[str, Any]) -> Season:
     maintenance = _load_flag(data, "maintenance")
     # Without a race, `weeks` is the plan's length, so it goes with `start` (D-075).
     if start is not None and weeks is not None and not maintenance:
-        _fail("weeks", "give either start or weeks, not both")
+        _fail("weeks", message("error.weeks_and_start"))
     if maintenance and data.get("race"):
-        _fail("race", "a maintenance plan has no race: remove [[race]], or maintenance from [load]")
+        _fail("race", message("error.maintenance_race"))
     # A beginner may give no race: "just start running" (D-054, `ttg.beginner.with_a_goal`). The flag
     # is looked up first, so the races are still checked before the load.
     races = _parse_races(
@@ -119,7 +130,7 @@ def _load_flag(data: dict[str, Any], key: str) -> bool:
 
 def _parse_races(tables: list["_Table"], required: bool) -> tuple[Race, ...]:
     if not tables and required:
-        _fail("race", "at least one [[race]] is required")
+        _fail("race", message("error.race_required"))
     races = [_parse_race(table) for table in tables]
     _check_unique_names(races, tables)
     return tuple(sorted(races, key=lambda race: race.date))
@@ -129,7 +140,7 @@ def _parse_race(table: "_Table") -> Race:
     race_date = table.date("date", REQUIRED)
     end = table.date("end")
     if end is not None and end < race_date:
-        _fail(table.path_of("end"), f"{end} is before the race date {race_date}")
+        _fail(table.path_of("end"), message("error.end_before_date", end=str(end), date=str(race_date)))
     race = Race(
         name=table.text("name", REQUIRED),
         date=race_date,
@@ -154,7 +165,7 @@ def _check_c_race_fields(race: Race, table: "_Table") -> None:
         return
     for key in _PHASE_LENGTH_FIELDS:
         if getattr(race, key) is not None:
-            _fail(table.path_of(key), "a C race has no taper, specific or recovery block (D-017)")
+            _fail(table.path_of(key), message("error.c_race_blocks"))
 
 
 def _check_goal_times(races: tuple[Race, ...], load: Load) -> None:
@@ -164,18 +175,18 @@ def _check_goal_times(races: tuple[Race, ...], load: Load) -> None:
             continue
         where = f'race "{race.name}".goal_time'
         if load.beginner:
-            _fail(where, "the beginner plan has no paces to move towards a goal")
+            _fail(where, message("error.goal.beginner"))
         if not race.is_key:
-            _fail(where, "give it to an A or B race, not a C race")
+            _fail(where, message("error.goal.c_race"))
         if race.type is RaceType.ULTRA:
-            _fail(where, "a goal time needs a race up to a marathon: there is no pace to derive for an ultra")
+            _fail(where, message("error.goal.ultra"))
 
 
 def _check_unique_names(races: list[Race], tables: list["_Table"]) -> None:
     seen: set[str] = set()
     for race, table in zip(races, tables, strict=True):
         if race.name in seen:
-            _fail(table.path_of("name"), f'"{race.name}" is used by another race')
+            _fail(table.path_of("name"), message("error.name_used", name=race.name))
         seen.add(race.name)
 
 
@@ -184,7 +195,10 @@ def _check_races_not_before_start(races: Iterable[Race], start: dt.date | None) 
         return
     for race in races:
         if race.last_day < start:
-            _fail("start", f'{start} is after the race "{race.name}" on {race.last_day}')
+            _fail(
+                "start",
+                message("error.start_after_race", start=str(start), name=race.name, last_day=str(race.last_day)),
+            )
 
 
 def _parse_paces(table: "_Table | None", beginner: bool) -> Paces:
@@ -221,10 +235,10 @@ def _parse_load(table: "_Table") -> Load:
     grow_easy_runs = table.boolean("grow_easy_runs", False)
     advanced = table.boolean("advanced", False)
     if advanced and (beginner or maintenance):
-        _fail(table.path_of("advanced"), "goes with neither beginner nor maintenance")
+        _fail(table.path_of("advanced"), message("error.advanced_conflict"))
     easy_run_km = table.integer("easy_run_km", minimum=1)
     if easy_run_km is None and not beginner:
-        _fail(table.path_of("easy_run_km"), "missing (required)")
+        _fail(table.path_of("easy_run_km"), message("error.missing"))
     long_run_km = table.integer("long_run_km", REQUIRED, minimum=1)
     default_runs, min_runs, max_runs = _BEGINNER_RUNS_PER_WEEK if beginner else _RUNS_PER_WEEK
     if maintenance:
@@ -279,7 +293,7 @@ def _parse_overrides(table: "_Table | None") -> tuple[WeekOverride, ...]:
 
 def _parse_override(key: str, parent: "_Table") -> WeekOverride:
     if not key.isdecimal() or int(key) < 1:
-        _fail(parent.path_of(key), "expected a week number (1, 2, ...)")
+        _fail(parent.path_of(key), message("error.week_number"))
     table = parent.table(key, REQUIRED)
     quality_table = table.table("quality")
     override = WeekOverride(
@@ -310,15 +324,15 @@ def _parse_session(table: "_Table") -> Session:
 
 def _check_repeated_session(session: Session, table: "_Table") -> None:
     if session.reps is None:
-        _fail(table.path_of("reps"), f"missing (required for type {session.type})")
+        _fail(table.path_of("reps"), message("error.reps_missing", type=str(session.type)))
     if (session.minutes is None) == (session.km is None):
-        _fail(table.path, f"give exactly one of minutes or km for type {session.type}")
+        _fail(table.path, message("error.minutes_or_km", type=str(session.type)))
 
 
 def _check_session_without_repetitions(session: Session, table: "_Table") -> None:
     for key in _REPETITION_FIELDS:
         if getattr(session, key) is not None:
-            _fail(table.path_of(key), f'type "{session.type}" takes no {key}')
+            _fail(table.path_of(key), message("error.takes_no", type=str(session.type), key=key))
 
 
 # --- field reading -----------------------------------------------------------
@@ -355,7 +369,7 @@ class _Table:
         """Fail on a field that no reader asked for."""
         for key in self._data:
             if key not in self._read:
-                _fail(self.path_of(key), "unknown field")
+                _fail(self.path_of(key), message("error.unknown_field"))
 
     @overload
     def text(self, key: str, default: str | _Required) -> str: ...
@@ -366,7 +380,7 @@ class _Table:
         if value is None:
             return self._missing(key, default)
         if not isinstance(value, str) or not value.strip():
-            self._wrong_type(key, "non-empty text in quotes", value)
+            self._wrong_type(key, message("expected.text"), value)
         return value.strip()
 
     def texts(self, key: str, default: tuple[str, ...]) -> tuple[str, ...]:
@@ -374,7 +388,7 @@ class _Table:
         if value is None:
             return default
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
-            self._wrong_type(key, 'a list of texts, e.g. ["…", "…"]', value)
+            self._wrong_type(key, message("expected.texts"), value)
         return tuple(value)
 
     @overload
@@ -397,11 +411,11 @@ class _Table:
         if value is None:
             return self._missing(key, default)
         if not _is_integer(value):
-            self._wrong_type(key, "a whole number", value)
+            self._wrong_type(key, message("expected.integer"), value)
         if minimum is not None and value < minimum:
-            _fail(self.path_of(key), f"must be at least {minimum}, got {value}")
+            _fail(self.path_of(key), message("error.at_least", minimum=minimum, value=value))
         if maximum is not None and value > maximum:
-            _fail(self.path_of(key), f"must be at most {maximum}, got {value}")
+            _fail(self.path_of(key), message("error.at_most", maximum=maximum, value=value))
         return value
 
     @overload
@@ -414,9 +428,9 @@ class _Table:
         if value is None:
             return self._missing(key, default)
         if not (_is_integer(value) or isinstance(value, float)) or not math.isfinite(value):
-            self._wrong_type(key, "a number", value)
+            self._wrong_type(key, message("expected.number"), value)
         if value <= 0:
-            _fail(self.path_of(key), f"must be greater than 0, got {value}")
+            _fail(self.path_of(key), message("error.positive", value=value))
         return float(value)
 
     @overload
@@ -428,7 +442,7 @@ class _Table:
         if value is None:
             return self._missing(key, default)
         if not isinstance(value, dt.date) or isinstance(value, dt.datetime):
-            self._wrong_type(key, "a date like 2026-05-04 (without quotes)", value)
+            self._wrong_type(key, message("expected.date"), value)
         return value
 
     def boolean(self, key: str, default: bool) -> bool:
@@ -436,7 +450,7 @@ class _Table:
         if value is None:
             return default
         if not isinstance(value, bool):
-            self._wrong_type(key, "true or false (without quotes)", value)
+            self._wrong_type(key, message("expected.bool"), value)
         return value
 
     def pace(self, key: str) -> Pace | None:
@@ -445,8 +459,10 @@ class _Table:
             return None
         try:
             return Pace.parse(text)
-        except ValueError as error:
-            _fail(self.path_of(key), str(error))
+        except PaceFormatError:
+            _fail(self.path_of(key), message("error.pace_format", text=text))
+        except PaceZeroError:
+            _fail(self.path_of(key), message("error.pace_zero"))
 
     @overload
     def duration(self, key: str, default: _Required) -> dt.timedelta: ...
@@ -459,8 +475,8 @@ class _Table:
             return self._missing(key, default)
         try:
             return _parse_duration(text)
-        except ValueError as error:
-            _fail(self.path_of(key), str(error))
+        except _TimeProblem as problem:
+            _fail(self.path_of(key), problem.text)
 
     @overload
     def choice(self, key: str, choices: type[_Choice], default: _Choice | _Required) -> _Choice: ...
@@ -474,7 +490,7 @@ class _Table:
             return choices(text)
         except ValueError:
             allowed = ", ".join(f'"{choice}"' for choice in choices)
-            _fail(self.path_of(key), f'expected one of {allowed}, got "{text}"')
+            _fail(self.path_of(key), message("error.one_of", allowed=allowed, text=text))
 
     @overload
     def table(self, key: str, default: _Required) -> "_Table": ...
@@ -485,7 +501,7 @@ class _Table:
         if value is None:
             return self._missing(key, default)
         if not isinstance(value, dict):
-            self._wrong_type(key, "a table", value)
+            self._wrong_type(key, message("expected.table"), value)
         return _Table(value, self.path_of(key))
 
     def has(self, key: str) -> bool:
@@ -497,7 +513,7 @@ class _Table:
         if value is None:
             self._missing(key, REQUIRED)
         if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
-            self._wrong_type(key, f"[[{key}]] tables", value)
+            self._wrong_type(key, message("expected.tables", key=key), value)
         return [_Table(item, f"{self.path_of(key)}[{number}]") for number, item in enumerate(value, start=1)]
 
     def _value(self, key: str) -> Any:
@@ -508,12 +524,12 @@ class _Table:
     def _missing(self, key: str, default: _T | _Required) -> _T:
         """What a missing field reads as: its default, or an error if it is required."""
         if isinstance(default, _Required):
-            _fail(self.path_of(key), "missing (required)")
+            _fail(self.path_of(key), message("error.missing"))
         return default
 
-    def _wrong_type(self, key: str, expected: str, value: Any) -> NoReturn:
+    def _wrong_type(self, key: str, expected: Message, value: Any) -> NoReturn:
         shown = f'"{value}"' if isinstance(value, str) else str(value)
-        _fail(self.path_of(key), f"expected {expected}, got {shown}")
+        _fail(self.path_of(key), message("error.expected", expected=expected, shown=shown))
 
 
 def _is_integer(value: object) -> TypeGuard[int]:
@@ -524,7 +540,7 @@ def _parse_duration(text: str) -> dt.timedelta:
     """Parse "h:mm:ss" or "m:ss", e.g. "3:30:02" or "42:15"."""
     match = _DURATION_PATTERN.fullmatch(text)
     if match is None:
-        raise ValueError(f'expected a time like "3:30:02" or "42:15", got "{text}"')
+        raise _TimeProblem(message("error.time_format", text=text))
     hours, minutes_after_hours, minutes_only, seconds = match.groups()
     duration = dt.timedelta(
         hours=int(hours or 0),
@@ -532,20 +548,32 @@ def _parse_duration(text: str) -> dt.timedelta:
         seconds=int(seconds),
     )
     if not duration:
-        raise ValueError("a time must be greater than 0:00")
+        raise _TimeProblem(message("error.time_zero"))
     return duration
 
 
-def _describe_toml_error(text: str, error: tomllib.TOMLDecodeError) -> str:
+def _describe_toml_error(text: str, error: tomllib.TOMLDecodeError) -> Message:
     """tomllib reports only a position; quote the line, which names the field."""
     match = _TOML_LINE_PATTERN.search(str(error))
     if match is None:
-        return f"invalid TOML: {error}"
+        return message("error.toml", detail=str(error))
     line_number = int(match.group(1))
     lines = text.splitlines()
     line = lines[line_number - 1].strip() if line_number <= len(lines) else ""
-    return f'line {line_number} "{line}": invalid TOML: {error}'
+    return message("error.toml.line", line=line_number, text=line, detail=str(error))
 
 
-def _fail(path: str, message: str) -> NoReturn:
-    raise SeasonError(f"{path}: {message}")
+def _at(path: str, problem: Message) -> Message:
+    return message("at", path=path, problem=problem)
+
+
+def _fail(path: str, problem: Message) -> NoReturn:
+    raise SeasonError(_at(path, problem))
+
+
+class _TimeProblem(ValueError):
+    """A time that is not "h:mm:ss" or "m:ss", or is 0."""
+
+    def __init__(self, text: Message) -> None:
+        super().__init__(render(text, Language.ENGLISH))
+        self.text = text
