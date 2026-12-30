@@ -1,15 +1,19 @@
 """The message catalogues (D-093): both languages say the same things with the same values."""
 
+import json
 import re
 from pathlib import Path
 from string import Formatter
 
 import pytest
 
+from ttg import web
+from ttg.cli import main
 from ttg.expand import expand
 from ttg.export import export
 from ttg.messages import CATALOGUES, Message, message, render
-from ttg.spec import parse_season_text
+from ttg.model import SeasonError
+from ttg.spec import parse_season_text, peek_language
 from ttg.texts import Language
 
 from support import TODAY
@@ -116,3 +120,63 @@ def test_the_warnings_of_a_czech_plan_are_czech_and_those_of_an_english_plan_unc
     assert [w["message"] for w in english] != [w["message"] for w in czech]
     assert all("{" not in w["message"] for w in czech)
     assert any("týd" in w["message"] or "km" in w["message"] for w in czech)
+
+
+# --- errors (D-093, part 3) ----------------------------------------------------
+
+
+def error_in(language, text):
+    with pytest.raises(SeasonError) as raised:
+        parse_season_text(text)
+    return raised.value.in_language(language)
+
+
+CS_SHEET = '\n[sheet]\nlanguage = "cs"\n'
+
+
+def test_an_error_is_english_by_default_and_czech_in_a_czech_sheet():
+    broken = SEASON.replace("2027-05-02", '"May"')
+    assert error_in(Language.ENGLISH, broken).startswith("race[1].date: expected a date like 2026-05-04")
+    assert str(SeasonError(message("error.missing"))) == "missing (required)"
+    czech = error_in(Language.CZECH, SEASON.replace('name = "Prague"\n', "") + CS_SHEET)
+    assert czech == "race[1].name: chybí (povinné)"
+
+
+@pytest.mark.parametrize(
+    ("change", "czech"),
+    [
+        (("easy_run_km = 8", "easy_run_km = 0"), "musí být alespoň"),
+        (("distance_km = 10", "distance_km = -1"), "musí být větší než 0"),
+        (("runs_per_week = 3", "runs_per_week = 3\nbogus = 1"), "neznámé pole"),
+        (('"55:00"', '"abc"'), "očekává se čas ve tvaru"),
+        (("runs_per_week = 3", 'runs_per_week = "x"'), "očekává se celé číslo"),
+    ],
+)
+def test_the_usual_mistakes_are_explained_in_czech(change, czech):
+    text = SEASON.replace(*change) + CS_SHEET
+    assert czech in error_in(Language.CZECH, text)
+
+
+def test_an_unreadable_file_is_reported_in_english_and_a_toml_error_names_the_line_in_czech():
+    assert peek_language("[[[") is Language.ENGLISH
+    assert peek_language(SEASON + CS_SHEET) is Language.CZECH
+    assert peek_language(SEASON) is Language.ENGLISH
+    with pytest.raises(SeasonError) as raised:
+        parse_season_text(SEASON + CS_SHEET + "oops = \n")
+    assert raised.value.in_language(Language.CZECH).startswith("řádek ")
+
+
+def test_the_page_reports_an_error_in_the_language_of_the_form_and_of_a_pasted_file():
+    form = json.dumps({"sheet": {"language": "cs"}, "load": {"level": "intermediate"}})
+    assert "alespoň jeden" in json.loads(web.generate_json(form, "2026-12-03"))["error"]
+    english = json.dumps({"load": {"level": "intermediate"}})
+    assert "at least one" in json.loads(web.generate_json(english, "2026-12-03"))["error"]
+    pasted = SEASON.replace('name = "Prague"\n', "") + CS_SHEET
+    assert "chybí" in json.loads(web.generate_text_json(pasted, "2026-12-03"))["error"]
+
+
+def test_the_command_line_reports_an_error_in_the_language_of_the_file(tmp_path, capsys):
+    season = tmp_path / "season.toml"
+    season.write_text(SEASON.replace('name = "Prague"\n', "") + CS_SHEET, encoding="utf-8")
+    assert main(["build", str(season)]) == 1
+    assert "chybí (povinné)" in capsys.readouterr().err

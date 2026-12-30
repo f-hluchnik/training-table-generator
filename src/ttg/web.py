@@ -18,8 +18,9 @@ from ttg.beginner import with_a_goal
 from ttg.calendar import plan_calendar
 from ttg.expand import expand
 from ttg.export import export
+from ttg.messages import message
 from ttg.model import Season, SeasonError, WarningCode
-from ttg.spec import parse_season, parse_season_text
+from ttg.spec import parse_season, parse_season_text, peek_language
 from ttg.texts import Language
 
 # Reads one typed value from the text of a form field; the second argument is the field's path, for errors.
@@ -112,28 +113,37 @@ def _check_length(season: Season, today: dt.date) -> None:
     weeks = plan_calendar(season, today).weeks
     if weeks > MAX_WEEKS:
         field = "weeks" if season.weeks is not None else "start"
-        raise SeasonError(
-            f"{field}: the plan would be {weeks} weeks long; this page makes plans of up to {MAX_WEEKS} weeks"
-            " (the command-line tool has no limit)"
-        )
+        problem = message("error.too_long", weeks=message("weeks", count=weeks), max=message("weeks", count=MAX_WEEKS))
+        raise SeasonError(message("at", path=field, problem=problem))
 
 
 def generate_json(form_json: str, today: str) -> str:
     """`generate` for the page: a JSON form and an ISO date in, `{"plan", "season_toml", "beginner"}` or
     `{"error"}` out."""
-    return _reply(lambda: generate(json.loads(form_json), dt.date.fromisoformat(today)))
+    form = json.loads(form_json)
+    language = _form_language(form)
+    return _reply(lambda: generate(form, dt.date.fromisoformat(today)), language)
 
 
 def generate_text_json(season_text: str, today: str) -> str:
     """`generate_from_text` for the page, with the same answer as `generate_json`."""
-    return _reply(lambda: generate_from_text(season_text, dt.date.fromisoformat(today)))
+    language = peek_language(season_text)
+    return _reply(lambda: generate_from_text(season_text, dt.date.fromisoformat(today)), language)
 
 
-def _reply(build: Callable[[], Generated]) -> str:
+def _form_language(form: Mapping[str, Any]) -> Language:
+    """The language of the form's sheet, which the error messages are in too; English if it is not one."""
+    try:
+        return Language(_field(form.get("sheet", {}), "language"))
+    except ValueError:
+        return Language.ENGLISH
+
+
+def _reply(build: Callable[[], Generated], language: Language) -> str:
     try:
         generated = build()
     except SeasonError as error:
-        return json.dumps({"error": str(error)})
+        return json.dumps({"error": error.in_language(language)})
     return json.dumps({"plan": generated.plan, "season_toml": generated.season_toml, "level": generated.level})
 
 
@@ -226,7 +236,7 @@ def _overrides(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
         week = _integer(_required(row, "week", f"overrides[{number}]"), f"overrides[{number}].week")
         path = f"overrides.{week}"
         if str(week) in overrides:
-            raise SeasonError(f"{path}: week {week} is overridden twice")
+            raise SeasonError(message("at", path=path, problem=message("error.overridden_twice", week=week)))
         override = _convert(row, path, {"easy": _text, "long_run_km": _integer, "note": _text})
         quality = _convert(
             row.get("quality", {}),
@@ -266,8 +276,13 @@ def _field(form: Mapping[str, Any], key: str) -> str:
 def _required(form: Mapping[str, Any], key: str, path: str) -> str:
     text = _field(form, key)
     if not text:
-        raise SeasonError(f"{path}.{key}: missing (required)")
+        raise SeasonError(message("at", path=f"{path}.{key}", problem=message("error.missing")))
     return text
+
+
+def _expected(path: str, kind: str, text: str) -> SeasonError:
+    problem = message("error.expected", expected=message(kind), shown=f'"{text}"')
+    return SeasonError(message("at", path=path, problem=problem))
 
 
 def _text(text: str, path: str) -> str:
@@ -278,7 +293,7 @@ def _integer(text: str, path: str) -> int:
     try:
         return int(text)
     except ValueError:
-        raise SeasonError(f'{path}: expected a whole number, got "{text}"') from None
+        raise _expected(path, "expected.integer", text) from None
 
 
 def _number(text: str, path: str) -> int | float:
@@ -286,9 +301,9 @@ def _number(text: str, path: str) -> int | float:
     try:
         value = float(text.replace(",", "."))
     except ValueError:
-        raise SeasonError(f'{path}: expected a number, got "{text}"') from None
+        raise _expected(path, "expected.number", text) from None
     if not math.isfinite(value):
-        raise SeasonError(f'{path}: expected a number, got "{text}"')
+        raise _expected(path, "expected.number", text)
     return int(value) if value.is_integer() else value
 
 
@@ -296,7 +311,7 @@ def _date(text: str, path: str) -> dt.date:
     try:
         return dt.date.fromisoformat(text)
     except ValueError:
-        raise SeasonError(f'{path}: expected a date like 2026-05-04, got "{text}"') from None
+        raise _expected(path, "expected.date_text", text) from None
 
 
 # --- season file → text ------------------------------------------------------

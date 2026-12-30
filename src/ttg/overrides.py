@@ -6,6 +6,7 @@ Applied after the weeks are expanded, so they never change the progressions. Pur
 from collections.abc import Callable
 from dataclasses import replace
 
+from ttg.messages import message
 from ttg.model import EasyRuns, LongRun, Race, SeasonError, Session, Week, WeekOverride
 
 
@@ -23,7 +24,8 @@ def apply_overrides(
     by_week = {override.week: override for override in overrides}
     past_end = [number for number in by_week if number > len(weeks)]
     if past_end:
-        raise SeasonError(f"overrides.{past_end[0]}: the plan has only {len(weeks)} weeks")
+        problem = message("error.past_end", weeks=message("weeks", count=len(weeks)))
+        raise SeasonError(message("at", path=f"overrides.{past_end[0]}", problem=problem))
 
     def overridden(week: Week, override: WeekOverride) -> Week:
         _check_no_race_overridden(week, override)
@@ -44,15 +46,13 @@ def apply_overrides(
 def _check_no_race_overridden(week: Week, override: WeekOverride) -> None:
     """A race is not a session: an override must not replace the race in its cell (D-038)."""
     cells = (
-        ("quality", "quality run", override.quality, week.quality),
-        ("long_run_km", "long run", override.long_run_km, week.long_run),
+        ("quality", "cell.quality", override.quality, week.quality),
+        ("long_run_km", "cell.long", override.long_run_km, week.long_run),
     )
     for field_name, cell, value, computed in cells:
         if value is not None and isinstance(computed, Race):
-            raise SeasonError(
-                f"overrides.{week.number}.{field_name}: the {cell} of week {week.number} is the race "
-                f'"{computed.name}", which cannot be overridden'
-            )
+            problem = message("error.race_override", cell=message(cell), week=week.number, name=computed.name)
+            raise SeasonError(message("at", path=f"overrides.{week.number}.{field_name}", problem=problem))
 
 
 def _long_run_override(week: Week, km: int) -> LongRun | None:

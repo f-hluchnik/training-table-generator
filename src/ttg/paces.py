@@ -43,6 +43,14 @@ _SEARCH_ITERATIONS = 60
 _PACE_PATTERN = re.compile(r"(\d+):([0-5]\d)")
 
 
+class PaceFormatError(ValueError):
+    """A pace that is not "m:ss"."""
+
+
+class PaceZeroError(ValueError):
+    """A pace of 0:00."""
+
+
 @dataclass(frozen=True, order=True)
 class Pace:
     """A running pace in seconds per kilometre."""
@@ -54,11 +62,11 @@ class Pace:
         """Parse "m:ss" (per km), e.g. "4:58"."""
         match = _PACE_PATTERN.fullmatch(text.strip())
         if match is None:
-            raise ValueError(f'expected a pace like "4:58" (minutes:seconds per km), got "{text}"')
+            raise PaceFormatError(f'expected a pace like "4:58" (minutes:seconds per km), got "{text}"')
         minutes, seconds = (int(group) for group in match.groups())
         pace = cls(float(minutes * SECONDS_PER_MINUTE + seconds))
         if pace.seconds_per_km == 0:
-            raise ValueError("a pace must be greater than 0:00")
+            raise PaceZeroError("a pace must be greater than 0:00")
         return pace
 
     @property

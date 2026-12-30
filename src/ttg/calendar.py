@@ -9,6 +9,7 @@ is passed in.
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from ttg.messages import message
 from ttg.model import DEFAULT_MAINTENANCE_WEEKS, Race, Season, SeasonError
 
 DAYS_PER_WEEK = 7
@@ -92,9 +93,16 @@ def _check_no_race_before_start(season: Season, calendar: Calendar) -> None:
     if early is None:
         return
     if season.weeks is not None:
-        field, start = "weeks", f"{season.weeks} weeks start on {calendar.first_monday}"
+        field, key = "weeks", "error.late.weeks"
     elif season.start is not None:
-        field, start = "start", f"the plan starts on {calendar.first_monday}"
+        field, key = "start", "error.late.start"
     else:
-        field, start = "start", f"without start or weeks the plan starts on {calendar.first_monday}"
-    raise SeasonError(f'{field}: {start}, after the race "{early.name}" on {early.last_day}')
+        field, key = "start", "error.late.none"
+    problem = message(
+        key,
+        weeks=message("weeks", count=season.weeks or 0),
+        monday=str(calendar.first_monday),
+        name=early.name,
+        last_day=str(early.last_day),
+    )
+    raise SeasonError(message("at", path=field, problem=problem))
